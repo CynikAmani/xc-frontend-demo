@@ -1,3 +1,3 @@
 export const handleRedirect = path => {
-    window.location.href = path;
+    document.window.location.href = path;
 }
