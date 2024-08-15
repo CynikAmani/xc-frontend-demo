@@ -1,31 +1,236 @@
+
+@import "~bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+/* Import Tailwind CSS base, components, and utilities */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Define CSS variables for light mode */
 :root {
   --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --background-start-rgb: 252, 252, 252; /* Light background start color */
+  --background-end-rgb: 252, 252, 252;   /* Light background end color */
+  --border-color: rgba(0, 0, 0, 0.438);   /* Light border color with transparency */
+  --active-nav-option: rgba(0, 0, 0, 0.140); /* Very slight black for active nav options */
+  --active-nav-option-header: rgba(0, 0, 0, 0.192); /* Slightly different blackness for nav option drop header */
+  --hover-nav-option: rgba(0, 0, 0, 0.237); /* Hover color for nav options */
+  --icon-background: rgba(219, 219, 219, 0.164);
+  --scrollbar-color: rgba(0, 0, 0, 0.6); /* Dark color for light theme scrollbars */
+  --bg-themed: whitesmoke; 
+  --color-themed: 0, 0, 0;
+  --bb-color: rgba(0, 0, 0, 0.140);
+  --inline-header-color: rgba(255, 255, 255, 0.959);
+  --background-black: rgba(255, 255, 255, 0.959);
+  --text-themed-color: rgba(34, 34, 34, 0.726);
+  --bg-themed-opache: white;
 }
 
+/* Media query for dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
     --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --background-start-rgb: 20, 20, 20;   /* Dark background start color */
+    --background-end-rgb: 20, 20, 20;     /* Dark background end color */
+    --border-color: rgba(255, 255, 255, 0.6); /* Dark border color with transparency */
+    --active-nav-option: rgba(61, 61, 71, 0.808); /* Very slight white for active nav options */
+    --active-nav-option-header: rgba(145, 67, 67, 0.164); /* Slightly different whiteness for nav option drop header */
+    --hover-nav-option: rgba(44, 44, 44, 0.945); /* Hover color for nav options */
+    --icon-background: whitesmoke;
+    --scrollbar-color: rgba(255, 255, 255, 0.6); /* Light color for dark theme scrollbars */
+    --bg-themed: black;
+    --color-themed: 255, 255, 255;
+    --bb-color: rgba(255, 255, 255, 0.6);
+    --inline-header-color: rgba(71, 71, 71, 0.856);
+    --background-black: black;
+    --text-themed-color: rgba(231, 231, 231, 0.87);
+    --bg-themed-opache: rgb(17, 17, 17);
   }
 }
 
+/* Global styles for body */
 body {
-  color: rgb(var(--foreground-rgb));
+  color: rgb(var(--foreground-rgb)); /* Set text color based on foreground variable */
   background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+    to bottom,
+    transparent,
+    rgb(var(--background-end-rgb))
+  )
+  rgb(var(--background-start-rgb)); /* Apply background gradient based on variables */
+  padding: 0;
+  margin: 0;
+  overflow: hidden; /* Prevent body from having a scroll bar */
 }
 
+.opacity-std {
+  opacity: .75;
+}
+
+.text-themed {
+  color: var(--text-themed-color);
+}
+.bg-themed-opache{
+  background-color: var(--bg-themed-opache);
+}
+/* Customize scrollbars */
+.nav-panel, .stage {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: var(--scrollbar-color) transparent; /* Firefox */
+}
+
+.bb-thin {
+  border-bottom: 1px solid var(--bb-color);
+}
+.inline-header{
+  background-color: var(--inline-header-color);
+  color: var(--color-themed);
+}
+.--bg-black {
+  background-color: var(--background-black);
+  color: var(--color-themed);
+}
+.std-inline-h {
+  height: 80px;
+  display: flex;
+  align-items: center;
+}
+
+.fill-parent {
+  height: 100%;
+}
+
+.pos-par {
+  position: relative;
+}
+
+.nav-panel::-webkit-scrollbar, .stage::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+  height: 8px; /* Height of the scrollbar for horizontal scroll */
+}
+
+.nav-panel::-webkit-scrollbar-track, .stage::-webkit-scrollbar-track {
+  background: transparent; /* Background of the scrollbar track */
+}
+
+.nav-panel::-webkit-scrollbar-thumb, .stage::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color); /* Color of the scrollbar thumb */
+  border-radius: 10px; /* Rounded corners for the scrollbar thumb */
+  border: 2px solid transparent; /* Padding around the scrollbar thumb */
+  background-clip: content-box; /* Make sure the border-radius takes effect */
+}
+
+/* Container styles */
+.windows {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Ensure no scroll on the windows container */
+}
+
+/* Header styles */
+.header {
+  width: 100%;
+  height: 7vh;
+  border-bottom: 1px solid var(--border-color); /* Apply border color based on variable */
+  flex-shrink: 0; /* Ensure header doesn't shrink */
+}
+
+/* Main content styles: this is section under the header bar */
+.main {
+  width: 100%;
+  flex-grow: 1;
+  display: flex;
+  overflow: hidden; /* Prevent scroll on the main container */
+}
+
+.nav-wrapper {
+  border-right: 1px solid var(--border-color); 
+}
+
+/* Navigation panel styles */
+.nav-panel {
+  width: 240px;
+  height: 100%;
+  max-height: 100%;
+  overflow-y: auto; /* Allow vertical scroll if content overflows */
+  flex-shrink: 0; /* Ensure nav-panel doesn't shrink */
+}
+
+.link {
+  flex-grow: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Nav option styles */
+.nav-option, .nav-option-drop-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1px;
+  height: 50px;
+  cursor: pointer;
+  position: relative; /* Position relative for the indicator */
+  background-color: transparent;
+  transition: background-color 0.3s;
+}
+
+/* Active class styles */
+.nav-option.active, .nav-option-drop-header.active {
+  background-color: var(--active-nav-option);
+}
+
+.nav-option-drop-header.active-drop {
+  background-color: var(--active-nav-option-header);
+}
+
+/* Hover styles */
+.nav-option:hover, .nav-option-drop-header:hover {
+  background-color: var(--hover-nav-option);
+}
+
+
+/* Icon styles */
+.nav-option .icon, .nav-option-drop-header .icon {
+  width: 40px;
+  height: 40px;
+  background-color: var(--icon-background);
+  margin-right: 4px;
+  border-radius: 5px;
+}
+
+.nav-option .icon img, .nav-option-drop-header .icon img {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Stage content styles: this is area for system features and functionalities */
+.stage {
+  flex-grow: 1;
+  height: 100%;
+  position: relative;
+  padding: 2px 2px 0 2px;
+  overflow-y: auto; /* Allow vertical scroll if content overflows */
+}
+
+
+.--bg-themed{
+  background-color: var(--bg-themed);
+  color: var(--color-themed);
+}
+
+
+@media only screen and (max-width: 767px) {
+  .stage {
+    margin-left: 30px;
+  }
+}
+
+
+
+/* Utility class */
 @layer utilities {
   .text-balance {
     text-wrap: balance;

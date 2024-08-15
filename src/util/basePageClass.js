@@ -1,0 +1,1 @@
+export  const basePageClass = `container-fluid d-flex flex-column page-frame`;

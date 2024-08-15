@@ -1,0 +1,50 @@
+/* border radius */
+:root{
+    --backgroun-color: rgba(228, 228, 228, 0.644);
+    --border-color-themed: black;
+}
+
+@media (prefers-color-scheme: dark){
+    :root{
+        --backgroun-color: rgb(80, 80, 80);
+        --border-color-themed: white;
+    }
+}
+.b-round-smooth {
+    border-radius: 5px;
+    background-color: var(--backgroun-color);
+}
+/* nav padding */
+.nav-p {
+    padding: 2px 0;
+}
+
+/* nav option padding */
+.nav-op-p {
+    padding: 0 5px 0 0;
+}
+
+.cus-vh {
+    height: 50vh;
+}
+
+.close-btn {
+    width: 35px;
+    height: 35px;
+    background-color: red;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: large;
+    padding: 10px;
+    border-radius: 5px;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+}
+
+.p-sides-4 {
+    padding: 0 4px;
+}

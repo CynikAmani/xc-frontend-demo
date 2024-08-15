@@ -1,0 +1,169 @@
+'use client';
+import React, { Component } from 'react';
+import InputField from '@/util/inputField';
+import './styles.css';
+import axios from 'axios';
+import { handleRedirect } from '@/util/redirect';
+import ResetPassword from './resetPasswordForm';
+
+class LoginForm extends Component {
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      userID: {
+        value: '',
+        label: 'Enter your Username:' 
+      },
+      password: {
+        value: '',
+        label: 'Password:'
+      },
+      alert: {
+        visible: false,
+        message: ''
+      },
+      showResetPassword: false
+    };
+
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleResetPasswordToggle = this.handleResetPasswordToggle.bind(this);
+    this.handleCloseResetPassword = this.handleCloseResetPassword.bind(this);
+  }
+
+  handleInputChange(field, value) {
+    this.setState({
+      [field]: {
+        ...this.state[field],
+        value: value
+      },
+      alert: {
+        visible: false,
+        message: ''
+      }
+    });
+  }
+
+  handleSubmit = async (e) => {
+    e.preventDefault();
+    const { userID, password } = this.state;
+  
+    const loginData = {
+      userId: userID.value,
+      password: password.value,
+    };
+  
+    try {
+      const response = await axios.post('/api/auth/login', loginData);
+  
+      if (response.status === 200) {
+        handleRedirect('/app/dashboard');
+      }
+    } catch (error) {
+      let errorMessage = 'Login Failed: ';
+      if (error.response) {
+        switch (error.response.status) {
+          case 400:
+            errorMessage += 'Missing required fields';
+            break;
+          case 401:
+            errorMessage += 'Incorrect username or password';
+            break;
+          case 500:
+            errorMessage += 'Internal server error';
+            break;
+          default:
+            errorMessage += 'An unknown error occurred';
+        }
+      } else {
+        errorMessage += 'Unable to connect to the server';
+      }
+  
+      this.setState({
+        alert: {
+          visible: true,
+          message: errorMessage,
+        },
+      });
+    }
+  
+    // Reset form fields after submission
+    this.setState({
+      userID: { ...this.state.userID, value: '' },
+      password: { ...this.state.password, value: '' },
+    });
+  };
+
+  handleResetPasswordToggle() {
+    this.setState(prevState => ({
+      showResetPassword: !prevState.showResetPassword
+    }));
+  }
+
+  handleCloseResetPassword() {
+    this.setState({ showResetPassword: false });
+  }
+
+  render() {
+    const { userID, password, alert, showResetPassword } = this.state;
+
+    // Inline styles for background image
+    
+    
+
+    return (
+      <div className="container pt-5" >
+        <div className="row justify-content-center opacity-std">
+          <div className="col-12 col-md-6">
+            {showResetPassword ? (
+              <ResetPassword onClose={this.handleCloseResetPassword} />
+            ) : (
+              <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
+                <div className="mb-4 h5 text-center bb-thin pb-2">
+                  <i className="bi bi-box-arrow-in-right me-2"></i>Login
+                </div>
+                <div className="input-group mb-3">  
+                  <InputField
+                    label={userID.label}
+                    type="text"
+                    val={userID.value}
+                    changeCallback={(e) => this.handleInputChange('userID', e.target.value)}
+                  />
+                </div>
+                <div className="input-group mb-3">
+                  <InputField
+                    label={password.label}
+                    type="password"
+                    val={password.value}
+                    changeCallback={(e) => this.handleInputChange('password', e.target.value)}
+                  />
+                </div>
+                <div className="mb-3">
+                  <button type="button" className="btn btn-link" onClick={this.handleResetPasswordToggle}>
+                    <i className="bi bi-lock me-2"></i>Forgot Password?
+                  </button>
+                </div>
+                {alert.visible && (
+                  <div className="alert alert-danger" role="alert">
+                    {alert.message}
+                  </div>
+                )}
+                <div className="d-flex align-items-center justify-content-between cursor">
+                  <button type="submit" className="btn btn-primary btn-block mt-3">
+                    <i className="bi bi-key-fill me-2"></i>Login
+                  </button>
+                  <div className="--bg-themed toggle-form" onClick={this.props.callback}>
+                    <i className="bi bi-person-plus-fill me-2"></i>Create Account
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default LoginForm;

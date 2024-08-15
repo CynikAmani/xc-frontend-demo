@@ -1,0 +1,79 @@
+'use client';
+import React from 'react';
+import axios from 'axios';
+import Swal from 'sweetalert2';
+
+class ProfileImagePreview extends React.Component {
+  handleSave = async () => {
+    const { imageFile } = this.props;
+
+    if (!imageFile) {
+      Swal.fire({
+        icon: 'error',
+        title: 'No Image Selected',
+        text: 'Please select an image before saving.',
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('dp', imageFile);
+
+    try {
+      const response = await axios.post('/api/updateDP', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Image Saved',
+        text: response.data.message,
+      });
+
+      this.props.onClose(); // Close the preview modal
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Upload Failed',
+        text: 'There was an error uploading the image. Please try again.',
+      });
+    }
+  };
+
+  handleCancel = () => {
+    this.props.onClose();
+  };
+
+  render() {
+    const { imageUrl, onClose } = this.props;
+
+    return (
+      <div className="modal d-block" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content --bg-themed">
+            <div className="modal-header">
+              <h5 className="modal-title"><i className="bi bi-image"></i> Preview Image</h5>
+              <button type="button" className="btn-close" onClick={onClose} aria-label="Close"></button>
+            </div>
+            <div className="modal-body text-center">
+              <img src={imageUrl} alt="Preview" className="img-fluid" style={{ maxHeight: '400px', maxWidth: '100%' }} />
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-primary" onClick={this.handleSave}>
+                <i className="bi bi-save me-2"></i> Save
+              </button>
+              <button className="btn btn-secondary" onClick={this.handleCancel}>
+                <i className="bi bi-x-circle me-2"></i> Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default ProfileImagePreview;
