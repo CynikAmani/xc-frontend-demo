@@ -1,6 +1,7 @@
 'use client';
 
 import { Component } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { RingLoader } from 'react-spinners';
@@ -89,7 +90,7 @@ class Links extends Component {
         <div className={`nav-panel ${isNavVisible ? '' : 'd-none'} d-flex flex-column justify-content-between`}>
           <ul>
             <li className={`nav-option ${pathname === '/app/dashboard' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/dashboard.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/dashboard.png' width={500} height={300} /></div>
               <Link 
                 className={`link ${pathname === '/app/dashboard' ? 'active' : ''}`} 
                 href="/app/dashboard"
@@ -99,7 +100,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/loans.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/loans.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`} 
                 href="/app/loan-management/new-loan"
@@ -109,7 +110,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('admin') && 'd-none'} ${pathname === '/app/loans' || pathname === '/app/loans/my-loans' || pathname === '/app/loans/loan-application' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/customer-loans.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/customer-loans.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/loans' || pathname === '/app/loans/my-loans' || pathname === '/app/loans/loan-application' ? 'active' : ''}`} 
                 href="/app/loans/my-loans"
@@ -119,7 +120,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('admin') && 'd-none'} ${pathname === '/app/payments/payment-details' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/payment-details.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/payments/payment-details' ? 'active' : ''}`} 
                 href="/app/payments/payment-details"
@@ -129,7 +130,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions' || pathname === '/app/configurations/system' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/config.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/config.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions'  || pathname === '/app/configurations/system' ? 'active' : ''}`} 
                 href="/app/configurations/loans-and-interests"
@@ -139,7 +140,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/reports' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/reports.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/reports.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/reports' ? 'active' : ''}`} 
                 href="/app/reports"
@@ -149,7 +150,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${pathname === '/app/notifications' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/notification.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/notification.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/notifications' ? 'active' : ''}`} 
                 href="/app/notifications"
@@ -159,7 +160,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${pathname === '/app/my-account' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/profile.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/profile.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/my-account' ? 'active' : ''}`} 
                 href="/app/my-account"
@@ -169,7 +170,7 @@ class Links extends Component {
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/users' ? 'active' : ''}`}>
-              <div className='icon'><img alt='icon' src='/icons/user-management.png'/></div>
+              <div className='icon'><Image alt='icon' src='/icons/user-management.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/users' ? 'active' : ''}`} 
                 href="/app/users"
