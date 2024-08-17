@@ -6,6 +6,7 @@ import { formatCurrency } from '@/util/formatedCurrency';
 import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
 import './style.css';
+import Image from 'next/image';
 
 class CustomerDashboard extends Component {
   constructor(props) {
@@ -262,10 +263,12 @@ class CustomerDashboard extends Component {
             <div className='card --bg-themed'>
               <div className='card-body'>
                 <div className='d-flex align-items-center mb-3'>
-                  <img 
+                  <Image 
                     src={dpURL} 
                     className={`--profile-img mr-3`}
                     alt={user.name} 
+                    width={300}
+                    height={300}
                   />
                   <h5 className='card-title mb-0'>Profile Summary</h5>
                 </div>
