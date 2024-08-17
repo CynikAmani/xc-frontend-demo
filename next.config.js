@@ -7,7 +7,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:7000/api/:path*', // Proxy to Backend
+        destination: 'https://xandercreditors-bbackend.onrender.com/api/:path*', // Proxy to Backend
       },
     ];
   },
