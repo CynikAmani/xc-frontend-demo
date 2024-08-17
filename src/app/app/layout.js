@@ -4,6 +4,7 @@ import Navbar from "@/util/Navbar";
 import { handleRedirect } from "@/util/redirect";
 import axios from "axios";
 import './style.css';
+import Image from 'next/image';
 
 
 class RootLayout extends Component {
@@ -51,10 +52,11 @@ class RootLayout extends Component {
       <div className="windows">
         <div className="header d-flex align-items-center m-0" style={headerStyle}>
           <div className="logo-wrapper ">
-            <img
+            <Image
               src={logoUrl}
               alt="System Logo"
               className="logo-img"
+              width={300} height={300}
             />
             </div>
             <div className="system-details">
