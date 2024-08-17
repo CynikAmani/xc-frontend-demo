@@ -2,6 +2,7 @@
 import React from 'react';
 import './style.css'; 
 import ProfileImagePreview from './previewProfile';
+import Image from 'next/image';
 
 class AccountDetails extends React.Component {
   constructor(props) {
@@ -59,10 +60,11 @@ class AccountDetails extends React.Component {
               </div>
               <div className="card-body ">
                 <div className="text-center mb-4 position-relative dp-wrapper --bg-themed">
-                  <img 
+                  <Image 
                     src={dpURL} 
                     alt="User Profile" 
                     className="profile-img rounded-circle"
+                    width={50} height={50}
                   />
                   <label htmlFor="profile-image-upload" className="profile-edit-icon">
                     <i className="bi bi-pencil-square text-primary fs-4"></i>

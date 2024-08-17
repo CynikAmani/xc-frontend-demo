@@ -2,6 +2,7 @@
 import React from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import Image from 'next/image';
 
 class ProfileImagePreview extends React.Component {
   handleSave = async () => {
@@ -59,7 +60,7 @@ class ProfileImagePreview extends React.Component {
               <button type="button" className="btn-close" onClick={onClose} aria-label="Close"></button>
             </div>
             <div className="modal-body text-center">
-              <img src={imageUrl} alt="Preview" className="img-fluid" style={{ maxHeight: '400px', maxWidth: '100%' }} />
+              <Image src={imageUrl} alt="Preview" className="img-fluid" width={50} height={50} />
             </div>
             <div className="modal-footer">
               <button className="btn btn-primary" onClick={this.handleSave}>
