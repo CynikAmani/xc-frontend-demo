@@ -2,7 +2,6 @@
 
 const nextConfig = {
   reactStrictMode: true,
-  distDir: 'build', // Specify your custom build directory here
   async rewrites() {
     return [
       {
