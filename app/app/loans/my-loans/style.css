@@ -1,0 +1,52 @@
+.--card {
+    transition: transform 2s ease-in-out;
+    cursor: pointer;
+  }
+  
+  .--card:hover {
+    transform: scale(1.025);
+  }
+  
+  .--card-title {
+    font-family: 'Cursive', sans-serif;
+    font-weight: bold;
+    color: #007bff;
+  }
+  
+  .--card-text {
+    font-family: 'Sans-serif', sans-serif;
+  }
+  
+  .btn-warning {
+    background-color: #ffc107;
+    border: none;
+  }
+  
+  .btn-danger {
+    background-color: #dc3545;
+    border: none;
+  }
+  
+  .btn-warning:hover,
+  .btn-danger:hover {
+    opacity: 0.8;
+  }
+  
+
+  /* DisplayLoanApplications.css */
+.loan-application-card {
+    width: 100%;
+  }
+  
+  @media (min-width: 768px) {
+    .loan-application-card {
+      width: calc(100% - 10px); /* Slightly wider cards */
+    }
+  }
+  
+  @media (min-width: 992px) {
+    .loan-application-card {
+      width: calc(100% - 20px); /* Slightly wider cards */
+    }
+  }
+  

@@ -32,7 +32,7 @@ class Dashboard extends Component {
     const { userType, loading } = this.state;
   
     return (
-      <div className=' container d-flex justify-content-center mt-5'>
+      <div className='container d-flex justify-content-center mt-5 pb-5'>
         {
           loading ? (
             <div className="loading-spinner">

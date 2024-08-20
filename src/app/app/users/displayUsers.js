@@ -1,8 +1,6 @@
-'use client';
 import React, { Component } from 'react';
 import DropdownMenu from '@/util/dropdown';
 import './style.css';
-import Image from 'next/image';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 
@@ -117,11 +115,10 @@ class DisplayUsers extends Component {
             return (
               <div className="col-md-6 col-lg-4 mb-4" key={index}>
                 <div className="card --bg-themed">
-                  <Image 
+                  <img 
                     src={dpURL} 
                     className={`card-img-left bb-thin ${user.dp ? '' : 'img-muted'}`}
                     alt={user.name} 
-                    width={300} height={300}
                   />
                   <div className="card-body">
                     <div className="card-title h5 bb-thin">{user.name}</div>

@@ -8,7 +8,7 @@
 }
 
 .h-std {
-  height: 60px;
+  min-height: 100px;
 }
 
 .customer-dashboard .dashboard-content {

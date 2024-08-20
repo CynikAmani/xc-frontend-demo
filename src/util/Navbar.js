@@ -16,15 +16,26 @@ class Links extends Component {
     this.state = {
       userType: '',
       loading: true,
-      isNavVisible: true
+      isNavVisible: false
     };
   }
 
-  componentDidMount = () => {
+  componentDidMount() {
     this.setUserType();
-    if (window.innerWidth <= 768) {  // Mobile screen width
-      this.setState({ isNavVisible: false });
+    this.handleWindowResize();
+    window.addEventListener('resize', this.handleWindowResize);
+  }
+
+  componentDidUpdate(prevProps) {
+   
+    if (prevProps.isNavVisible !== this.props.isNavVisible) {
+      this.setState({ isNavVisible: this.props.isNavVisible });
+
     }
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.handleWindowResize);
   }
 
   setUserType = async () => {
@@ -34,6 +45,20 @@ class Links extends Component {
     } catch (error) {
       console.error('Error fetching user type:', error);
       this.setState({ loading: false });
+    }
+  }
+
+  handleWindowResize = () => {
+    if (window.innerWidth <= 768 && this.state.isNavVisible) {
+      this.setState({ isNavVisible: false });
+    } else if (window.innerWidth > 768 && !this.state.isNavVisible) {
+      this.setState({ isNavVisible: true });
+    }
+  }
+
+  handleNavClick = () => {
+    if (window.innerWidth <= 768) {  // Mobile screen width
+      this.setState({ isNavVisible: false });
     }
   }
 
@@ -56,19 +81,9 @@ class Links extends Component {
     }
   }
 
-  toggleNavVisibility = () => {
-    this.setState(prevState => ({ isNavVisible: !prevState.isNavVisible }));
-  }
-
-  handleNavClick = () => {
-    if (window.innerWidth <= 768) {  // Mobile screen width
-      this.setState({ isNavVisible: false });
-    }
-  }
-
   render() {
     const { pathname } = this.props;
-    const { loading, isNavVisible } = this.state;
+    const { loading, isNavVisible, userType } = this.state;
 
     if (loading) {
       return (
@@ -79,14 +94,7 @@ class Links extends Component {
     }
 
     return (
-      <div className='nav-wrapper'>
-        <button
-          className="btn btn-primary toggle-nav-btn"
-          type="button"
-          onClick={this.toggleNavVisibility}
-        >
-          <i className="bi bi-list fs-4"></i>
-        </button>
+      <div className={`nav-wrapper`}>
         <div className={`nav-panel ${isNavVisible ? '' : 'd-none'} d-flex flex-column justify-content-between`}>
           <ul>
             <li className={`nav-option ${pathname === '/app/dashboard' ? 'active' : ''}`}>
@@ -99,7 +107,7 @@ class Links extends Component {
                 Dashboard
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/loans.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`} 
@@ -109,7 +117,7 @@ class Links extends Component {
                 Manage Loans
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('admin') && 'd-none'} ${pathname === '/app/loans' || pathname === '/app/loans/my-loans' || pathname === '/app/loans/loan-application' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('admin') ? 'd-none' : ''} ${pathname === '/app/loans' || pathname === '/app/loans/my-loans' || pathname === '/app/loans/loan-application' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/customer-loans.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/loans' || pathname === '/app/loans/my-loans' || pathname === '/app/loans/loan-application' ? 'active' : ''}`} 
@@ -119,7 +127,7 @@ class Links extends Component {
                 Loans
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('admin') && 'd-none'} ${pathname === '/app/payments/payment-details' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('admin') ? 'd-none' : ''} ${pathname === '/app/payments/payment-details' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/payments/payment-details' ? 'active' : ''}`} 
@@ -129,7 +137,7 @@ class Links extends Component {
                 Payment Details
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions' || pathname === '/app/configurations/system' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions' || pathname === '/app/configurations/system' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/config.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions'  || pathname === '/app/configurations/system' ? 'active' : ''}`} 
@@ -139,7 +147,7 @@ class Links extends Component {
                 Configurations
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/reports' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/reports' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/reports.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/reports' ? 'active' : ''}`} 
@@ -169,28 +177,34 @@ class Links extends Component {
                 My Account
               </Link>
             </li>
-            <li className={`nav-option ${this.state.userType.includes('customer') && 'd-none'} ${pathname === '/app/users' ? 'active' : ''}`}>
-              <div className='icon'><Image alt='icon' src='/icons/user-management.png' width={500} height={300}/></div>
-              <Link 
-                className={`link ${pathname === '/app/users' ? 'active' : ''}`} 
-                href="/app/users"
-                onClick={this.handleNavClick}
-              >
-                Manage Users
-              </Link>
+            <li className={`nav-option ${this.state.userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/users' ? 'active' : ''}`}>
+  <div className='icon'>
+    <Image alt='icon' src='/icons/user-management.png' width={500} height={300} />
+  </div>
+  <Link 
+    className={`link ${pathname === '/app/users' ? 'active' : ''}`} 
+    href="/app/users"
+    onClick={this.handleNavClick}
+  >
+    Manage Users
+  </Link>
+</li>
+
+            <li className='nav-option'>
+              <div className='icon'><Image alt='icon' src='/icons/logout.png' width={500} height={300}/></div>
+              <button className='link' onClick={this.logOut}>Logout</button>
             </li>
           </ul>
-
-          <div className='logout-btn border border-secondary' onClick={this.logOut}>
-            <i className="bi bi-box-arrow-left mr-5"></i> <span className='ml-5'>Logout</span>
-          </div>
         </div>
       </div>
     );
   }
 }
 
-export default function Navbar() {
+const Navbar = ({ isNavVisible }) => {
   const pathname = usePathname();
-  return <Links pathname={pathname} />;
+
+  return <Links pathname={pathname} isNavVisible={isNavVisible} />;
 }
+
+export default Navbar;

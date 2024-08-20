@@ -1,0 +1,240 @@
+'use client';
+import React, { Component } from 'react';
+import DropdownMenu from '@/util/dropdown';
+import InputField from '@/util/inputField';
+import axios from 'axios';
+import { handleRedirect } from '@/util/redirect';
+import Swal from 'sweetalert2';
+import { isPayloadAllSet } from '@/util/checkPayload';
+import { formatCurrency } from '@/util/formatedCurrency';
+
+class LoanApplicationForm extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      loanApplicationId: '',
+      loanAmount: '',
+      collateral: '',
+      location: '', 
+      numWeeks: {
+        value: '',
+        options: []
+      },
+      returnAmount: ''
+    };
+  }
+
+  componentDidMount = () => {
+    this.fetchNumWeeks();
+
+    if (this.props.editMode) {
+      const { loanId, amountPaid, collateral, location } = this.props.payload;
+      this.setState({ loanApplicationId: loanId, loanAmount: amountPaid, collateral, location });  
+    }
+  }
+
+  handleInputChange = (e) => {
+    const { name, value } = e.target;
+    this.setState({ [name]: value }, () => {
+      if (name === 'loanAmount') {
+        this.calculateReturnAmount();
+      }
+    });
+  };
+
+  handleSelectChange = (value, name) => {
+    this.setState({ [name]: { ...this.state[name], value } }, () => {
+      if (name === 'numWeeks') {
+        this.calculateReturnAmount();
+      }
+    });
+  };
+
+  fetchNumWeeks = async () => {
+    try {
+      const response = await axios.get('/api/getNumWeeks');
+      this.setState({ numWeeks: { ...this.state.numWeeks, options: response.data } });
+    }  catch (error) {
+      if (error.response) {
+        const statusCode = error.response.status;
+        if (statusCode === 401) {
+          handleRedirect('/auth/login');
+        } else {
+          console.log(error);
+        }
+      } else {
+        console.error('Network Error:', error.message);
+        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
+      }
+    }
+  }
+
+  calculateReturnAmount = () => {
+    const { numWeeks, loanAmount } = this.state;
+    if (!loanAmount || !numWeeks.value) return;
+
+    const selectedOption = numWeeks.options.find(option => `${option.id}` === `${numWeeks.value}`);
+    if (!selectedOption) return; 
+
+    // Extract interest rate from label
+    const interestRate = parseInt(selectedOption.label.split('- ')[1].replace('%', ''));
+
+    // Calculate return amount
+    const returnAmount = loanAmount * (1 + (interestRate / 100));
+    this.setState({ returnAmount: formatCurrency(returnAmount) });
+  };
+
+  handleSubmit = async (e) => {
+    e.preventDefault();
+    const { loanApplicationId, loanAmount, collateral, location, numWeeks } = this.state;
+
+    // Loan amount validation
+    if (parseFloat(loanAmount) < 20000) {
+      Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
+      return;
+    }
+
+    const payload = {
+      loanAmount,
+      collateral,
+      location, 
+      numWeeks: numWeeks.value
+    };
+
+    if (!isPayloadAllSet(payload)) {
+      Swal.fire('Error!', 'All fields are required.', 'error');
+      return;
+    }
+
+    payload.loanApplicationId = loanApplicationId;
+     
+    try {
+      await axios.post('/api/saveLoanApplication', payload);
+      const insertfeedbackMsg = 'Loan application successful! You will be notified when your application is processed.';
+      const updateFeedbackMsg = 'Loan application details updated successfully!';
+      Swal.fire('Success!', this.props.editMode ? updateFeedbackMsg : insertfeedbackMsg, 'success');
+      this.setState({ loanAmount: '', collateral: '', location: '' });
+      if (this.props.editMode) {
+        this.props.refreshCallback();
+        this.props.onClose();
+      }
+      
+    } catch (error) {
+      if (error.response) {
+        const statusCode = error.response.status;
+        if (statusCode === 401 || statusCode === 403) {
+          handleRedirect('/auth/login');
+        } else {
+          if (statusCode === 423) {
+            Swal.fire('Error!', error.response.data.message, 'error');
+          }
+        }
+      } else {
+        console.error('Network Error:', error.message);
+        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
+      }
+    }
+  };
+
+  render() {
+    const { numWeeks, loanAmount, collateral, location, returnAmount } = this.state;
+
+    return (
+      <div className='container'>
+        <div className='text-center my-4 h5 p-2 --bg-themed'>
+          {this.props.editMode ? (
+            <>
+              <i className="bi bi-pencil-square me-2 "></i>
+              Editing your loan application details
+            </>
+          ) : (
+            <>
+              <i className="bi bi-file-earmark-plus me-2 "></i>
+              Apply for a Loan
+            </>
+          )}
+        </div>
+        <form onSubmit={this.handleSubmit} className='p-4 rounded --bg-themed'>
+          <div className='mb-3'>
+            <div className='mb-2'>
+              <i className="bi bi-calendar-week me-2"></i>
+              Choose Number of weeks:
+            </div>
+            <DropdownMenu
+              options={numWeeks.options}
+              onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
+            />
+          </div>
+          <div className='mb-3'>
+            <InputField
+              label={
+                <>
+                  <i className="bi bi-cash me-2"></i>
+                  Loan Amount:
+                  {returnAmount && loanAmount && (
+                    <span className="ms-2">
+                      (Return Amount: {returnAmount})
+                    </span>
+                  )}
+                </>
+              }
+              name='loanAmount'
+              type="number"
+              val={loanAmount}
+              changeCallback={this.handleInputChange}
+              placeholder='Enter loan amount'
+            />
+          </div>
+          <div className='mb-3'>
+            <InputField
+              label={<><i className="bi bi-house me-2"></i>Collateral:</>}
+              name='collateral'
+              val={collateral}
+              changeCallback={this.handleInputChange}
+              placeholder='What is your collateral'
+            />
+          </div>
+          <div className='mb-3'>
+            <InputField
+              label={<><i className="bi bi-geo-alt me-2"></i>Location:</>}
+              name='location'
+              val={location}
+              changeCallback={this.handleInputChange}
+              placeholder='Enter your location'
+            />
+          </div>
+          <div className='d-flex justify-content-between'>
+            <button 
+              type='submit' 
+              className='btn btn-primary btn-lg' 
+              disabled={!numWeeks.value || !collateral || !loanAmount || !location}
+            >
+              {this.props.editMode ? (
+                <>
+                  <i className="bi bi-save me-2"></i>
+                  Save Changes
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-send me-2"></i>
+                  Apply
+                </>
+              )}
+            </button>
+
+            <button 
+              type='button' 
+              className='btn btn-danger btn-sm' 
+              onClick={this.props.onClose}
+            >
+              <i className="bi bi-x-circle me-2"></i>
+              Close
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+}
+
+export default LoanApplicationForm;

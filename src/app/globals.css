@@ -99,6 +99,10 @@ body {
   height: 100%;
 }
 
+.pl-std {
+  padding-right: 4px;
+}
+
 .pos-par {
   position: relative;
 }
@@ -118,6 +122,14 @@ body {
   border: 2px solid transparent; /* Padding around the scrollbar thumb */
   background-clip: content-box; /* Make sure the border-radius takes effect */
 }
+
+
+--top-nav {
+  position: sticky; 
+  top: 7vh;
+}
+
+
 
 /* Container styles */
 .windows {
@@ -211,7 +223,7 @@ body {
   flex-grow: 1;
   height: 100%;
   position: relative;
-  padding: 2px 2px 0 2px;
+  padding: 0 0 5px 0;
   overflow-y: auto; /* Allow vertical scroll if content overflows */
 }
 
@@ -219,13 +231,6 @@ body {
 .--bg-themed{
   background-color: var(--bg-themed);
   color: var(--color-themed);
-}
-
-
-@media only screen and (max-width: 767px) {
-  .stage {
-    margin-left: 30px;
-  }
 }
 
 

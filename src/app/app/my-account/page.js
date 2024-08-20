@@ -62,11 +62,11 @@ class MyAccount extends Component {
     }
 
     if (error) {
-      return <div className="text-center my-5 text-danger">Error: {error}</div>;
+      return <div className="text-center text-danger">Error: {error}</div>;
     }
 
     return (
-      <div className='stage pb-5'>
+      <div className='stage  pb-5'>
         {(!showForm && !showLoginCredentialsForm) && <AccountDetails user={user} onEditProfile={this.triggerRegForm} refreshCallback={this.fetchUserDetails} onEditCredentials={this.triggerCredentialsForm} />}
 
         {showForm && 

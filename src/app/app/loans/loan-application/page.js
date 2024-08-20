@@ -59,10 +59,10 @@ class LoanApplication extends Component {
   render() {
     const { showForm, formEditMode, editFormPayload, loanApplications, loading } = this.state;
     return (
-      <div className='stage'>
+      <div className='conatainer'>
         <div>
           <button 
-            className={`btn btn-primary ${showForm && 'd-none'}`} 
+            className={`btn btn-primary mt-2 ${showForm && 'd-none'}`} 
             onClick={() => this.triggerForm(null, false, '', '')}
             data-bs-toggle="tooltip" 
             data-bs-placement="top" 

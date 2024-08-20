@@ -1,0 +1,28 @@
+.profile-img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    position: relative; /* Ensure the icon is positioned relative to the image */
+   
+}
+
+.dp-wrapper {
+    width: 140px;
+    height: 130px;
+}
+
+.profile-edit-icon {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    transform: translate(10%, 10%); /* Adjust this value to position the icon as desired */
+    border-radius: 50%;
+    padding: 0.5rem; /* Adjust padding as needed */
+    cursor: pointer;
+}
+
+.bi-pencil-square {
+    font-size: 1.5rem; /* Adjust size of the icon as needed */
+}

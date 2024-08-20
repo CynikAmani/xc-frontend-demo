@@ -53,14 +53,21 @@ class ProfileImagePreview extends React.Component {
 
     return (
       <div className="modal d-block" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
-        <div className="modal-dialog modal-dialog-centered">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
           <div className="modal-content --bg-themed">
             <div className="modal-header">
               <h5 className="modal-title"><i className="bi bi-image"></i> Preview Image</h5>
               <button type="button" className="btn-close" onClick={onClose} aria-label="Close"></button>
             </div>
             <div className="modal-body text-center">
-              <Image src={imageUrl} alt="Preview" className="img-fluid" width={50} height={50} />
+              <div className="position-relative" style={{ width: '100%', height: '300px' }}>
+                <Image 
+                  src={imageUrl} 
+                  alt="Preview" 
+                  fill 
+                  style={{ objectFit: 'contain' }} // Use inline style for objectFit
+                />
+              </div>
             </div>
             <div className="modal-footer">
               <button className="btn btn-primary" onClick={this.handleSave}>

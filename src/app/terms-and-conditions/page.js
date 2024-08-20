@@ -20,7 +20,7 @@ class TermsAndConditions extends Component {
       <div className='container mt-5' style={containerStyle}>
         <button 
          className='btn btn-sm btn-primary mb-4 mt-5' 
-         onClick={() => document.window.history.back()}>
+         onClick={() => window.history.back()}>
          <i className="bi bi-arrow-left"></i> Back
        </button>
 
