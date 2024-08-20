@@ -54,7 +54,7 @@ class RootLayout extends Component {
       <div className="windows">
         <div className="header d-flex align-items-center m-0">
           <button
-            className="btn btn-light toggle-nav-btn"
+            className="btn btn-light toggle-nav-btn mt-1"
             type="button"
             onClick={this.toggleNavVisibility}
           >
