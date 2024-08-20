@@ -2,11 +2,14 @@
 
 const nextConfig = {
   reactStrictMode: true,
+  images: {
+    domains: ['xandercreditors-backend.onrender.com'],
+  },
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://xandercreditors-backend.onrender.com/api/:path*', // Proxy to Backend
+        destination: 'https://xandercreditors-backend.onrender.com/api/:path*',
       },
     ];
   },

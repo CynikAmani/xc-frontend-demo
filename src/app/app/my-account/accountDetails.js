@@ -64,11 +64,11 @@ class AccountDetails extends React.Component {
                     alt="User Profile" 
                     className="profile-img rounded-circle"
                   />
-                  <label htmlFor="profile-image-upload" className="profile-edit-icon">
-                    <i className="bi bi-pencil-square text-primary fs-4"></i>
-                  </label>
+                  {/* <label htmlFor="profile-image-upload d-none bg-danger" className="profile-edit-icon">
+                    <i className="bi bi-pencil-square text-primary fs-4 d-none"></i>
+                  </label> */}
                   <input 
-                    id="profile-image-upload" 
+                    id="profile-image-upload"
                     type="file" 
                     accept="image/*" 
                     style={{ display: 'none' }} 

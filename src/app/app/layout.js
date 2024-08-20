@@ -62,7 +62,7 @@ class RootLayout extends Component {
           </button>
           <div className="logo-wrapper">
             <Image
-              src={logoUrl}
+              src={'/icons/logo.png'}
               alt="System Logo"
               className="logo-img"
               width={300} height={300}
