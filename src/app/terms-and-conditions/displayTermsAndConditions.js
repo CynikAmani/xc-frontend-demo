@@ -89,9 +89,9 @@ class DisplayTermsAndConditions extends Component {
     }
 
     return (
-      <div>
-        <div className='h5 mb-4 --bg-themed p-2'>Xander Creditors: Terms & Conditions</div>
-        <div className='row'>
+      <div className=''>
+        <div className='h5 mb-4 --bg-themed p-2'>Our Terms & Conditions</div>
+        <div className='container'>
           {termsAndConditions.map((term) => (
             <div className='col-12 mb-3' key={term.id}>
               <div className='card --bg-themed'>
