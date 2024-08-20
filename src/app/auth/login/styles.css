@@ -1,9 +1,27 @@
+:root {
+  --primary-color: #1a73e8;
+  --secondary-color: #fbbc05;
+  --text-color: #333;
+  --bg-color: #fff;
+  --shadow-light: rgba(255, 255, 255, 0.8);
+  --shadow-dark: rgba(0, 0, 0, 0.2);
+  --hover-color: rgba(26, 115, 232, 0.1);
+
+  /* Dark mode variables */
+  --dark-bg-color: #121212;
+  --dark-text-color: #e0e0e0;
+  --dark-primary-color: #8ab4f8;
+  --dark-secondary-color: #fbbc05;
+  --dark-shadow-light: rgba(0, 0, 0, 0.8);
+  --dark-shadow-dark: rgba(255, 255, 255, 0.2);
+  --dark-hover-color: rgba(138, 180, 248, 0.1);
+}
 
 .toggle-form {
-    background-color: rgba(0, 0, 0, 0.082);
-    padding: 2px 25px;
-    border-radius: 5px;
-    cursor: pointer;
+  background-color: var(--hover-color);
+  padding: 2px 25px;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
 .root {
@@ -11,3 +29,58 @@
   overflow-y: auto;
 }
 
+.logo {
+  width: 130px;
+  height: 110px;
+}
+
+.sys-name {
+  color: var(--primary-color);
+  font-size: 1.6rem;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px var(--shadow-light), 0 0 5px var(--shadow-dark);
+  transition: all 0.3s ease;
+  text-align: center;
+  animation: colorChange 300s infinite;
+}
+
+/* Dark Mode Styles */
+@media (prefers-color-scheme: dark) {
+  .sys-name {
+    color: var(--dark-primary-color);
+    text-shadow: 1px 1px 2px var(--dark-shadow-light), 0 0 5px var(--dark-shadow-dark);
+  }
+
+  .root {
+    color: var(--dark-text-color);
+  }
+
+  .toggle-form {
+    background-color: var(--dark-hover-color);
+  }
+}
+
+/* Media Query for Large Screens */
+@media (min-width: 992px) {
+  .sys-name {
+    font-size: 2rem;
+  }
+}
+
+/* Hover Effect */
+.sys-name:hover {
+  color: var(--secondary-color);
+  text-shadow: 2px 2px 4px var(--shadow-dark);
+}
+
+/* Optional Animation for Color Change */
+@keyframes colorChange {
+  0%, 100% {
+    color: var(--primary-color);
+  }
+  50% {
+    color: var(--secondary-color);
+  }
+
+  
+}

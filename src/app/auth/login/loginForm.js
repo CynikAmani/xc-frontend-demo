@@ -139,9 +139,9 @@ class LoginForm extends Component {
             ) : (
               <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
                 <div className="mb-4 h5 bb-thin pb-2 d-flex align-items-center">
-                   <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed' />
-                   <div className="flex-grow-1 text-center">
-                     <span className='h4'>{systemAttributes.systemName}</span>
+                   <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo' />
+                   <div className="flex-grow-1">
+                     <span className='h4 sys-name'>{systemAttributes.systemName}</span>
                    </div>
                  </div>
 
