@@ -5,6 +5,7 @@ import './styles.css';
 import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
 import ResetPassword from './resetPasswordForm';
+import Image from 'next/image';
 
 class LoginForm extends Component {
   constructor(props) {
@@ -13,7 +14,7 @@ class LoginForm extends Component {
     this.state = {
       userID: {
         value: '',
-        label: 'Enter your Username:' 
+        label: 'Your username:' 
       },
       password: {
         value: '',
@@ -23,7 +24,11 @@ class LoginForm extends Component {
         visible: false,
         message: ''
       },
-      showResetPassword: false
+      showResetPassword: false,
+      systemAttributes: {
+        systemName: "",
+        logoImgName: ""
+      }
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -31,6 +36,17 @@ class LoginForm extends Component {
     this.handleResetPasswordToggle = this.handleResetPasswordToggle.bind(this);
     this.handleCloseResetPassword = this.handleCloseResetPassword.bind(this);
   }
+
+
+  componentDidMount = async () => {
+    try {
+      const response = await axios.get('/api/getSystemAttributes');
+      this.setState({ systemAttributes: response.data });
+    } catch (error) {
+      
+    }
+  }
+  
 
   handleInputChange(field, value) {
     this.setState({
@@ -106,9 +122,11 @@ class LoginForm extends Component {
   }
 
   render() {
-    const { userID, password, alert, showResetPassword } = this.state;
+    const { userID, password, alert, showResetPassword, systemAttributes } = this.state;
+    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
+    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
-    // Inline styles for background image
+    
     
     
 
@@ -120,9 +138,15 @@ class LoginForm extends Component {
               <ResetPassword onClose={this.handleCloseResetPassword} />
             ) : (
               <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
-                <div className="mb-4 h5 text-center bb-thin pb-2">
-                  <i className="bi bi-box-arrow-in-right me-2"></i>Login
-                </div>
+                <div className="mb-4 h5 bb-thin pb-2 d-flex align-items-center">
+                   <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed' />
+                   <div className="flex-grow-1 text-center">
+                     <span className='h4'>{systemAttributes.systemName}</span>
+                   </div>
+                 </div>
+
+                 <div className='mb-5 h5'>Sign in to your account</div>
+
                 <div className="input-group mb-3">  
                   <InputField
                     label={userID.label}
@@ -151,7 +175,7 @@ class LoginForm extends Component {
                 )}
                 <div className="d-flex align-items-center justify-content-between cursor">
                   <button type="submit" className="btn btn-primary btn-block mt-3">
-                    <i className="bi bi-key-fill me-2"></i>Login
+                    <i className="bi bi-key-fill me-2"></i>Sign in
                   </button>
                   <div className="--bg-themed toggle-form" onClick={this.props.callback}>
                     <i className="bi bi-person-plus-fill me-2"></i>Create Account

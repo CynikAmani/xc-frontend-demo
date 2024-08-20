@@ -3,7 +3,7 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ['xandercreditors-backend.onrender.com'],
+    domains: ['xandercreditors-backend.onrender.com', 'localhost'],
   },
   async rewrites() {
     return [

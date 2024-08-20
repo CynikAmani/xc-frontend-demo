@@ -262,11 +262,11 @@ class CustomerDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center mb-3'>
                   <img 
-                    src={dpURL} 
+                    src={'/icons/default-avatar.png'} 
                     className={`--profile-img mr-3`}
                     alt={user.name} 
                   />
-                  <h5 className='card-title mb-0'>Profile Summary</h5>
+                  <h5 className='card-title mb-0 h5'>Profile Summary</h5>
                 </div>
                 <div className='card-text'>
                   <strong> <i className='bi bi-person-fill me-2'></i> Account Holder: </strong> {user.fullname}<br />

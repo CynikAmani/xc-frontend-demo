@@ -60,15 +60,15 @@ class AccountDetails extends React.Component {
               <div className="card-body ">
                 <div className="text-center mb-4 position-relative dp-wrapper --bg-themed">
                   <img 
-                    src={dpURL} 
+                    src={'/icons/default-avatar.png'} 
                     alt="User Profile" 
                     className="profile-img rounded-circle"
                   />
-                  {/* <label htmlFor="profile-image-upload d-none bg-danger" className="profile-edit-icon">
-                    <i className="bi bi-pencil-square text-primary fs-4 d-none"></i>
-                  </label> */}
+                  <label htmlFor="profile-image-upload" className="profile-edit-icon d-none">
+                    <i className="bi bi-pencil-square text-primary fs-4"></i>
+                  </label>
                   <input 
-                    id="profile-image-upload"
+                    id="profile-image-upload" 
                     type="file" 
                     accept="image/*" 
                     style={{ display: 'none' }} 

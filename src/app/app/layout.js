@@ -42,13 +42,6 @@ class RootLayout extends Component {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
     const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
-    const headerStyle = {
-      backgroundImage: `url('/images/bg-9.jpg')`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      width: '100%',
-    };
 
     return (
       <div className="windows">
