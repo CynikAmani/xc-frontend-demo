@@ -49,43 +49,45 @@ class DisplayInterestRates extends React.Component {
     return (
       <div>
         <div className='h5 --bg-themed p-2 mb-4'>Interest Rates</div>
-        <table className='table table-striped'>
-          <thead>
-            <tr>
-              <th scope='col'>#</th>
-              <th scope='col'>Loan Type</th>
-              <th scope='col'># Weeks</th>
-              <th scope='col'>Normal Rate</th>
-              <th scope='col'>Overdue Rate</th>
-              <th scope='col'>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {interestRates.map((rate, index) => (
-              <tr key={rate.id}>
-                <th scope='row'>{index + 1}</th>
-                <td>{rate.loanType}</td>
-                <td>{rate.numWeeks}</td>
-                <td>{rate.normalRate}%</td>
-                <td>{rate.overdueRate}%</td>
-                <td>
-                  <button 
-                    className='btn btn-sm btn-danger' 
-                    onClick={() => this.deleteInterestRate(rate.id)}
-                  >
-                    <i className="bi bi-trash"></i>
-                  </button>
-                  <button 
-                    className='btn btn-sm btn-warning ms-2' 
-                    onClick={() => this.props.onEdit({loadId: rate.id, loanType: rate.loanType, numWeeks: rate.numWeeks, normalRate: rate.normalRate, overdueRate: rate.overdueRate})}
-                  >
-                    <i className="bi bi-pencil-square"></i>
-                  </button>
-                </td>
+        <div className='table-responsive'>
+          <table className='table table-striped'>
+            <thead>
+              <tr>
+                <th scope='col'>#</th>
+                <th scope='col'><i className="bi bi-briefcase-fill"></i> Loan Type</th>
+                <th scope='col'><i className="bi bi-calendar3 mr-2"></i>Weeks</th>
+                <th scope='col'><i className="bi bi-percent"></i> Normal Rate</th>
+                <th scope='col'><i className="bi bi-exclamation-triangle-fill"></i> Overdue Rate</th>
+                <th scope='col'><i className="bi bi-tools"></i> Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {interestRates.map((rate, index) => (
+                <tr key={rate.id}>
+                  <th scope='row'>{index + 1}</th>
+                  <td>{rate.loanType}</td>
+                  <td>{rate.numWeeks}</td>
+                  <td>{rate.normalRate}%</td>
+                  <td>{rate.overdueRate}%</td>
+                  <td>
+                    <button 
+                      className='btn btn-sm btn-danger' 
+                      onClick={() => this.deleteInterestRate(rate.id)}
+                    >
+                      <i className="bi bi-trash"></i>
+                    </button>
+                    <button 
+                      className='btn btn-sm btn-warning ms-2' 
+                      onClick={() => this.props.onEdit({loadId: rate.id, loanType: rate.loanType, numWeeks: rate.numWeeks, normalRate: rate.normalRate, overdueRate: rate.overdueRate})}
+                    >
+                      <i className="bi bi-pencil-square"></i>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }

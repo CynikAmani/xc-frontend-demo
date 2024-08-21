@@ -28,7 +28,8 @@ class LoginForm extends Component {
       systemAttributes: {
         systemName: "",
         logoImgName: ""
-      }
+      },
+      isLoading: false // New state for loading
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -37,17 +38,15 @@ class LoginForm extends Component {
     this.handleCloseResetPassword = this.handleCloseResetPassword.bind(this);
   }
 
-
   componentDidMount = async () => {
     try {
       const response = await axios.get('/api/getSystemAttributes');
       this.setState({ systemAttributes: response.data });
     } catch (error) {
-      
+      console.log('Error fetching system attributes:', error);
     }
   }
   
-
   handleInputChange(field, value) {
     this.setState({
       [field]: {
@@ -63,6 +62,8 @@ class LoginForm extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
+    this.setState({ isLoading: true }); // Set loading state to true when form is submitted
+    
     const { userID, password } = this.state;
   
     const loginData = {
@@ -101,6 +102,7 @@ class LoginForm extends Component {
           visible: true,
           message: errorMessage,
         },
+        isLoading: false // Reset loading state if there's an error
       });
     }
   
@@ -108,6 +110,7 @@ class LoginForm extends Component {
     this.setState({
       userID: { ...this.state.userID, value: '' },
       password: { ...this.state.password, value: '' },
+      isLoading: false // Reset loading state when done
     });
   };
 
@@ -122,13 +125,9 @@ class LoginForm extends Component {
   }
 
   render() {
-    const { userID, password, alert, showResetPassword, systemAttributes } = this.state;
+    const { userID, password, alert, showResetPassword, systemAttributes, isLoading } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
     const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
-
-    
-    
-    
 
     return (
       <div className="container pt-5" >
@@ -139,13 +138,13 @@ class LoginForm extends Component {
             ) : (
               <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
                 <div className="p-0 mb-4 bb-thin pb-2 d-flex align-items-center">
-                   <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo' />
-                   <div className="flex-grow-1">
-                     <span className=' h6 sys-name'>{systemAttributes.systemName}</span>
-                   </div>
-                 </div>
+                  <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo' />
+                  <div className="flex-grow-1">
+                    <span className=' h6 sys-name'>{systemAttributes.systemName}</span>
+                  </div>
+                </div>
 
-                 <div className='mb-5 h5'>Sign in to your account</div>
+                <div className='mb-5 h5'>Sign in to your account</div>
 
                 <div className="input-group mb-3">  
                   <InputField
@@ -174,8 +173,17 @@ class LoginForm extends Component {
                   </div>
                 )}
                 <div className="d-flex align-items-center justify-content-between cursor">
-                  <button type="submit" className="btn btn-primary btn-block mt-3">
-                    <i className="bi bi-key-fill me-2"></i>Sign in
+                  <button type="submit" className="btn btn-primary btn-block mt-3" disabled={isLoading}>
+                    {isLoading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Signing in...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-key-fill me-2"></i>Sign in
+                      </>
+                    )}
                   </button>
                   <div className="--bg-themed toggle-form" onClick={this.props.callback}>
                     <i className="bi bi-person-plus-fill me-2"></i>Create Account
