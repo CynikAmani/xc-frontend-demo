@@ -116,7 +116,7 @@ class DisplayUsers extends Component {
               <div className="col-md-6 col-lg-4 mb-4" key={index}>
                 <div className="card --bg-themed">
                   <img 
-                    src={dpURL} 
+                    src={'/icons/default-avatar.png'} 
                     className={`card-img-left bb-thin ${user.dp ? '' : 'img-muted'}`}
                     alt={user.name} 
                   />
