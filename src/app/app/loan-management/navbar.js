@@ -12,7 +12,7 @@ class Links extends Component {
     const { pathname } = this.props
 
     return (
-      <div className='container container-fluid bb-thin sticky-top --bg-themed mt-0'>
+      <div className='container container-fluid bb-thin --top-nav --bg-themed mt-0'>
         <ul className='d-flex'>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/new-loan' ? 'active' : ''}`}>
             <div className='icon'><Image alt='icon' src='/icons/new-loan.png' width={500} height={300}/></div>

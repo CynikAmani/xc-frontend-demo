@@ -10,7 +10,7 @@ class Links extends Component {
     const { pathname } = this.props;
 
     return (
-      <div className='container-fluid bb-thin --top=nav --bg-themed p-0'>
+      <div className='container-fluid bb-thin --top-nav --bg-themed p-0'>
         <ul className='d-flex flex-row p-0'>
           <li className={`nav-option mr-2 border ${pathname === '/app/loans/my-loans' ? 'active' : ''}`}>
             <div className='icon --bg-themed d-flex justify-content-center align-items-center'>
