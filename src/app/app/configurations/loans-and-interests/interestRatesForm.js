@@ -116,7 +116,6 @@ class InterestRatesForm extends Component {
 
   clearForm = () => {
     this.setState({
-      loanTypes: { ...this.state.loanTypes, value: '' },
       numWeeks: '',
       normalInterestRate: '',
       overdueInterestRate: '',
