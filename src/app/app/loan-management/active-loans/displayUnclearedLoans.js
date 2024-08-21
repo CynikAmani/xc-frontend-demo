@@ -1,4 +1,3 @@
-'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
@@ -89,8 +88,8 @@ class DisplayUnclearedLoans extends Component {
             </div>
           ) : (
             filteredLoans.map((loan) => (
-              <div key={loan.loanId} className="col-md-12 mb-4">
-                <div className="card border-secondary --bg-themed">
+              <div key={loan.loanId} className="col-md-12 mb-4 p-0">
+                <div className="card --bg-themed">
                   <div className="card-body">
                     <div className="card-title text-primary h5 bb-thin pb-2">{loan.customerName}</div>
                     <p className="card-text mb-2"><strong>Username: </strong> {loan.customerId}</p>

@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
 import { BeatLoader } from 'react-spinners';
+import './displayRates.css'
 
 class DisplayInterestRates extends React.Component {
   deleteInterestRate = async (id) => {
@@ -53,23 +54,23 @@ class DisplayInterestRates extends React.Component {
           <table className='table table-striped'>
             <thead>
               <tr>
-                <th scope='col'>#</th>
-                <th scope='col'><i className="bi bi-briefcase-fill"></i> Loan Type</th>
-                <th scope='col'><i className="bi bi-calendar3 mr-2"></i>Weeks</th>
-                <th scope='col'><i className="bi bi-percent"></i> Normal Rate</th>
-                <th scope='col'><i className="bi bi-exclamation-triangle-fill"></i> Overdue Rate</th>
-                <th scope='col'><i className="bi bi-tools"></i> Action</th>
+                <th scope='col fit-content'>#</th>
+                <th scope='col fit-content'><i className="bi bi-briefcase-fill"></i> Loan Type</th>
+                <th scope='col fit-content'><i className="bi bi-calendar3 me-2"></i> Weeks</th>
+                <th scope='col fit-content'><i className="bi bi-percent"></i> Normal Rate</th>
+                <th scope='col fit-content'><i className="bi bi-exclamation-triangle-fill"></i> Overdue Rate</th>
+                <th scope='col fit-content'><i className="bi bi-tools"></i> Action</th>
               </tr>
             </thead>
             <tbody>
               {interestRates.map((rate, index) => (
                 <tr key={rate.id}>
-                  <th scope='row'>{index + 1}</th>
-                  <td>{rate.loanType}</td>
-                  <td>{rate.numWeeks}</td>
-                  <td>{rate.normalRate}%</td>
-                  <td>{rate.overdueRate}%</td>
-                  <td>
+                  <th scope='row' className='fit-content'>{index + 1}</th>
+                  <td className='fit-content'>{rate.loanType}</td>
+                  <td className='fit-content'>{rate.numWeeks}</td>
+                  <td className='fit-content'>{rate.normalRate}%</td>
+                  <td className='fit-content'>{rate.overdueRate}%</td>
+                  <td className='fit-content'>
                     <button 
                       className='btn btn-sm btn-danger' 
                       onClick={() => this.deleteInterestRate(rate.id)}

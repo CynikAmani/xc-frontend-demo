@@ -1,0 +1,11 @@
+.notification-container {
+    flex-wrap: wrap;
+    word-break: break-word; /* Ensure long words break */
+  }
+  
+
+.notification-content {
+    white-space: normal;
+    word-break: break-word;
+  }
+  

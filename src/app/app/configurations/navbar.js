@@ -4,7 +4,7 @@ import { Component } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import './style.css';
+import './navbar.css';
 
 class Links extends Component {
 
@@ -12,7 +12,7 @@ class Links extends Component {
     const { pathname } = this.props
 
     return (
-      <div className='container container-fluid bb-thin --bg-themed --top-nav'>
+      <div className='container --container container-fluid bb-thin --bg-themed --top-nav'>
         <ul className='d-flex'>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/loans-and-interests' ? 'active' : ''}`}>
             <div className='icon'><Image alt='icon' src='/icons/interest-rates.png' width={500} height={300}/></div>

@@ -53,7 +53,7 @@ class DisplayLoanApplications extends Component {
     }
 
     return (
-      <div className="container">
+      <div className="container mb-5 pb-5">
         <div className="row">
           {loanApplications.map((application, index) => (
             <div key={application.id} className="col-lg-4 col-md-6 col-sm-12 my-3">

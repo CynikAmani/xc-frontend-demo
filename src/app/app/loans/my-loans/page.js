@@ -117,7 +117,7 @@ class MyLoans extends Component {
     const { loading } = this.state;
 
     return (
-      <div className="container">
+      <div className="container p-0 mb-5 pb-5">
         {loading ? (
           <div className="d-flex justify-content-center mt-5" style={{ height: '100vh' }}>
             <BeatLoader color="#123abc" loading={loading} size={50} />

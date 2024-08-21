@@ -6,7 +6,7 @@ export default function RootLayout({ children }) {
     <div className="conatiner">
           <div className="container container-fluid">
             <Navbar />
-            <div className="stage">
+            <div className="stage p-0 m-0">
               {children}
             </div>
           </div>

@@ -4,7 +4,7 @@ import React, { Component } from 'react';
 class Loans extends Component {
   render() {
     return (
-      <div className='stage'>
+      <div className='stage pb-5'>
       </div>
     );
   }

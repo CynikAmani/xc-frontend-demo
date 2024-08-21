@@ -49,7 +49,7 @@ class PaymentDetails extends Component {
     }
 
     return (
-      <div className='stage'>
+      <div className='stage pb-5'>
       <DisplayPaymentDetails 
           paymentDetails={paymentDetails}
           userMode={true}

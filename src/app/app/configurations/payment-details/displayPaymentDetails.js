@@ -52,14 +52,14 @@ class DisplayPaymentDetails extends React.Component {
     const { paymentDetails } = this.props;
 
     return (
-      <div className="container">
+      <div className="container p-o mb-5">
         <h3 className="text-center h5 --bg-themed p-3 mb-4">
           <i className="bi bi-credit-card me-2"></i>Available Payment Details ({paymentDetails.length})
         </h3>
         <div className="row">
           {paymentDetails.map((detail) => (
-            <div key={detail.id} className="col-md-4 mb-4">
-              <div className="card border-secondary rounded-3 shadow-sm --bg-themed">
+            <div key={detail.id} className="col-md-6 mb-4">
+              <div className="card rounded-3 shadow-sm --bg-themed">
                 <div className="card-body">
                   <div className="card-title h4 bb-thin pb-2">
                     <i className="bi bi-wallet2 me-2"></i>{detail.paymentModeName}

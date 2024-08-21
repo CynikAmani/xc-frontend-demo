@@ -79,7 +79,7 @@ class PaymentDetails extends Component {
     }
 
     return (
-      <div className='container mt-2 pb-5'>
+      <div className='container m-0 mt-2 p-0 pb-5'>
         <div className="mb-4">
           <button className="btn btn-primary" 
            onClick={this.toggleForm} 
