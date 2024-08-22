@@ -20,7 +20,8 @@ class LoanApplicationForm extends Component {
         value: '',
         options: []
       },
-      returnAmount: ''
+      returnAmount: '',
+      isLoading: false // New loading state
     };
   }
 
@@ -76,21 +77,20 @@ class LoanApplicationForm extends Component {
     const selectedOption = numWeeks.options.find(option => `${option.id}` === `${numWeeks.value}`);
     if (!selectedOption) return; 
 
-    // Extract interest rate from label
     const interestRate = parseInt(selectedOption.label.split('- ')[1].replace('%', ''));
-
-    // Calculate return amount
     const returnAmount = loanAmount * (1 + (interestRate / 100));
     this.setState({ returnAmount: formatCurrency(returnAmount) });
   };
 
   handleSubmit = async (e) => {
     e.preventDefault();
+    this.setState({ isLoading: true }); // Start loading
+
     const { loanApplicationId, loanAmount, collateral, location, numWeeks } = this.state;
 
-    // Loan amount validation
     if (parseFloat(loanAmount) < 20000) {
       Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
+      this.setState({ isLoading: false }); // Stop loading
       return;
     }
 
@@ -103,6 +103,7 @@ class LoanApplicationForm extends Component {
 
     if (!isPayloadAllSet(payload)) {
       Swal.fire('Error!', 'All fields are required.', 'error');
+      this.setState({ isLoading: false }); // Stop loading
       return;
     }
 
@@ -133,11 +134,13 @@ class LoanApplicationForm extends Component {
         console.error('Network Error:', error.message);
         Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
       }
+    } finally {
+      this.setState({ isLoading: false }); // Stop loading
     }
   };
 
   render() {
-    const { numWeeks, loanAmount, collateral, location, returnAmount } = this.state;
+    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading } = this.state;
 
     return (
       <div className='container'>
@@ -207,17 +210,17 @@ class LoanApplicationForm extends Component {
             <button 
               type='submit' 
               className='btn btn-primary btn-lg' 
-              disabled={!numWeeks.value || !collateral || !loanAmount || !location}
+              disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
             >
-              {this.props.editMode ? (
+              {isLoading ? (
                 <>
-                  <i className="bi bi-save me-2"></i>
-                  Save Changes
+                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
                 </>
               ) : (
                 <>
                   <i className="bi bi-send me-2"></i>
-                  Apply
+                  {this.props.editMode ? 'Save Changes' : 'Apply'}
                 </>
               )}
             </button>
@@ -226,6 +229,7 @@ class LoanApplicationForm extends Component {
               type='button' 
               className='btn btn-danger btn-sm' 
               onClick={this.props.onClose}
+              disabled={isLoading} // Disable the close button when loading
             >
               <i className="bi bi-x-circle me-2"></i>
               Close
