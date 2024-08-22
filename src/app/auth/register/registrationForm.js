@@ -132,6 +132,7 @@ class RegistrationForm extends Component {
     return null;
   }
   
+  
 
   validatePersonalDetails() {
     const {phone, email } = this.state;
