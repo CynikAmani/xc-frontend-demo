@@ -7,6 +7,7 @@ import { formatDate } from '@/util/formatDate';
 import { handleRedirect } from '@/util/redirect';
 import { BeatLoader } from 'react-spinners'; 
 import './style.css'; 
+import NoLoans from './noLoans'; // Import the NoLoans component
 
 class MyLoans extends Component {
   state = {
@@ -114,7 +115,7 @@ class MyLoans extends Component {
   };
 
   render() {
-    const { loading } = this.state;
+    const { loans, loading } = this.state;
 
     return (
       <div className="container p-0 mb-5 pb-5">
@@ -124,9 +125,9 @@ class MyLoans extends Component {
           </div>
         ) : (
           <>
-            <div className="my-4 h4 --bg-themed p-3">My Loans ({this.state.loans.length})</div>
-            <div className="row">
-              {this.renderLoanCards()}
+            <div className="h4 --bg-themed p-3">My Loans ({loans.length})</div>
+            <div className="container p-0">
+              {loans.length > 0 ? this.renderLoanCards() : <NoLoans />}
             </div>
           </>
         )}

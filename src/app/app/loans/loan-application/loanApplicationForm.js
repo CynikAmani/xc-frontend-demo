@@ -206,35 +206,35 @@ class LoanApplicationForm extends Component {
               placeholder='Enter your location'
             />
           </div>
-          <div className='d-flex justify-content-between'>
-            <button 
-              type='submit' 
-              className='btn btn-primary btn-lg' 
-              disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
-            >
-              {isLoading ? (
-                <>
-                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                  {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
-                </>
-              ) : (
-                <>
-                  <i className="bi bi-send me-2"></i>
-                  {this.props.editMode ? 'Save Changes' : 'Apply'}
-                </>
-              )}
-            </button>
+          <div className='d-flex flex-column flex-sm-row justify-content-between'>
+  <button 
+    type='submit' 
+    className='btn btn-primary btn-lg mb-2 mb-sm-0' 
+    disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
+  >
+    {isLoading ? (
+      <>
+        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
+      </>
+    ) : (
+      <>
+        <i className="bi bi-send me-2"></i>
+        {this.props.editMode ? 'Save Changes' : 'Apply'}
+      </>
+    )}
+  </button>
 
-            <button 
-              type='button' 
-              className='btn btn-danger btn-sm' 
-              onClick={this.props.onClose}
-              disabled={isLoading} // Disable the close button when loading
-            >
-              <i className="bi bi-x-circle me-2"></i>
-              Close
-            </button>
-          </div>
+  <div 
+    className='btn btn-info btn-lg d-flex align-items-center justify-content-center'
+    onClick={this.props.onClose}
+    disabled={isLoading} 
+  >
+    <i className="bi bi-info-circle me-2"></i>
+    My Applied Loan
+  </div>
+</div>
+
         </form>
       </div>
     );

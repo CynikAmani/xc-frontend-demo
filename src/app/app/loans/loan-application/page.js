@@ -11,7 +11,7 @@ class LoanApplication extends Component {
     super(props);
 
     this.state = {
-      showForm: false,
+      showForm: true,
       formEditMode: false,
       editFormPayload: null,
       loanApplications: [],

@@ -160,12 +160,21 @@ class CustomerDashboard extends Component {
       currentText,
       displayText
     } = this.state;
-
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png'; 
-
+  
+    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+    const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png';
+  
     return (
       <div className='customer-dashboard container'>
+        <div className='col-md-12 mb-4 d-flex justify-content-end'>
+          <button className='btn btn-primary btn-lg'
+          onClick={() => handleRedirect('/app/loans/loan-application')}
+          >
+          <i className="bi bi-file-earmark-plus mr-2"></i>
+            Apply Now
+          </button>
+        </div>
+  
         <div className='col-md-12 mb-4'>
           <div className='dashboard-content'>
             <div className={`text-transition h-std d-flex justify-content-start ${currentText === 'systemName' ? 'show fade-in' : 'fade-out'}`}>
@@ -173,7 +182,7 @@ class CustomerDashboard extends Component {
             </div>
           </div>
         </div>
-
+  
         <div className='row'>
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-primary'>
@@ -186,7 +195,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-warning'>
               <div className='card-body'>
@@ -200,7 +209,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-success'>
               <div className='card-body'>
@@ -214,7 +223,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card --bg-themed'>
               <div className='card-body'>
@@ -226,7 +235,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card --bg-themed'>
               <div className='card-body'>
@@ -238,7 +247,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-info'>
               <div className='card-body'>
@@ -256,7 +265,7 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
+  
           <div className='col-md-12 mb-4'>
             <div className='card --bg-themed'>
               <div className='card-body'>
@@ -290,6 +299,7 @@ class CustomerDashboard extends Component {
       </div>
     );
   }
+  
 }
 
 export default CustomerDashboard;
