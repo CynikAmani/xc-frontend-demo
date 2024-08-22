@@ -111,22 +111,27 @@ class RegistrationForm extends Component {
   }
 
   validateFields() {
-    const {phone, email, password } = this.state;
-    
-    if (!validator.matches(phone.value, /^265[89]\d{8}$/)) {
+    const { phone, email, password } = this.state;
+  
+    // Trim and validate phone number
+    const trimmedPhone = phone.value.trim();
+    if (!validator.matches(trimmedPhone, /^265[89]\d{8}$/)) {
       return 'Phone number must start with 265 followed by 8 or 9 and be exactly 12 digits long (Ex: 265xxxxxxxxx).';
     }
-
+  
+    // Validate email
     if (!validator.isEmail(email.value)) {
       return 'Invalid Email Address: Your email address is not correctly formatted.';
     }
-
+  
+    // Validate password
     if (!validator.isStrongPassword(password.value, { minLength: 6 })) {
       return 'Password must be at least 6 characters long and include at least one number and one special character (Ex: Th!$0N3).';
     }
-
+  
     return null;
   }
+  
 
   validatePersonalDetails() {
     const {phone, email } = this.state;
