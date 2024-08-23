@@ -340,7 +340,7 @@ class RegistrationForm extends Component {
                         type="checkbox" 
                         className='mr-2'
                         checked={TnC.value === 'checked'} 
-                        onChange={(e) => this.handleInputChange('TnC', e.target.checked ? 'checked' : '')} 
+                        onChange={(e) => this.handleInputChange('TnC', e.target.checked ? 'checked' : 'unchecked')} 
                       />
                       {TnC.label}
                     </label>
