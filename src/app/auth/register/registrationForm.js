@@ -45,7 +45,7 @@ class RegistrationForm extends Component {
         label: 'Enter your Password:'
       },
       TnC: {
-        value: 'checked',
+        value: 'unchecked',
         label: 'I agree to the Terms and Conditions'
       },
       alert: {
