@@ -126,7 +126,7 @@ class MyLoans extends Component {
         ) : (
           <>
             <div className="h4 --bg-themed p-3">My Loans ({loans.length})</div>
-            <div className="container p-0">
+            <div className="row p-0">
               {loans.length > 0 ? this.renderLoanCards() : <NoLoans />}
             </div>
           </>

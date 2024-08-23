@@ -3,10 +3,6 @@
     cursor: pointer;
   }
   
-  .--card:hover {
-    transform: scale(1.025);
-  }
-  
   .--card-title {
     font-family: 'Cursive', sans-serif;
     font-weight: bold;
