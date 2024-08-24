@@ -9,7 +9,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:2025/api/:path*',
+        destination: 'https://xandercreditors-backend.onrender.com/api/:path*',
       },
     ];
   },
