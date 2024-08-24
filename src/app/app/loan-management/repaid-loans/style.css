@@ -1,0 +1,13 @@
+.custom-table-responsive {
+    overflow-x: auto;
+  }
+  
+  .custom-col {
+    white-space: nowrap;
+    text-align: center;
+  }
+  
+  .custom-col-header {
+    white-space: nowrap;
+  }
+  

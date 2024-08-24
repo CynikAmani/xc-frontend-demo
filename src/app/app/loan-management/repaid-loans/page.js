@@ -5,7 +5,7 @@ import { handleRedirect } from '@/util/redirect';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import { BeatLoader } from 'react-spinners';
-
+import './style.css';
 
 class RepaidLoans extends Component {
   state = {
@@ -49,17 +49,15 @@ class RepaidLoans extends Component {
     });
     this.setState({ searchQuery: query, filteredLoans });
   }
-  
-  
 
   render() {
     const { filteredLoans, loading, error, searchQuery } = this.state;
 
     if (loading) {
       return (
-            <div className="loading-spinner mt-5 d-flex justify-content-center">
-              <BeatLoader color="darkblue" loading={loading} size={50} />
-            </div>
+        <div className="loading-spinner mt-5 d-flex justify-content-center">
+          <BeatLoader color="darkblue" loading={loading} size={50} />
+        </div>
       )
     }
 
@@ -82,45 +80,71 @@ class RepaidLoans extends Component {
         {filteredLoans.map((loan, index) => (
           <div key={index} className="card mb-4 shadow-sm --bg-themed">
             <div className="card-body">
-              <div className="card-title h5 text-muted mb-2 border-bottom pb-2">{loan.loanDetails.owner_name}</div>
-              <p className="card-text mb-2"><strong>Username:</strong> {loan.loanDetails.customer_id}</p>
-              <p className="card-text mb-2"><strong>Loan Amount:</strong> {formatCurrency(loan.loanDetails.loan_amount)}</p>
-              <p className="card-text mb-2"><strong>Returned Amount:</strong> {formatCurrency(loan.loanDetails.return_amount)}</p>
-              <p className="card-text mb-2"><strong>Interest Rate:</strong> {loan.loanDetails.interest_rate}%</p>
-              <p className="card-text mb-2"><strong>Number of Weeks:</strong> {loan.loanDetails.num_weeks}</p>
-              <p className="card-text mb-2"><strong>Start Date:</strong> {formatDate(loan.loanDetails.start_date)}</p>
-              <p className="card-text mb-2"><strong>End Date:</strong> {formatDate(loan.loanDetails.end_date)}</p>
-              <p className="card-text mb-2"><strong>Status:</strong> {loan.loanDetails.status}</p>
-              <p className="card-text mb-2"><strong>Collateral:</strong> {loan.loanDetails.collateral}</p>
+              <div className="card-title h5 mb-2 border-bottom pb-2">
+                <i className="bi bi-person-circle me-2"></i>{loan.loanDetails.owner_name}
+              </div>
+              <p className="card-text mb-2">
+                <i className="bi bi-person-badge-fill me-2"></i><strong>Username:</strong> {loan.loanDetails.customer_id}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-currency-exchange me-2"></i><strong>Loan Amount:</strong> {formatCurrency(loan.loanDetails.loan_amount)}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-currency-exchange me-2"></i><strong>Returned Amount:</strong> {formatCurrency(loan.loanDetails.return_amount)}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-percent me-2"></i><strong>Interest Rate:</strong> {loan.loanDetails.interest_rate}%
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-calendar3 me-2"></i><strong>Number of Weeks:</strong> {loan.loanDetails.num_weeks}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-calendar-range me-2"></i><strong>Start Date:</strong> {formatDate(loan.loanDetails.start_date)}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-calendar-range me-2"></i><strong>End Date:</strong> {formatDate(loan.loanDetails.end_date)}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-info-circle-fill me-2"></i><strong>Status:</strong> {loan.loanDetails.status}
+              </p>
+              <p className="card-text mb-2">
+                <i className="bi bi-shield-lock-fill me-2"></i><strong>Collateral:</strong> {loan.loanDetails.collateral}
+              </p>
               
-              <div className="mt-4 h5 --bg-themed">Installments:</div>
+              <div className="mt-4 h5 --bg-themed">
+                <i className="bi bi-list-check me-2"></i>Installments:
+              </div>
               {loan.payments.length > 0 ? (
-                <div className="table-responsive ">
+                <div className="custom-table-responsive">
                   <table className="table table-bordered table-hover">
                     <thead>
                       <tr>
-                        <th>#</th>
-                        <th>Payment ID</th>
-                        <th>Amount Paid</th>
-                        <th>Date Paid</th>
-                        <th>Processed By</th>
+                        <th className="custom-col-header">#</th>
+                        <th className="custom-col-header">
+                          <i className="bi bi-credit-card-fill me-2"></i>Payment ID</th>
+                        <th className="custom-col-header">
+                          <i className="bi bi-currency-exchange me-2"></i>Amount Paid</th>
+                        <th className="custom-col-header">
+                          <i className="bi bi-calendar-check me-2"></i>Date Paid</th>
+                        <th className="custom-col-header">
+                          <i className="bi bi-person-check-fill me-2"></i>Processed By</th>
                       </tr>
                     </thead>
                     <tbody>
                       {loan.payments.map((payment, idx) => (
                         <tr key={payment.payment_id}>
-                          <td>{idx + 1}</td>
-                          <td>{payment.payment_id}</td>
-                          <td>{formatCurrency(payment.amount_paid)}</td>
-                          <td>{formatDate(payment.date_paid)}</td>
-                          <td>{payment.handler_name}</td>
+                          <td className="custom-col">{idx + 1}</td>
+                          <td className="custom-col">{payment.payment_id}</td>
+                          <td className="custom-col">{formatCurrency(payment.amount_paid)}</td>
+                          <td className="custom-col">{formatDate(payment.date_paid)}</td>
+                          <td className="custom-col">{payment.handler_name}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ) : (
-                <p className='--bg-themed p-3'>No installments found for this loan.</p>
+                <p className="--bg-themed p-3">No installments found for this loan.</p>
               )}
             </div>
           </div>

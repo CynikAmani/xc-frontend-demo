@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
+import Link from 'next/link';
 import './style.css';
 
 class CustomerDashboard extends Component {
@@ -167,12 +168,12 @@ class CustomerDashboard extends Component {
     return (
       <div className='customer-dashboard container'>
         <div className='col-md-12 mb-4 d-flex justify-content-end'>
-          <button className='btn btn-primary btn-lg'
-          onClick={() => handleRedirect('/app/loans/loan-application')}
+          <Link className='btn btn-primary btn-lg'
+          href={'/app/loans/loan-application'}
           >
           <i className="bi bi-file-earmark-plus mr-2"></i>
             Apply Now
-          </button>
+          </Link>
         </div>
   
         <div className='col-md-12 mb-4'>

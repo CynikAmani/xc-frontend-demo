@@ -100,7 +100,7 @@ class ActiveLoans extends Component {
             payload={loanFormPayload}
             editMode={showLoanForm}
             onClose={this.closeForm}
-            refreshCaback={this.fetchActiveLoans}
+            refreshCallback={this.fetchActiveLoans}
           />
         )}
 

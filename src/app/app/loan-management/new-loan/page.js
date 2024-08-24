@@ -24,6 +24,7 @@ class NewLoans extends Component {
   }
 
   componentDidMount = () => {
+    
     this.fetchNumWeeks();
 
     if (this.props.editMode) {
