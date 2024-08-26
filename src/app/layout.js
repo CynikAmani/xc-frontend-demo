@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Xander Creditors",
-  description: "Xander Creditors: Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.",
+  description: "Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.",
 };
 
 export default function RootLayout({ children }) {
