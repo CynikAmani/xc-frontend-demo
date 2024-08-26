@@ -17,14 +17,8 @@ export default function RootLayout({ children }) {
         <meta property="og:url" content="https://www.xandercreditors.com/" />
         <meta property="og:type" content="website" />
 
-        {/* Twitter Card metadata */}
-        <meta name="twitter:title" content={metadata.title} />
-        <meta name="twitter:card" content="summary" />
-
         {/* Favicon */}
         <link rel="icon" href="/icons/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/icons/logo.png" />
-        <link rel="shortcut icon" href="/icons/logo.png" type="image/png" />
       </head>
       <body className="">{children}</body>
     </html>
