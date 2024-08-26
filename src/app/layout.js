@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
         {/* Favicon */}
         <link rel="icon" href="/icons/logo.png" type="image/png" />
         <link rel="apple-touch-icon" href="/icons/logo.png" />
-        <link rel="shortcut icon" href="/icons/logo.png" type="image/x-icon" />
+        <link rel="shortcut icon" href="/icons/logo.png" type="image/png" />
       </head>
       <body className="">{children}</body>
     </html>
