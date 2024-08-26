@@ -14,16 +14,12 @@ export default function RootLayout({ children }) {
 
         {/* Open Graph metadata */}
         <meta property="og:title" content={metadata.title} />
-        <meta property="og:description" content={metadata.description} />
         <meta property="og:url" content="https://www.xandercreditors.com/" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://www.xandercreditors.com/icons/logo.png" />
 
         {/* Twitter Card metadata */}
         <meta name="twitter:title" content={metadata.title} />
-        <meta name="twitter:description" content={metadata.description} />
-        <meta name="twitter:image" content="https://www.xandercreditors.com/icons/logo.png" />
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:card" content="summary" />
 
         {/* Favicon */}
         <link rel="icon" href="/icons/logo.png" type="image/png" />
