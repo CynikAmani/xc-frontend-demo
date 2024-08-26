@@ -145,7 +145,7 @@ class LoanApplications extends Component {
     }
 
     return (
-      <div className="container mt-4">
+      <div className="container mt-4 pb-5">
         {loanApplications.length ? (
           <div className="row">
             {loanApplications.map((loan) => (
