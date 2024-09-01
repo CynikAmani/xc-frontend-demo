@@ -19,6 +19,7 @@ class CustomerDashboard extends Component {
       numCompletedLoans: 0,
       interestRates: [],
       systemAttributes: {},
+      totalUsers: 0,
       user: {
         fullname: '',
         phone: '',
@@ -205,12 +206,16 @@ class CustomerDashboard extends Component {
         </div>
   
         <div className='row'>
-          <div className="my-3">
-           <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
-             <i className="bi bi-people-fill me-2 fs-4"></i>
-             <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
-           </div>
-         </div>
+          
+          {totalUsers
+            &&
+            (<div className="my-3">
+              <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
+                <i className="bi bi-people-fill me-2 fs-4"></i>
+                <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
+              </div>
+            </div>)
+          }
 
 
           <div className='col-md-6 col-lg-4 mb-4'>
