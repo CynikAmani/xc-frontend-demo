@@ -66,7 +66,7 @@ class RepaidLoans extends Component {
     }
 
     return (
-      <div className="container mt-5">
+      <div className="container mt-5 pb-5">
         <div className="mb-4">
           <input
             type="text"

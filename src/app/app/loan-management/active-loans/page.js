@@ -94,7 +94,7 @@ class ActiveLoans extends Component {
     }
 
     return (
-      <div className="container p-0 mt-4">
+      <div className="container pb-5 mt-4">
         {showLoanForm && (
           <NewLoans
             payload={loanFormPayload}

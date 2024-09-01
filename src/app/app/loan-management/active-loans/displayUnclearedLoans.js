@@ -50,7 +50,7 @@ class DisplayUnclearedLoans extends Component {
 
   handlerReminder = async (loanId) => {
     try {
-      await axios.post('/api/sendSMS', { to: '+265991969631', body: 'Hello Xander Creditors (this is a testing SMS)' });
+      await axios.post('/api/sendSMS', { data: loanId });
     } catch (error) {
       console.log(error);
     }
@@ -81,7 +81,7 @@ class DisplayUnclearedLoans extends Component {
           />
         </div>
 
-        <div className="row"> 
+        <div className="row">
           {filteredLoans.length === 0 ? (
             <div className="col-12 text-center --bg-themed p-2">
               <p>No active loans available.</p>
@@ -100,7 +100,7 @@ class DisplayUnclearedLoans extends Component {
                     <p className="card-text mb-2"><strong>Return Amount: </strong> {formatCurrency(loan.returnAmount)}</p>
                     <p className="card-text mb-2"><strong>Amount Paid: </strong> {formatCurrency(loan.amountPaid)}</p>
                     <p className="card-text mb-2"><strong>Balance: </strong> {formatCurrency(loan.balance)}</p>
-                    <p className="card-text mb-2"><strong>Collateral: </strong> {loan.collateral}</p>
+                    <p className="card-text mb-4"><strong>Collateral: </strong> {loan.collateral}</p>
                     <p className="card-text mb-2"><strong>Start Date: </strong> {formatDate(loan.startDate)}</p>
                     <p className="card-text mb-2"><strong>End Date: </strong> {formatDate(loan.endDate)}</p>
                     <p className="card-text mb-2"><strong>Time Remaining: </strong> 
@@ -108,6 +108,13 @@ class DisplayUnclearedLoans extends Component {
                         {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days' : 'Day'} : {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}
                       </span>
                     </p>
+                    {(!loan.timeRemaining.days && !loan.timeRemaining.hours && !loan.timeRemaining.minutes)&& (
+                      <p className="card-text mb-2"><strong>Time Elapsed Since Due Date: </strong>
+                        <span className="text-danger">
+                          {loan.timeOverdueElapsed.days} {loan.timeOverdueElapsed.days > 1 ? 'Days' : 'Day'} : {loan.timeOverdueElapsed.hours} {loan.timeOverdueElapsed.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeOverdueElapsed.minutes} {loan.timeOverdueElapsed.minutes > 1 ? 'Mins' : 'Min'}
+                        </span>
+                      </p>
+                    )}
                     <p className="card-text mb-2"><strong>Status: </strong> <span className={`badge ${loan.status === 'pending' ? 'text-bg-success' : 'text-bg-danger'}`}>{loan.status}</span></p>
                     <p className="card-text mb-2"><strong>Issued By: </strong> {loan.handlerName}</p>
                     <p className="card-text mb-2"><strong>Loan_ID: </strong> {loan.loanId}</p>

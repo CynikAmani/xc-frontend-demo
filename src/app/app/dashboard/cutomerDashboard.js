@@ -47,7 +47,11 @@ class CustomerDashboard extends Component {
   async fetchSystemAttributes() {
     try {
       const response = await axios.get('/api/getSystemAttributes');
-      this.setState({ systemAttributes: response.data }, () => {
+      const { systemName, slogan, totalUsers } = response.data;
+      this.setState({
+        systemAttributes: { systemName, slogan },
+        totalUsers,
+      }, () => {
         this.typeText(this.state.systemAttributes[this.state.currentText] || '');
       });
     } catch (error) {
@@ -58,6 +62,7 @@ class CustomerDashboard extends Component {
       console.error("Error fetching system attributes:", error);
     }
   }
+  
 
   fetchLoanStats = async () => {
     try {
@@ -147,6 +152,20 @@ class CustomerDashboard extends Component {
     }
   };
 
+  formatUserCount(totalUsers) {
+    if (totalUsers < 1000) {
+        // Round down to the nearest 50 and display as 'X+ users'
+        const roundedCount = Math.floor(totalUsers / 50) * 50;
+        return `${roundedCount}+ users`;
+    } else {
+        // Round down to the nearest 500 and display as 'X+ users'
+        const roundedCount = Math.floor(totalUsers / 500) * 500;
+        return `${roundedCount}+ users`;
+    }
+}
+
+  
+
   render() {
     const {
       totalBalance,
@@ -157,7 +176,7 @@ class CustomerDashboard extends Component {
       interestRates,
       numActiveLoans,
       user,
-      systemAttributes,
+      totalUsers,
       currentText,
       displayText
     } = this.state;
@@ -174,6 +193,7 @@ class CustomerDashboard extends Component {
           <i className="bi bi-file-earmark-plus mr-2"></i>
             Apply Now
           </Link>
+
         </div>
   
         <div className='col-md-12 mb-4'>
@@ -185,6 +205,14 @@ class CustomerDashboard extends Component {
         </div>
   
         <div className='row'>
+          <div className="my-3">
+           <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
+             <i className="bi bi-people-fill me-2 fs-4"></i>
+             <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
+           </div>
+         </div>
+
+
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-primary'>
               <div className='card-body'>
