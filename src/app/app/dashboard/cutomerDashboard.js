@@ -6,6 +6,7 @@ import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
 import Link from 'next/link';
 import './style.css';
+import { BeatLoader } from 'react-spinners';
 
 class CustomerDashboard extends Component {
   constructor(props) {
@@ -27,7 +28,8 @@ class CustomerDashboard extends Component {
         isBlocked: false,
       },
       currentText: 'systemName',
-      displayText: ' ', 
+      displayText: ' ',
+      loading: true
     };
     this.typingTimeouts = [];
   }
@@ -76,6 +78,7 @@ class CustomerDashboard extends Component {
         numApplications,
         numCompletedLoans,
         numActiveLoans,
+        loading: false
       });
     } catch (error) {
       if (error.response) {
@@ -179,11 +182,18 @@ class CustomerDashboard extends Component {
       user,
       totalUsers,
       currentText,
-      displayText
+      displayText,
+      loading
     } = this.state;
   
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
     const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png';
+
+    if(loading){
+      return <div className="loading-spinner">
+              <BeatLoader color="#123abc" loading={loading} size={50} />
+             </div>
+    }
   
     return (
       <div className='customer-dashboard container'>

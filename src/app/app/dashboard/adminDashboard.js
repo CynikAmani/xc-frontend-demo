@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { handleRedirect } from '@/util/redirect';
 import Link from 'next/link';
+import { BeatLoader } from 'react-spinners';
 
 class AdminDashboard extends Component {
   constructor(props) {
@@ -16,7 +17,8 @@ class AdminDashboard extends Component {
       totalUsers: 0,
       numDelinquentLoans: 0,
       totalInterest: 0,
-      numActiveLoans: 0
+      numActiveLoans: 0,
+      loading: true
     };
   }
 
@@ -45,7 +47,8 @@ class AdminDashboard extends Component {
         totalUsers,
         numDelinquentLoans,
         totalInterest,
-        numActiveLoans
+        numActiveLoans,
+        loading: false
       });
     } catch (error) {
       if (error.response) {
@@ -70,8 +73,16 @@ class AdminDashboard extends Component {
       totalUsers,
       numDelinquentLoans,
       totalInterest,
-      numActiveLoans
+      numActiveLoans,
+      loading
     } = this.state;
+
+
+    if(loading){
+      return <div className="loading-spinner">
+              <BeatLoader color="#123abc" loading={loading} size={50} />
+             </div>
+    }
 
     return (
       <div className='container'>
@@ -120,7 +131,7 @@ class AdminDashboard extends Component {
                   <Link className='btn btn-light btn-sm'
                     href={'/app/reports'}
                     >
-                    <i className="bi bi-eye mr-2"></i>
+                    <i className="bi bi-list-ul mr-2"></i>
                      View complete analysis 
                    </Link>
                 </div>
@@ -180,7 +191,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-6'>{loanApplications}</p>
 
                 <div>
-                  <Link className='btn btn-primary btn-sm'
+                  <Link className='btn btn-success btn-sm'
                     href={'/app/loan-management/loan-applications'}
                     >
                     <i className="bi bi-eye mr-2"></i>
