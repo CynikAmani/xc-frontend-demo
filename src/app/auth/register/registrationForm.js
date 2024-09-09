@@ -8,6 +8,7 @@ import validator from 'validator';
 import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import TermsAndConditions from '@/app/app/configurations/terms-and-conditions/page';
+import ServerBootingAnimation from './booter';
 
 
 class RegistrationForm extends Component {
@@ -53,7 +54,8 @@ class RegistrationForm extends Component {
         message: ''
       },
       showCloseBtn: false,
-      formTriggered: false
+      formTriggered: false,
+      fetchLoading: true
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -104,7 +106,7 @@ class RegistrationForm extends Component {
   fetchGender = async () => {
     try {
       const response = await axios.get('/api/getGenders');
-      this.setState({ gender: { ...this.state.gender, options: response.data } });
+      this.setState({ gender: { ...this.state.gender, options: response.data }, fetchLoading: false });
     } catch (error) {
       console.error('Failed to fetch genders:', error);
     }
@@ -269,7 +271,7 @@ class RegistrationForm extends Component {
 
 
   render() {
-    const { fullname, gender, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions} = this.state;
+    const { fullname, gender, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions, fetchLoading} = this.state;
 
     if (showTermsAndConditions) {
       return <TermsAndConditions />
@@ -280,9 +282,16 @@ class RegistrationForm extends Component {
         <div className="row justify-content-center">
           <div className="col-12 col-md-6 mt-2">
             <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed opacity-std">
-            <div className="mb-2 h5 text-center bb-thin pb-2 bb-thin">
-                <i className="bi bi-person-fill"></i> {this.state.editMode ? 'Edit User Personal Information' : 'Create User Account'}
-              </div>
+            <div className="mb-2 h5 text-center bb-thin pb-2">
+               {fetchLoading ? (
+                 <ServerBootingAnimation />
+               ) : (
+               <>
+                 <i className="bi bi-person-fill"></i> {this.state.editMode ? 'Edit User Personal Information' : 'Create User Account'}
+               </>
+             )}
+           </div>
+
 
               <div className="mb-4">
                 <h5 className="mb-3 h6">Personal Info</h5>
@@ -359,7 +368,7 @@ class RegistrationForm extends Component {
                 </div>
               )}
               <div className='d-flex align-items-center justify-content-between cursor'>
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary" disabled={fetchLoading}>
                 <i className={`bi ${this.state.editMode ? 'bi-pencil-square' : 'bi-person-plus'}`}></i>
                 {this.state.editMode ? ' Save Changes' : ' Register'}
               </button>

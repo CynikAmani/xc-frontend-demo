@@ -1,0 +1,11 @@
+/* styles.css */
+.server-booting-animation .spinner-border {
+    width: 3rem;
+    height: 3rem;
+  }
+  
+  .server-booting-animation p {
+    font-size: 1.1rem;
+    color: #007bff;
+  }
+  
