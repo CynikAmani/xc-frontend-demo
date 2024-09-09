@@ -298,6 +298,14 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
+          <div className='col-md-12 mb-4 d-flex justify-content-end'>
+            <Link className='btn btn-primary btn-lg'
+            href={'/app/loans/loan-application'}
+            >
+            <i className="bi bi-file-earmark-plus mr-2"></i>
+              Apply Now
+            </Link>
+         </div>
   
           <div className='col-md-12 mb-4'>
             <div className='card --bg-themed'>
@@ -328,15 +336,6 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-          
-          <div className='col-md-12 mb-4 d-flex justify-content-end'>
-          <Link className='btn btn-primary btn-lg'
-          href={'/app/loans/loan-application'}
-          >
-          <i className="bi bi-file-earmark-plus mr-2"></i>
-            Apply Now
-          </Link>
-        </div>
         </div>
       </div>
     );

@@ -4,6 +4,7 @@ import axios from 'axios';
 import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { handleRedirect } from '@/util/redirect';
+import Link from 'next/link';
 
 class AdminDashboard extends Component {
   constructor(props) {
@@ -83,6 +84,14 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Total Active Loans</div>
                 </div>
                 <p className='card-text display-4'>{totalActiveLoans}</p>
+                <div>
+                  <Link className='btn btn-light btn-lg'
+                    href={'/app/loan-management/active-loans'}
+                    >
+                    <i className="bi bi-eye mr-2"></i>
+                     View 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -107,6 +116,14 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Total Collected Interest</div>
                 </div>
                 <p className='card-text h5'>{formatCurrency(totalInterest)}</p>
+                <div>
+                  <Link className='btn btn-light btn-sm'
+                    href={'/app/reports'}
+                    >
+                    <i className="bi bi-eye mr-2"></i>
+                     View complete analysis 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -119,6 +136,15 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Total Registered Customers</div>
                 </div>
                 <p className='card-text display-4'>{totalUsers}</p>
+
+                <div>
+                  <Link className='btn btn-light btn-lg'
+                    href={'/app/users'}
+                    >
+                    <i className="bi bi-eye mr-2"></i>
+                     View 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -131,6 +157,15 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Delinquent Loans</div>
                 </div>
                 <p className='card-text display-4'>{numDelinquentLoans}</p>
+
+                <div>
+                  <Link className='btn btn-light btn-lg'
+                    href={'/app/loan-management/active-loans'}
+                    >
+                    <i className="bi bi-eye mr-2"></i>
+                     View 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -143,6 +178,15 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Pending Loan Applications</div>
                 </div>
                 <p className='card-text display-6'>{loanApplications}</p>
+
+                <div>
+                  <Link className='btn btn-primary btn-lg'
+                    href={'/app/loan-management/loan-applications'}
+                    >
+                    <i className="bi bi-eye mr-2"></i>
+                     View 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
