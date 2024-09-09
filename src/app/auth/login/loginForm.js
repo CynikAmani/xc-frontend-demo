@@ -188,9 +188,9 @@ class LoginForm extends Component {
                       </>
                     )}
                   </button>
-                  <div className="--bg-themed toggle-form" onClick={this.props.callback}>
+                  <button className="--bg-themed toggle-form" onClick={this.props.callback}>
                     <i className="bi bi-person-plus-fill me-2"></i>Create Account
-                  </div>
+                  </button>
                 </div>
               </form>
             )}

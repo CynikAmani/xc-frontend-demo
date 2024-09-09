@@ -372,10 +372,10 @@ class RegistrationForm extends Component {
                 <i className={`bi ${this.state.editMode ? 'bi-pencil-square' : 'bi-person-plus'}`}></i>
                 {this.state.editMode ? ' Save Changes' : ' Register'}
               </button>
-                <div className={`${this.state.editMode || this.state.showCloseBtn ? 'btn h6' : 'btn-link' } toggle-form --bg-themed`} 
+                <button className={`${this.state.editMode || this.state.showCloseBtn ? 'btn h6' : 'btn-link' } toggle-form --bg-themed`} 
                   onClick={this.props.callback}>
                   {this.state.editMode || this.state.showCloseBtn ? 'Close' : 'Go To Login'}  
-                </div>
+                </button>
               </div>
             </form>
           </div>
