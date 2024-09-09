@@ -14,10 +14,10 @@ class Links extends Component {
     return (
       <div className='container --container container-fluid bb-thin --top-nav --bg-themed mt-0'>
         <ul className='d-flex'>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/new-loan' ? 'active' : ''}`}>
-            <div className='icon'><Image alt='icon' src='/icons/new-loan.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/loan-management/new-loan' ? 'active' : ''}`} href="/app/loan-management/new-loan">
-              New loan
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/loan-applications' ? 'active' : ''}`}>
+            <div className='icon'><Image alt='icon' src='/icons/application.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/loan-management/loan-applications' ? 'active' : ''}`} href="/app/loan-management/loan-applications">
+              Loan Applicants
             </Link>
           </li>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/active-loans' ? 'active' : ''}`}>
@@ -32,10 +32,10 @@ class Links extends Component {
               Repaid Loans
             </Link>
           </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/loan-applications' ? 'active' : ''}`}>
-            <div className='icon'><Image alt='icon' src='/icons/application.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/loan-management/loan-applications' ? 'active' : ''}`} href="/app/loan-management/loan-applications">
-              Loan Applicants
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/new-loan' ? 'active' : ''}`}>
+            <div className='icon'><Image alt='icon' src='/icons/new-loan.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/loan-management/new-loan' ? 'active' : ''}`} href="/app/loan-management/new-loan">
+              New loan
             </Link>
           </li>
         </ul>
