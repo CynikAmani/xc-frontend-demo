@@ -85,7 +85,7 @@ class AdminDashboard extends Component {
                 </div>
                 <p className='card-text display-4'>{totalActiveLoans}</p>
                 <div>
-                  <Link className='btn btn-light btn-lg'
+                  <Link className='btn btn-light btn-sm'
                     href={'/app/loan-management/active-loans'}
                     >
                     <i className="bi bi-eye mr-2"></i>
@@ -138,7 +138,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-4'>{totalUsers}</p>
 
                 <div>
-                  <Link className='btn btn-light btn-lg'
+                  <Link className='btn btn-light btn-sm'
                     href={'/app/users'}
                     >
                     <i className="bi bi-eye mr-2"></i>
@@ -159,7 +159,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-4'>{numDelinquentLoans}</p>
 
                 <div>
-                  <Link className='btn btn-light btn-lg'
+                  <Link className='btn btn-light btn-sm'
                     href={'/app/loan-management/active-loans'}
                     >
                     <i className="bi bi-eye mr-2"></i>
@@ -180,7 +180,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-6'>{loanApplications}</p>
 
                 <div>
-                  <Link className='btn btn-primary btn-lg'
+                  <Link className='btn btn-primary btn-sm'
                     href={'/app/loan-management/loan-applications'}
                     >
                     <i className="bi bi-eye mr-2"></i>
