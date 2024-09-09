@@ -69,13 +69,13 @@ class Links extends Component {
         title: 'Info!',
         text: 'You are being logged out',
         icon: 'info',
-        timer: 2000,
+        timer: 1000,
         showConfirmButton: false
       });
 
       setTimeout(() => {
         handleRedirect('/auth/login');
-      }, 3500);
+      }, 500);
     } catch (error) {
       Swal.fire('Error!', 'There was a problem while logging you out, close the tab to force logout', 'error');
     }
@@ -111,7 +111,7 @@ class Links extends Component {
               <div className='icon'><Image alt='icon' src='/icons/loans.png' width={500} height={300}/></div>
               <Link 
                 className={`link ${pathname === '/app/loan-management' || pathname === '/app/loan-management/new-loan' || pathname === '/app/loan-management/active-loans' || pathname === '/app/loan-management/loan-applications' || pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`} 
-                href="/app/loan-management/new-loan"
+                href="/app/loan-management/loan-applications"
                 onClick={this.handleNavClick}
               >
                 Manage Loans

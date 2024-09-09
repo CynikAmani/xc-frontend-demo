@@ -3,6 +3,8 @@ import axios from 'axios';
 import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
+import jsPDF from 'jspdf';
+
 
 class DisplayUnclearedLoans extends Component {
   constructor(props) {
@@ -56,6 +58,81 @@ class DisplayUnclearedLoans extends Component {
     }
   }
 
+
+  renderTimeDetails = (loan) => {
+    if (loan.timeRemaining.days || loan.timeRemaining.hours || loan.timeRemaining.minutes) {
+      return `Time Remaining: ${loan.timeRemaining.days} ${loan.timeRemaining.days > 1 ? 'Days' : 'Day'}, ${loan.timeRemaining.hours} ${loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeRemaining.minutes} ${loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}`;
+    } else {
+      return `Time Elapsed Since Due Date: ${loan.timeOverdueElapsed.days} ${loan.timeOverdueElapsed.days > 1 ? 'Days' : 'Day'}, ${loan.timeOverdueElapsed.hours} ${loan.timeOverdueElapsed.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeOverdueElapsed.minutes} ${loan.timeOverdueElapsed.minutes > 1 ? 'Mins' : 'Min'}`;
+    }
+  };
+
+
+  generatePDF = () => {
+    const { loans } = this.state;
+    const doc = new jsPDF();
+  
+    // Set title
+    doc.setFontSize(18);
+    doc.text('Active Loans Report', 14, 22);
+  
+    // Add generation date
+    doc.setFontSize(12);
+    doc.text(`Generated on: ${formatDate(new Date().toLocaleString())}`, 14, 30);
+  
+    // Define initial position
+    let yOffset = 40;
+    const pageWidth = doc.internal.pageSize.width;
+    const pageHeight = doc.internal.pageSize.height;
+  
+    // Define card dimensions and padding
+    const cardWidth = pageWidth - 28;
+    const cardHeight = pageHeight - 60; // Adjust this value for card height
+    const cardPadding = 10; // Padding at the bottom of each card
+    const padding = 10; // Padding inside the card
+  
+    loans.forEach((loan, index) => {
+      if (yOffset + cardHeight > pageHeight) { // Check if the card fits on the current page
+        doc.addPage();
+        yOffset = 20;
+      }
+  
+      // Draw card container
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(14, yOffset, cardWidth, cardHeight, 5, 5);
+  
+      // Add customer details with padding
+      doc.setFontSize(14);
+      doc.text(`Customer: ${loan.customerName}`, 20, yOffset + padding + 10);
+      doc.text(`Loan ID: ${loan.loanId}`, 20, yOffset + padding + 20); // Adjusted position to avoid overlap
+  
+      // Add other loan details
+      doc.setFontSize(10);
+      doc.text(`Username: ${loan.customerId}`, 20, yOffset + padding + 40);
+      doc.text(`Loan Amount: ${formatCurrency(loan.loanAmount)}`, 20, yOffset + padding + 50);
+      doc.text(`Loan Type: ${loan.loanTypeName}`, 20, yOffset + padding + 60);
+      doc.text(`Duration: ${loan.numWeeks} weeks`, 20, yOffset + padding + 70);
+      doc.text(`Interest Rate: ${loan.interestRate}%`, 20, yOffset + padding + 80);
+      doc.text(`Return Amount: ${formatCurrency(loan.returnAmount)}`, 20, yOffset + padding + 90);
+      doc.text(`Amount Paid: ${formatCurrency(loan.amountPaid)}`, 20, yOffset + padding + 100);
+      doc.text(`Balance: ${formatCurrency(loan.balance)}`, 20, yOffset + padding + 110);
+      doc.text(`Collateral: ${loan.collateral}`, 20, yOffset + padding + 120);
+      doc.text(`Start Date: ${formatDate(loan.startDate)}`, 20, yOffset + padding + 130);
+      doc.text(`End Date: ${formatDate(loan.endDate)}`, 20, yOffset + padding + 140);
+      doc.text(this.renderTimeDetails(loan), 20, yOffset + 160);
+      doc.text(`Issued By: ${loan.handlerName}`, 20, yOffset + padding + 160);
+  
+      // Adjust yOffset for the next card
+      yOffset += cardHeight + cardPadding;
+    });
+  
+    // Save the PDF
+    doc.save('Active_Loans_Report.pdf');
+  };
+
+  
+
   render() {
     const { searchTerm, loans } = this.state;
     const filteredLoans = loans.filter((loan) => {
@@ -70,6 +147,12 @@ class DisplayUnclearedLoans extends Component {
     return (
       <div className="container mt-4">
         <h2 className="text-center mb-4 --bg-themed p-2">Active Loans</h2>
+        <div className="d-flex justify-content-end mb-3">
+          <button className="btn btn-primary" onClick={this.generatePDF}>
+            <i className="bi bi-file-earmark-pdf me-1"></i> Download PDF
+           </button>
+        </div>
+
 
         <div className="mb-4">
           <input

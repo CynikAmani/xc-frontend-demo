@@ -22,10 +22,12 @@ class Reports extends Component {
       numDelinquentLoans: 0,
       totalInterest: 0,
       monthlyCollectedInterest: 0,
+      yearlyCollectedInterest: 0,
       numActiveLoans: 0,
       totalLoansIssued: 0,
       totalAmountDisbursed: 0,
       totalAmountDisbursedCurrentMonth: 0,
+      yearlyDisbursedAmount: 0,
       averageLoanAmount: 0,
       totalRepaidAmount: 0,
       topBorrower: {},
@@ -69,10 +71,12 @@ class Reports extends Component {
       numDelinquentLoans,
       totalInterest,
       monthlyCollectedInterest,
+      yearlyCollectedInterest,
       numActiveLoans,
       totalLoansIssued,
       totalAmountDisbursed,
       totalAmountDisbursedCurrentMonth,
+      yearlyDisbursedAmount,
       averageLoanAmount,
       totalRepaidAmount,
       topBorrower,
@@ -94,12 +98,14 @@ class Reports extends Component {
         ['Total cleared Loans', totalClearedLoans],
         ['Total Active Loans', numActiveLoans],
         ['Total Amount Disbursed', formatCurrency(totalAmountDisbursed)],
+        ['Total Amount Disbursed (This Year)', formatCurrency(yearlyDisbursedAmount)],
         ['Total Amount Disbursed (This Month)', formatCurrency(totalAmountDisbursedCurrentMonth)],
         ['Average Loan Amount', formatCurrency(averageLoanAmount)],
         ['Total Repaid Amount', formatCurrency(totalRepaidAmount)],
         ['Total Outstanding Balances', formatCurrency(totalCustomerBalance)],
         ['Total Collected Interest (profit)', formatCurrency(totalInterest)],
-        ['Total Collected Interest This Month', monthlyCollectedInterest],
+        ['Total Collected Interest This Year', formatCurrency(yearlyCollectedInterest)],
+        ['Total Collected Interest This Month', formatCurrency(monthlyCollectedInterest)],
         ['Total Registered Customers', totalUsers],
         ['Pending Loan Applications', loanApplications],
         ['Total Delinquent Loans', numDelinquentLoans],
@@ -126,14 +132,16 @@ class Reports extends Component {
       numDelinquentLoans,
       totalInterest,
       monthlyCollectedInterest,
+      yearlyCollectedInterest,
       numActiveLoans,
       totalLoansIssued,
       totalAmountDisbursed,
       totalAmountDisbursedCurrentMonth,
+      yearlyDisbursedAmount,
       averageLoanAmount,
       totalRepaidAmount,
-      topBorrower,
       mostActiveUser,
+      topBorrower,
       totalClearedLoans,
       loading
     
@@ -186,7 +194,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-primary'>
                 <i className='bi bi-credit-card h4'></i> 
-                <div className='h6'>Total Loans Issued</div>
+                <div className='h5'>Total Loans Issued</div>
               </div>
               <div className='card-body'>
                 <p className='h3'>{totalLoansIssued}</p>
@@ -198,7 +206,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-primary'>
               <i className="bi bi-hourglass-split h4"></i>
-                <div className='h6'>Total Active Loans</div>
+                <div className='h5'>Total Active Loans</div>
               </div>
               <div className='card-body'>
                 <p className='h3'>{numActiveLoans}</p>
@@ -210,7 +218,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-primary'>
                 <i className='bi bi-file-earmark-check h4'></i> 
-                <div className='h6'>Total Cleared Loans</div>
+                <div className='h5'>Total Cleared Loans</div>
               </div>
               <div className='card-body'>
                 <p className='h3'>{totalClearedLoans}</p>
@@ -222,11 +230,12 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-info'>
                 <i className='bi bi-cash-stack h4'></i> 
-                <div className='h6'>Total Amount Disbursed</div>
+                <div className='h5'>Total Amount Disbursed</div>
               </div>
               <div className='card-body'>
-                <p className='h4 mb-4'>{formatCurrency(totalAmountDisbursed)}</p>
-                <p className='h6'><strong>This Month:</strong> {formatCurrency(totalAmountDisbursedCurrentMonth)}</p>
+                <p className='h4 mb-4'>Overall: {formatCurrency(totalAmountDisbursed)}</p>
+                <p className='h6'><strong>This year ({`${new Date().getFullYear()}`}):</strong> {formatCurrency(yearlyDisbursedAmount)}</p>
+                <p className='h6'><strong>{`${new Date().toLocaleString('default', { month: 'long' })} - ${new Date().getFullYear()}`}:</strong> {formatCurrency(totalAmountDisbursedCurrentMonth)}</p>
               </div>
             </div>
           </div>
@@ -247,7 +256,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-success'>
               <i className="bi bi-check2-circle h4"></i>
-                <div className='h6'>Total Repaid Amount</div>
+                <div className='h5'>Total Repaid Amount</div>
               </div>
               <div className='card-body'>
                 <p className='h4'>{formatCurrency(totalRepaidAmount)}</p>
@@ -260,7 +269,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-success'>
                 <i className='bi bi-wallet h4'></i> 
-                <div className='h6'>Total Collected Interest</div>
+                <div className='h5'>Total Collected Interest</div>
               </div>
               <div className='card-body'>
                 <p className='h4'>{formatCurrency(totalInterest)}</p>
@@ -272,10 +281,9 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-success'>
                 <i className='bi bi-wallet h4'></i> 
-                <div className='h6'>
+                <div className='h5'>
                   Total Collected Interest [ {`${new Date().toLocaleString('default', { month: 'long' })} - ${new Date().getFullYear()}`} ]
                 </div>
-
               </div>
               <div className='card-body'>
                 <p className='h4'>{formatCurrency(monthlyCollectedInterest)}</p>
@@ -285,9 +293,23 @@ class Reports extends Component {
 
           <div className='col-lg-6 mb-4'>
             <div className='card --bg-themed'>
+              <div className='card-header text-bg-success'>
+                <i className='bi bi-wallet h4'></i> 
+                <div className='h5'>
+                  Total Collected Interest [ {`${new Date().getFullYear()}`} ]
+                </div>
+              </div>
+              <div className='card-body'>
+                <p className='h4'>{formatCurrency(yearlyCollectedInterest)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className='col-lg-6 mb-4'>
+            <div className='card --bg-themed'>
               <div className='card-header text-bg-danger'>
                 <i className='bi bi-exclamation-triangle h4'></i> 
-                <div className='h6'>Total Outstanding Balances</div>
+                <div className='h5'>Total Outstanding Balances</div>
               </div>
               <div className='card-body'>
                 <p className='h4'>{formatCurrency(totalCustomerBalance)}</p>
@@ -299,7 +321,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-success'>
                 <i className='bi bi-people h4'></i> 
-                <div className='h6'>Total Registered Customers</div>
+                <div className='h5'>Total Registered Customers</div>
               </div>
               <div className='card-body'>
                 <p className='h4'>{totalUsers}</p>
@@ -309,9 +331,9 @@ class Reports extends Component {
 
           <div className='col-lg-6 mb-4'>
             <div className='card --bg-themed'>
-              <div className='card-header text-bg-danger'>
+              <div className='card-header text-bg-info'>
                 <i className='bi bi-clock-history h4'></i> 
-                <div className='h6'>Pending Loan Applications</div>
+                <div className='h5'>Pending Loan Applications</div>
               </div>
               <div className='card-body'>
                 <p className='h4'>{loanApplications}</p>
@@ -321,7 +343,7 @@ class Reports extends Component {
 
           <div className='col-lg-6 mb-4'>
             <div className='card --bg-themed'>
-              <div className='card-header text-bg-warning'>
+              <div className='card-header text-bg-danger'>
                 <i className='bi bi-exclamation-triangle h4'></i> 
                 <div className='h6'>Total Delinquent Loans</div>
               </div>
@@ -335,7 +357,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-primary'>
                 <i className='bi bi-star h4'></i> 
-                <div className='h6'>Top Borrower</div>
+                <div className='h5'>Top Borrower</div>
               </div>
               <div className='card-body'>
                 <p className='h5'>{topBorrower.fullname}</p>
@@ -348,7 +370,7 @@ class Reports extends Component {
             <div className='card --bg-themed'>
               <div className='card-header text-bg-primary'>
                 <i className='bi bi-star h4'></i> 
-                <div className='h6'>Most Active Borrower</div>
+                <div className='h5'>Most Active Borrower</div>
               </div>
               <div className='card-body'>
                 <p className='h5'>{mostActiveUser.fullname}</p>

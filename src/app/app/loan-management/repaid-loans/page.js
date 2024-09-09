@@ -22,9 +22,9 @@ class RepaidLoans extends Component {
 
   fetchClearedLoans = async () => {
     try {
-      const response = await axios.get('/api/getClearedLoans');
+      const response = await axios.get('/api/getClearedLoans'); 
       this.setState({
-        clearedLoans: response.data,
+        clearedLoans: response.data, 
         filteredLoans: response.data,
         loading: false
       });
@@ -119,25 +119,35 @@ class RepaidLoans extends Component {
                   <table className="table table-bordered table-hover">
                     <thead>
                       <tr>
-                        <th className="custom-col-header">#</th>
                         <th className="custom-col-header">
-                          <i className="bi bi-credit-card-fill me-2"></i>Payment ID</th>
+                          #
+                        </th>
                         <th className="custom-col-header">
-                          <i className="bi bi-currency-exchange me-2"></i>Amount Paid</th>
+                          <i className="bi bi-currency-exchange me-2"></i>
+                          Amount Paid
+                        </th>
                         <th className="custom-col-header">
-                          <i className="bi bi-calendar-check me-2"></i>Date Paid</th>
+                          <i className="bi bi-calendar-check me-2"></i>
+                          Date Paid
+                        </th>
                         <th className="custom-col-header">
-                          <i className="bi bi-person-check-fill me-2"></i>Processed By</th>
+                          <i className="bi bi-person-check-fill me-2"></i>
+                          Processed By
+                        </th>
+                        <th className="custom-col-header">
+                          <i className="bi bi-credit-card-fill me-2"></i>
+                          Payment ID
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {loan.payments.map((payment, idx) => (
                         <tr key={payment.payment_id}>
                           <td className="custom-col">{idx + 1}</td>
-                          <td className="custom-col">{payment.payment_id}</td>
                           <td className="custom-col">{formatCurrency(payment.amount_paid)}</td>
                           <td className="custom-col">{formatDate(payment.date_paid)}</td>
                           <td className="custom-col">{payment.handler_name}</td>
+                          <td className="custom-col">{payment.payment_id}</td>
                         </tr>
                       ))}
                     </tbody>
