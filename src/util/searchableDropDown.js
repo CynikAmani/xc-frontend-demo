@@ -23,7 +23,7 @@ class SearchableDropdownMenu extends Component {
   };
 
   render() {
-    const { options, placeholder } = this.props;
+    const { options, placeholder, isDarkMode } = this.props; // isDarkMode prop added
     const { selectedOption } = this.state;
 
     const formattedOptions = options.map(option => ({
@@ -31,14 +31,44 @@ class SearchableDropdownMenu extends Component {
       label: option.label
     }));
 
+    // Custom styles for react-select, adjusting for dark mode
+    const customStyles = {
+      control: (styles) => ({
+        ...styles,
+        backgroundColor: isDarkMode ? '#333' : '#fff',
+        color: isDarkMode ? '#fff' : '#000',
+        borderColor: isDarkMode ? '#555' : '#ccc'
+      }),
+      singleValue: (styles) => ({
+        ...styles,
+        color: isDarkMode ? '#fff' : '#000'
+      }),
+      input: (styles) => ({
+        ...styles,
+        color: isDarkMode ? '#fff' : '#000'
+      }),
+      menu: (styles) => ({
+        ...styles,
+        backgroundColor: isDarkMode ? '#333' : '#fff'
+      }),
+      option: (styles, { isFocused, isSelected }) => ({
+        ...styles,
+        backgroundColor: isFocused
+          ? (isDarkMode ? '#555' : '#eee')
+          : (isSelected ? (isDarkMode ? '#444' : '#ddd') : 'transparent'),
+        color: isDarkMode ? '#fff' : '#000'
+      })
+    };
+
     return (
       <Select
         value={selectedOption}
         options={formattedOptions}
         onChange={this.handleChange}
         placeholder={placeholder}
-        className="mb-4 mt-2"
+        className="mb-4 mt-2 --bg-themed"
         isSearchable
+        styles={customStyles} // Apply the custom styles
       />
     );
   }
