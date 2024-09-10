@@ -40,7 +40,7 @@ class RootLayout extends Component {
   render() {
     const { systemAttributes, isNavVisible } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/var/data/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
+    const logoUrl = systemAttributes.logoImgName ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
 
     return (

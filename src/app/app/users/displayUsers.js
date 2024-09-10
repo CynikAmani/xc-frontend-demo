@@ -107,7 +107,7 @@ class DisplayUsers extends Component {
         <div className="row">
           {filteredUsers.map((user, index) => {
             const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-            const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
+            const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
             if (`${user.userType}`.includes('root')) {
               return null; // Skip rendering root users
             } 

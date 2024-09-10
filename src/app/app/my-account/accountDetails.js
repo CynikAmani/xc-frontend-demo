@@ -46,7 +46,7 @@ class AccountDetails extends React.Component {
     
     const { previewVisible, previewImageUrl } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
+    const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
     console.log(dpURL);
     
 

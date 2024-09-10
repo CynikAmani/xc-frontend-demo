@@ -187,7 +187,7 @@ class CustomerDashboard extends Component {
     } = this.state;
   
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
+    const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
 
     if(loading){
       return <div className="loading-spinner">
