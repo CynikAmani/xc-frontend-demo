@@ -107,7 +107,7 @@ class DisplayUsers extends Component {
         <div className="row">
           {filteredUsers.map((user, index) => {
             const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-            const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png'; 
+            const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
             if (`${user.userType}`.includes('root')) {
               return null; // Skip rendering root users
             } 
@@ -116,7 +116,7 @@ class DisplayUsers extends Component {
               <div className="col-md-6 col-lg-4 mb-4" key={index}>
                 <div className="card --bg-themed">
                   <img 
-                    src={'/icons/default-avatar.png'} 
+                    src={dpURL} 
                     className={`card-img-left bb-thin ${user.dp ? '' : 'img-muted'}`}
                     alt={user.name} 
                   />

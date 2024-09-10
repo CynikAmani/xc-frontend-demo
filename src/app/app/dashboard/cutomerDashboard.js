@@ -187,7 +187,7 @@ class CustomerDashboard extends Component {
     } = this.state;
   
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png';
+    const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
 
     if(loading){
       return <div className="loading-spinner">
@@ -322,7 +322,7 @@ class CustomerDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center mb-3'>
                   <img 
-                    src={'/icons/default-avatar.png'} 
+                    src={dpURL} 
                     className={`--profile-img mr-3`}
                     alt={user.name} 
                   />

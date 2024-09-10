@@ -43,11 +43,12 @@ class AccountDetails extends React.Component {
 
   render() {
     const { user } = this.props;
-    console.log(user);
     
     const { previewVisible, previewImageUrl } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const dpURL = user.dp ? `${apiBaseUrl}/uploads/${user.dp}` : '/icons/default-avatar.png'; 
+    const dpURL = user.dp ? `${apiBaseUrl}/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
+    console.log(dpURL);
+    
 
     return (
       <div className={`container my-5`}>
@@ -60,11 +61,11 @@ class AccountDetails extends React.Component {
               <div className="card-body ">
                 <div className="text-center mb-4 position-relative dp-wrapper --bg-themed">
                   <img 
-                    src={'/icons/default-avatar.png'} 
+                    src={dpURL} 
                     alt="User Profile" 
                     className="profile-img rounded-circle"
                   />
-                  <label htmlFor="profile-image-upload" className="profile-edit-icon d-none">
+                  <label htmlFor="profile-image-upload" className="profile-edit-icon">
                     <i className="bi bi-pencil-square text-primary fs-4"></i>
                   </label>
                   <input 
