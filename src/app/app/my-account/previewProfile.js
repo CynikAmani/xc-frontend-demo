@@ -5,6 +5,10 @@ import Swal from 'sweetalert2';
 import Image from 'next/image';
 
 class ProfileImagePreview extends React.Component {
+  state = {
+    loading: false, // Add a loading state
+  };
+
   handleSave = async () => {
     const { imageFile } = this.props;
 
@@ -19,6 +23,9 @@ class ProfileImagePreview extends React.Component {
 
     const formData = new FormData();
     formData.append('dp', imageFile);
+
+    // Set loading state to true when save is initiated
+    this.setState({ loading: true });
 
     try {
       const response = await axios.post('/api/updateDP', formData, {
@@ -41,6 +48,9 @@ class ProfileImagePreview extends React.Component {
         title: 'Upload Failed',
         text: 'There was an error uploading the image. Please try again.',
       });
+    } finally {
+      // Reset loading state when response is received
+      this.setState({ loading: false });
     }
   };
 
@@ -50,6 +60,7 @@ class ProfileImagePreview extends React.Component {
 
   render() {
     const { imageUrl, onClose } = this.props;
+    const { loading } = this.state; // Destructure loading state
 
     return (
       <div className="modal d-block" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
@@ -70,10 +81,27 @@ class ProfileImagePreview extends React.Component {
               </div>
             </div>
             <div className="modal-footer">
-              <button className="btn btn-primary" onClick={this.handleSave}>
-                <i className="bi bi-save me-2"></i> Save
+              <button 
+                className="btn btn-primary" 
+                onClick={this.handleSave} 
+                disabled={loading} // Disable button when loading
+              >
+                {loading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-save me-2"></i> Save
+                  </>
+                )}
               </button>
-              <button className="btn btn-secondary" onClick={this.handleCancel}>
+              <button 
+                className="btn btn-secondary" 
+                onClick={this.handleCancel} 
+                disabled={loading} // Disable cancel button if save is in progress
+              >
                 <i className="bi bi-x-circle me-2"></i> Cancel
               </button>
             </div>

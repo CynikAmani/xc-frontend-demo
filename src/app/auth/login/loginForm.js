@@ -129,7 +129,7 @@ class LoginForm extends Component {
   render() {
     const { userID, password, alert, showResetPassword, systemAttributes, isLoading,fetchLoading } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
+    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/var/data/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
 
     return (
@@ -141,7 +141,7 @@ class LoginForm extends Component {
             ) : (
               <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
                 <div className="p-0 mb-4 bb-thin pb-2 d-flex align-items-center">
-                  <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo' />
+                  <Image src={logoUrl} width={100} height={100} alt='logo' className='--bg-themed logo' />
                   <div className="flex-grow-1">
                     <span className=' h6 sys-name'>{systemAttributes.systemName ||  <ServerBootingAnimation />}</span>
                   </div>

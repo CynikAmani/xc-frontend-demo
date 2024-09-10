@@ -40,7 +40,7 @@ class RootLayout extends Component {
   render() {
     const { systemAttributes, isNavVisible } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
+    const logoUrl = systemAttributes.logoImgName ? `${apiBaseUrl}/var/data/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
 
     return (
@@ -55,7 +55,7 @@ class RootLayout extends Component {
           </button>
           <div className="logo-wrapper">
             <Image
-              src={'/icons/logo.png'}
+              src={logoUrl}
               alt="System Logo"
               className="logo-img"
               width={300} height={300}

@@ -12,6 +12,7 @@ class SystemConfig extends Component {
       systemName: '',
       slogan: '',
       logo: null,
+      loading: false, // New state for loading
     };
   }
 
@@ -22,7 +23,6 @@ class SystemConfig extends Component {
       this.setState({ systemName: data.systemName || '', slogan: data.slogan || '' });
     } catch (error) {
       if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-        // Redirect to login
         handleRedirect('/auth/login');
       }
       console.error("Error fetching system attributes:", error);
@@ -39,6 +39,7 @@ class SystemConfig extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
+    this.setState({ loading: true }); // Set loading state to true
     const formData = new FormData();
     formData.append('systemName', this.state.systemName);
     formData.append('slogan', this.state.slogan);
@@ -68,10 +69,14 @@ class SystemConfig extends Component {
         title: 'Oops...',
         text: 'Something went wrong! Please try again.',
       });
+    } finally {
+      this.setState({ loading: false }); // Reset loading state
     }
   };
 
   render() {
+    const { loading } = this.state; // Destructure loading state
+
     return (
       <div className="container mt-5 pb-5">
         <div className="card shadow-lg --bg-themed">
@@ -93,6 +98,7 @@ class SystemConfig extends Component {
                   onChange={this.handleChange}
                   placeholder="Enter system name"
                   required
+                  disabled={loading} // Disable input while loading
                 />
               </div>
               <div className="mb-3">
@@ -108,6 +114,7 @@ class SystemConfig extends Component {
                   placeholder="Enter system slogan"
                   rows="3"
                   required
+                  disabled={loading} // Disable input while loading
                 ></textarea>
               </div>
               <div className="mb-3">
@@ -120,11 +127,21 @@ class SystemConfig extends Component {
                   id="logo"
                   name="logo"
                   onChange={this.handleFileChange}
+                  disabled={loading} // Disable file input while loading
                 />
               </div>
               <div className="">
-                <button type="submit" className="btn btn-success w-50">
-                  <i className="bi bi-save me-2"></i> Save
+                <button type="submit" className="btn btn-success w-50" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-save me-2"></i> Save
+                    </>
+                  )}
                 </button>
               </div>
             </form>
