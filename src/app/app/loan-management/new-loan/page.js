@@ -6,6 +6,7 @@ import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import { isPayloadAllSet } from '@/util/checkPayload';
+import SearchableDropdownMenu from '@/util/searchableDropDown';
 
 class NewLoans extends Component {
   constructor(props) {
@@ -19,12 +20,16 @@ class NewLoans extends Component {
         value: '',
         options: []
       },
+      customerIds: {
+        value: '',
+        options: []
+      },
       loading: false // New state for loading
     };
   }
 
   componentDidMount = () => {
-    
+    this.getCustomerIds();
     this.fetchNumWeeks();
 
     if (this.props.editMode) {
@@ -47,17 +52,33 @@ class NewLoans extends Component {
       const response = await axios.get('/api/getNumWeeks');
       this.setState({ numWeeks: { ...this.state.numWeeks, options: response.data } });
     } catch (error) {
-      if (error.response) {
-        const statusCode = error.response.status;
-        if (statusCode === 401 || statusCode === 403) {
-          handleRedirect('/auth/login');
-        } else {
-          console.log(error);
-        }
+      this.handleError(error);
+    }
+  };
+
+  getCustomerIds = async () => {
+    try {
+      const response = await axios.get('/api/getCustomerIds');
+      console.log(response.data);
+      this.setState({ customerIds: { ...this.state.customerIds, options: response.data } });
+    } catch (error) {
+      this.handleError(error);
+    }
+  };
+  
+
+
+  handleError = (error) => {
+    if (error.response) {
+      const statusCode = error.response.status;
+      if (statusCode === 401 || statusCode === 403) {
+        handleRedirect('/auth/login');
       } else {
-        console.error('Network Error:', error.message);
-        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
+        console.log(error);
       }
+    } else {
+      console.error('Network Error:', error.message);
+      Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
     }
   };
 
@@ -96,25 +117,17 @@ class NewLoans extends Component {
         this.props.onClose();
       }
     } catch (error) {
-      if (error.response) {
-        const statusCode = error.response.status;
-        if (statusCode === 401 || statusCode === 403) {
-          handleRedirect('/auth/login');
-        } else {
-          if (statusCode === 404) {
-            Swal.fire('Error!', error.response.data.message, 'error');
-          }
-        }
-      } else {
-        console.error('Network Error:', error.message);
-        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
-      }
-      this.setState({ loading: false }); // Reset loading state on error
+      this.handleError(error);
+      this.setState({ loading: false });
     }
   };
 
+  handleCustomerSelect = (value) => {
+    this.setState({ customerId: value });
+  };
+
   render() {
-    const { customerId, loanAmount, collateral, numWeeks, loading } = this.state;
+    const { customerId, loanAmount, collateral, numWeeks, customerIds, loading } = this.state;
 
     return (
       <div className='container'>
@@ -123,14 +136,19 @@ class NewLoans extends Component {
           New Loan
         </h2>
         <form onSubmit={this.handleSubmit} className='p-4 border rounded --bg-themed'>
-          <InputField
-            label='Customer Username'
-            name='customerId'
-            val={customerId}
-            changeCallback={this.handleInputChange}
-            placeholder='Enter username'
-            clickable={this.props.editMode}
+          
+          {/* SearchableDropdownMenu component for selecting a customer */}
+          <div className='mb-3'>
+            <i className="bi bi-person-circle me-2"></i>
+            Select Customer
+          </div>
+          <SearchableDropdownMenu
+            options={customerIds.options}
+            value={customerId}
+            onSelect={this.handleCustomerSelect}
+            placeholder='Select a customer'
           />
+
           <div className='mb-3'>
             <i className="bi bi-calendar-week me-2"></i>
             Choose Number of Weeks
@@ -139,6 +157,7 @@ class NewLoans extends Component {
             options={numWeeks.options}
             onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
           />
+          
           <InputField
             label='Loan Amount'
             name='loanAmount'
@@ -147,6 +166,7 @@ class NewLoans extends Component {
             changeCallback={this.handleInputChange}
             placeholder='Enter loan amount'
           />
+          
           <InputField
             label='Collateral'
             name='collateral'
@@ -154,6 +174,7 @@ class NewLoans extends Component {
             changeCallback={this.handleInputChange}
             placeholder='Enter collateral details'
           />
+          
           <div className='d-flex justify-content-between mt-4'>
             <button type='submit' className='btn btn-primary btn-lg' disabled={loading}>
               {loading ? (
