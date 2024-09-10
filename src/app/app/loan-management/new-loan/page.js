@@ -59,7 +59,6 @@ class NewLoans extends Component {
   getCustomerIds = async () => {
     try {
       const response = await axios.get('/api/getCustomerIds');
-      console.log(response.data);
       this.setState({ customerIds: { ...this.state.customerIds, options: response.data } });
     } catch (error) {
       this.handleError(error);
