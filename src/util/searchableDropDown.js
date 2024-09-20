@@ -68,7 +68,7 @@ class SearchableDropdownMenu extends Component {
         placeholder={placeholder}
         className="mb-4 mt-2 --bg-themed"
         isSearchable
-        styles={customStyles} // Apply the custom styles
+        styles={customStyles}
       />
     );
   }
