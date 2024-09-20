@@ -90,12 +90,12 @@ class AdminDashboard extends Component {
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-info'>
               <div className='card-body'>
-                <div className='d-flex align-items-center justify-content-between'>
-                  <div>
-                    <i className='bi bi-bank fs-4 me-2'></i>
-                    <span className='card-title h5'>Total Active Loans</span>
-                  </div>
-                  <div>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-bank fs-4 me-2'></i>
+                  <div className='card-title h5'>Total Active Loans</div>
+                </div>
+                <p className='card-text display-4'>{totalActiveLoans}</p>
+                <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/loan-management/active-loans'}
                     >
@@ -103,9 +103,6 @@ class AdminDashboard extends Component {
                      View 
                    </Link>
                 </div>
-                </div>
-                <p className='card-text display-4'>{totalActiveLoans}</p>
-                
               </div>
             </div>
           </div>
@@ -130,7 +127,7 @@ class AdminDashboard extends Component {
                   <div className='card-title h5'>Total Collected Interest</div>
                 </div>
                 <p className='card-text h5'>{formatCurrency(totalInterest)}</p>
-                <div className='d-flex justify-content-end'>
+                <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/reports'}
                     >
@@ -145,12 +142,13 @@ class AdminDashboard extends Component {
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-warning'>
               <div className='card-body'>
-                <div className='d-flex align-items-center justify-content-between'>
-                  <div>
-                    <i className='bi bi-person fs-4 me-2'></i>
-                    <span className='card-title h5'>Total Registered Customers</span>
-                  </div>
-                  <div>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-person fs-4 me-2'></i>
+                  <div className='card-title h5'>Total Registered Customers</div>
+                </div>
+                <p className='card-text display-4'>{totalUsers}</p>
+
+                <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/users'}
                     >
@@ -158,8 +156,6 @@ class AdminDashboard extends Component {
                      View 
                    </Link>
                 </div>
-                </div>
-                <p className='card-text display-4'>{totalUsers}</p>
               </div>
             </div>
           </div>
@@ -167,12 +163,13 @@ class AdminDashboard extends Component {
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-danger'>
               <div className='card-body'>
-                <div className='d-flex align-items-center justify-content-between'>
-                  <div>
-                    <i className='bi bi-exclamation-triangle fs-4 me-2'></i>
-                    <span className='card-title h5'>Delinquent Loans</span>
-                  </div>
-                  <div>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-exclamation-triangle fs-4 me-2'></i>
+                  <div className='card-title h5'>Delinquent Loans</div>
+                </div>
+                <p className='card-text display-4'>{numDelinquentLoans}</p>
+
+                <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/loan-management/active-loans'}
                     >
@@ -180,10 +177,6 @@ class AdminDashboard extends Component {
                      View 
                    </Link>
                 </div>
-                </div>
-                <p className='card-text display-4'>{numDelinquentLoans}</p>
-
-                
               </div>
             </div>
           </div>
@@ -191,12 +184,13 @@ class AdminDashboard extends Component {
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card bg-light'>
               <div className='card-body'>
-                <div className='d-flex align-items-center justify-content-between'>
-                  <div>
-                    <i className='bi bi-file-earmark-text fs-4 me-2'></i>
-                    <span className='card-title h5'>Pending Loan Applications</span>
-                  </div>
-                  <div>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-file-earmark-text fs-4 me-2'></i>
+                  <div className='card-title h5'>Pending Loan Applications</div>
+                </div>
+                <p className='card-text display-6'>{loanApplications}</p>
+
+                <div className="d-flex justify-content-end">
                   <Link className='btn btn-success btn-sm'
                     href={'/app/loan-management/loan-applications'}
                     >
@@ -204,8 +198,6 @@ class AdminDashboard extends Component {
                      View 
                    </Link>
                 </div>
-                </div>
-                <p className='card-text display-6'>{loanApplications}</p>
               </div>
             </div>
           </div>
