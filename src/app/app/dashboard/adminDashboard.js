@@ -94,7 +94,7 @@ class AdminDashboard extends Component {
                   <i className='bi bi-bank fs-4 me-2'></i>
                   <div className='card-title h5'>Total Active Loans</div>
                 </div>
-                <p className='card-text display-4'>{totalActiveLoans}</p>
+                <p className='card-text display-4 bb-thin pb-2 mb-2'>{totalActiveLoans}</p>
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/loan-management/active-loans'}
@@ -126,7 +126,7 @@ class AdminDashboard extends Component {
                   <i className='bi bi-currency-dollar fs-4 me-2'></i>
                   <div className='card-title h5'>Total Collected Interest</div>
                 </div>
-                <p className='card-text h5'>{formatCurrency(totalInterest)}</p>
+                <p className='card-text h5 bb-thin pb-2 mb-2'>{formatCurrency(totalInterest)}</p>
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
                     href={'/app/reports'}
@@ -146,7 +146,7 @@ class AdminDashboard extends Component {
                   <i className='bi bi-person fs-4 me-2'></i>
                   <div className='card-title h5'>Total Registered Customers</div>
                 </div>
-                <p className='card-text display-4'>{totalUsers}</p>
+                <p className='card-text display-4 bb-thin pb-2 mb-2'>{totalUsers}</p>
 
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
@@ -167,7 +167,7 @@ class AdminDashboard extends Component {
                   <i className='bi bi-exclamation-triangle fs-4 me-2'></i>
                   <div className='card-title h5'>Delinquent Loans</div>
                 </div>
-                <p className='card-text display-4'>{numDelinquentLoans}</p>
+                <p className='card-text display-4 bb-thin pb-2 mb-2'>{numDelinquentLoans}</p>
 
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
@@ -188,7 +188,7 @@ class AdminDashboard extends Component {
                   <i className='bi bi-file-earmark-text fs-4 me-2'></i>
                   <div className='card-title h5'>Pending Loan Applications</div>
                 </div>
-                <p className='card-text display-6'>{loanApplications}</p>
+                <p className='card-text display-6 bb-thin pb-2 mb-2'>{loanApplications}</p>
 
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-success btn-sm'
