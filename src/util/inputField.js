@@ -1,4 +1,4 @@
-// InputField.js
+
 import React, { Component } from 'react';
 
 class InputField extends Component {

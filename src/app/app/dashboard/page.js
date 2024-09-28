@@ -1,4 +1,5 @@
 'use client';
+
 import React, { Component } from 'react';
 import CustomerDashboard from './cutomerDashboard';
 import AdminDashboard from './adminDashboard';
@@ -6,11 +7,13 @@ import axios from 'axios';
 import { BeatLoader } from 'react-spinners';
 
 class Dashboard extends Component {
+
   constructor(props) {
     super(props);
     this.state = {
       userType: '',
-      loading: true
+      loading: true,
+      test: null
     }
   }
 
@@ -21,7 +24,9 @@ class Dashboard extends Component {
   setUserType = async () => {
     try {
       const response = await axios.get('/api/getUserType');
+
       this.setState({ userType: response.data.userType, loading: false });
+
     } catch (error) {
       console.error('Error fetching user type:', error);
       this.setState({ loading: false }); 

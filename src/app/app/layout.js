@@ -7,8 +7,10 @@ import './style.css';
 import Image from 'next/image';
 
 class RootLayout extends Component {
+
   constructor(props) {
     super(props);
+    
     this.state = {
       systemAttributes: {
         systemName: "",
@@ -55,7 +57,7 @@ class RootLayout extends Component {
           </button>
           <div className="logo-wrapper">
             <Image
-              src={logoUrl}
+              src={'/icons/logo.png'}
               alt="System Logo"
               className="logo-img"
               width={300} height={300}

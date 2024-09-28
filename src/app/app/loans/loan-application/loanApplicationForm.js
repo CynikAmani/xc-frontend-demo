@@ -181,6 +181,7 @@ class LoanApplicationForm extends Component {
                   )}
                 </>
               }
+              
               name='loanAmount'
               type="number"
               val={loanAmount}
