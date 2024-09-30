@@ -40,12 +40,11 @@ class CustomerDashboard extends Component {
   }
 
   componentDidMount() {
-    Promise.all([
-      this.fetchLoanStats(),
-      this.fetchInterestRates(),
-      this.fetchUserDetails(),
-      this.fetchSystemAttributes()
-    ]).finally(() => this.setState({ loading: false }));
+    this.fetchLoanStats();
+    this.fetchInterestRates();
+    this.fetchUserDetails();
+    this.fetchSystemAttributes();
+    this.startTextAnimation();
   }
   
 
