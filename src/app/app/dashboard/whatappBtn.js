@@ -2,7 +2,7 @@ import React from 'react';
 
 class WhatsAppButton extends React.Component {
   render() {
-    const phoneNumber = '265881070173';
+    const phoneNumber = '265987012944';
     const url = `https://wa.me/${phoneNumber}`;
 
     return (

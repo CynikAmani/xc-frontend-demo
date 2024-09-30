@@ -215,7 +215,6 @@ class CustomerDashboard extends Component {
            <i className="bi bi-file-earmark-plus mr-2"></i> Apply Now
           </button>
         </Link>
-
         </div>
   
         <div className='col-md-12 mb-4'>
@@ -228,8 +227,11 @@ class CustomerDashboard extends Component {
   
         <div className='row'>
           
+          
+
+          <div className='d-flex justify-content-between mb-2 align-items-center'>
           {
-            (<div className="my-3">
+            (<div className="d-flex">
               <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
                 <i className="bi bi-people-fill me-2 fs-4"></i>
                 <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
@@ -237,6 +239,8 @@ class CustomerDashboard extends Component {
             </div>)
           }
 
+            <WhatsAppButton />
+          </div>
 
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-primary'>
@@ -319,10 +323,6 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
-
-          <div className='col-md-12 mb-4 d-flex justify-content-end'>
-            <WhatsAppButton />
-         </div>
   
           <div className='col-md-12 mb-4'>
             <div className='card --bg-themed'>
