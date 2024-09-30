@@ -173,7 +173,7 @@ class CustomerDashboard extends Component {
     if (totalUsers < 1000) {
         // Round down to the nearest 50 and display as 'X+ users'
         const roundedCount = Math.floor(totalUsers / 50) * 50;
-        return `${roundedCount}+ users`;
+        return `${roundedCount}+`;
     } else {
         // Round down to the nearest 500 and display as 'X+ users'
         const roundedCount = Math.floor(totalUsers / 500) * 500;
