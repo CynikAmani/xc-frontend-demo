@@ -6,7 +6,11 @@ import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
 import Link from 'next/link';
 import './style.css';
+import Image from 'next/image';
 import { BeatLoader } from 'react-spinners';
+import WhatsAppButton from './whatappBtn';
+import checkImageAvailability from '@/util/checkImageAvailability';
+
 
 class CustomerDashboard extends Component {
   constructor(props) {
@@ -26,6 +30,7 @@ class CustomerDashboard extends Component {
         phone: '',
         email: '',
         isBlocked: false,
+        dp: '/icons/default-avatar.png'
       },
       currentText: 'systemName',
       displayText: ' ',
@@ -35,12 +40,14 @@ class CustomerDashboard extends Component {
   }
 
   componentDidMount() {
-    this.fetchLoanStats();
-    this.fetchInterestRates();
-    this.fetchUserDetails();
-    this.fetchSystemAttributes();
-    this.startTextAnimation();
+    Promise.all([
+      this.fetchLoanStats(),
+      this.fetchInterestRates(),
+      this.fetchUserDetails(),
+      this.fetchSystemAttributes()
+    ]).finally(() => this.setState({ loading: false }));
   }
+  
 
   componentWillUnmount() {
     clearInterval(this.textSwitchInterval);
@@ -117,7 +124,13 @@ class CustomerDashboard extends Component {
   fetchUserDetails = async () => {
     try {
       const response = await axios.get('/api/getUserDetails');
-      this.setState({ user: response.data });
+      this.setState({ user: {...response.data}}, () => {
+        const dpURL =  `https://xandercreditors-backend.onrender.com/var/data/uploads/${this.state.user.dp}`;
+  
+        checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
+          this.setState({ user: {...this.state.user, dp: availableUrl} });
+        });
+      });
     } catch (error) {
       if (error.response && (error.response.status === 401 || error.response.status === 403)) {
         handleRedirect('/auth/login');
@@ -186,8 +199,7 @@ class CustomerDashboard extends Component {
       loading
     } = this.state;
   
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
+    // const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
 
     if(loading){
       return <div className="loading-spinner">
@@ -198,12 +210,12 @@ class CustomerDashboard extends Component {
     return (
       <div className='customer-dashboard container'>
         <div className='col-md-12 mb-4 d-flex justify-content-end'>
-          <Link className='btn btn-primary btn-lg'
-          href={'/app/loans/loan-application'}
-          >
-          <i className="bi bi-file-earmark-plus mr-2"></i>
-            Apply Now
-          </Link>
+        <Link href='/app/loans/loan-application' passHref>
+          <button className='btn btn-primary btn-lg'>
+           <i className="bi bi-file-earmark-plus mr-2"></i> Apply Now
+          </button>
+        </Link>
+
         </div>
   
         <div className='col-md-12 mb-4'>
@@ -215,18 +227,6 @@ class CustomerDashboard extends Component {
         </div>
   
         <div className='row'>
-
-        {/* {totalUsers
-            ?
-            (<div className="my-3">
-              <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
-                <i className="bi bi-people-fill me-2 fs-4"></i>
-                <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
-              </div>
-            </div>)
-            : 
-            <></>
-          } */}
           
           {
             (<div className="my-3">
@@ -319,13 +319,9 @@ class CustomerDashboard extends Component {
               </div>
             </div>
           </div>
+
           <div className='col-md-12 mb-4 d-flex justify-content-end'>
-            <Link className='btn btn-primary btn-lg'
-            href={'/app/loans/loan-application'}
-            >
-            <i className="bi bi-file-earmark-plus mr-2"></i>
-              Apply Now
-            </Link>
+            <WhatsAppButton />
          </div>
   
           <div className='col-md-12 mb-4'>
@@ -333,7 +329,7 @@ class CustomerDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center mb-3'>
                   <img 
-                    src={dpURL} 
+                    src={user.dp} 
                     className={`--profile-img mr-3`}
                     alt={user.name} 
                   />

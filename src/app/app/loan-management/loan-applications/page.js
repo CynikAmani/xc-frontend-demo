@@ -12,7 +12,8 @@ class LoanApplications extends Component {
     loanApplications: [],
     loading: true,
     approving: {}, // Track loading state for approve actions
-    declining: {} // Track loading state for decline actions
+    declining: {}, // Track loading state for decline actions
+    searchTerm: ''
   };
 
   componentDidMount() {
@@ -133,8 +134,18 @@ class LoanApplications extends Component {
     return loanAmount + loanAmount * (interestRate / 100);
   };
 
+  handleSearchChange = (event) => {
+    this.setState({ searchTerm: event.target.value });
+  };
+  
+
   render() {
-    const { loanApplications, loading, approving, declining } = this.state;
+    const { loanApplications, loading, approving, declining, searchTerm } = this.state;
+
+    const filteredLoanApplications = loanApplications.filter(loan =>
+      loan.applicantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      loan.applicantUsername?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     if (loading) {
       return (
@@ -146,9 +157,20 @@ class LoanApplications extends Component {
 
     return (
       <div className="container mt-4 pb-5">
-        {loanApplications.length ? (
+        <div className="row mb-3">
+          <div className="col">
+            <input
+              type="text"
+              className="form-control"
+          placeholder="Search by name or username..."
+              value={searchTerm}
+              onChange={this.handleSearchChange}
+            />
+          </div>
+        </div>
+        {filteredLoanApplications.length ? (
           <div className="row">
-            {loanApplications.map((loan) => (
+            {filteredLoanApplications.map((loan) => (
               <div key={loan.id} className="col-lg-4 col-md-6 col-sm-12 mb-4">
                 <div className="card shadow-sm border-0 rounded-lg --bg-themed">
                   <div className="card-body">

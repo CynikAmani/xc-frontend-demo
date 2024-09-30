@@ -1,16 +1,16 @@
 import "../../globals.css";
 import Navbar from "./navbar";
+import './layout.css';
 
 export default function RootLayout({ children }) {
   return (
-    <div className="conatiner">
-          <div className="container container-fluid">
-            <Navbar />
-            <div className="stage p-0 m-0">
-              {children}
-            </div>
-          </div>
+    <div className="d-flex flex-column parent">
+      <div className="top-nav-fixed">
+        <Navbar />
+      </div>
+      <div className="flex-grow-1 overflow-auto"> {/* Scrollable content area */}
+        {children}
+      </div>
     </div>
   );
 }
-

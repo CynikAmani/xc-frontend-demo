@@ -1,3 +1,11 @@
-.fit-content {
-    min-width: 140px;
+.table-responsive {
+    overflow-x: auto; /* Enable horizontal scrolling */
+}
+
+.table {
+    white-space: nowrap; /* Prevent text wrapping */
+}
+
+.text-no-wrap {
+    white-space: nowrap; /* Prevent text wrapping for specific cells */
 }

@@ -3,6 +3,7 @@ import DropdownMenu from '@/util/dropdown';
 import './style.css';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import Image from 'next/image';
 
 class DisplayUsers extends Component {
   constructor(props) {
@@ -106,8 +107,6 @@ class DisplayUsers extends Component {
 
         <div className="row">
           {filteredUsers.map((user, index) => {
-            const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-            const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
             if (`${user.userType}`.includes('root')) {
               return null; // Skip rendering root users
             } 
@@ -115,11 +114,11 @@ class DisplayUsers extends Component {
             return (
               <div className="col-md-6 col-lg-4 mb-4" key={index}>
                 <div className="card --bg-themed">
-                  <img 
-                    src={dpURL} 
-                    className={`card-img-left bb-thin ${user.dp ? '' : 'img-muted'}`}
-                    alt={user.name} 
-                  />
+                  <img
+                   src={user.dp ? user.dp : '/icons/default-avatar.png'}
+                   alt="System Logo"
+                   className={`card-img-left bb-thin ${user.dp ? '' : 'img-muted'}`}
+                 />
                   <div className="card-body">
                     <div className="card-title h5 bb-thin">{user.name}</div>
                     <div className="card-text">

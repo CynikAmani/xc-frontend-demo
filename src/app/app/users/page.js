@@ -7,6 +7,8 @@ import DisplayUsers from './displayUsers';
 import RegistrationForm from '@/app/auth/register/registrationForm';
 import { BeatLoader } from 'react-spinners';
 import 'bootstrap-icons/font/bootstrap-icons.css'; // Ensure Bootstrap icons are imported
+import checkImageAvailability from '@/util/checkImageAvailability';
+
 
 class Users extends Component {
   constructor(props) {
@@ -43,7 +45,25 @@ class Users extends Component {
   fetchUsers = async () => {
     try {
       const response = await axios.get('/api/getUsers');
-      this.setState({ users: response.data, loading: false });
+      const usersData = response.data;
+  
+      // Create an array of promises to check image availability for each user
+      const updatedUsers = await Promise.all(usersData.map((user) => {
+        return new Promise((resolve) => {
+          const dpURL = `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}`;
+          
+          // Check image availability and return the updated user object
+          checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
+            resolve({
+              ...user,
+              dp: availableUrl // Update dp with the available URL
+            });
+          });
+        });
+      }));
+  
+      this.setState({ users: updatedUsers, loading: false });
+  
     } catch (error) {
       if (error.response) {
         const statusCode = error.response.status;
@@ -58,6 +78,8 @@ class Users extends Component {
       }
     }
   }
+  
+  
 
   render() {
     const { regFormActive, editPayload, regformEditMode, users, loading } = this.state;

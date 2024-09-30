@@ -92,7 +92,7 @@ class AdminDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-bank fs-4 me-2'></i>
-                  <div className='card-title h5'>Total Active Loans</div>
+                  <div className='card-title h5'>Total Uncleared Loans</div>
                 </div>
                 <p className='card-text display-4 bb-thin pb-2 mb-2'>{totalActiveLoans}</p>
                 <div className="d-flex justify-content-end">
@@ -112,9 +112,9 @@ class AdminDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-wallet2 fs-4 me-2'></i>
-                  <div className='card-title h5'>Total Outstanding Balance ({numActiveLoans} loans)</div>
+                  <div className='card-title h5'>Total Outstanding Balance </div>
                 </div>
-                <p className='card-text h5'>{formatCurrency(totalCustomerBalance)}</p>
+                <p className='card-text h5'>{formatCurrency(totalCustomerBalance)} [{numActiveLoans} loan(s)]</p>
               </div>
             </div>
           </div>
@@ -140,7 +140,7 @@ class AdminDashboard extends Component {
           </div>
 
           <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-bg-warning'>
+            <div className='card bg-gradient'>
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-person fs-4 me-2'></i>
@@ -171,7 +171,7 @@ class AdminDashboard extends Component {
 
                 <div className="d-flex justify-content-end">
                   <Link className='btn btn-light btn-sm'
-                    href={'/app/loan-management/active-loans'}
+                    href={'/app/loan-management/deliquent-loans'}
                     >
                     <i className="bi bi-eye mr-2"></i>
                      View 

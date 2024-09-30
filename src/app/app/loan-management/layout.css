@@ -1,0 +1,8 @@
+.parent {
+    height: 100%;
+}
+
+.top-nav-fixed {
+    height: 7vh;
+    z-index: 1000;
+}

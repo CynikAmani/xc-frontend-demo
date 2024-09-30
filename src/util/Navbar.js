@@ -167,14 +167,14 @@ class Links extends Component {
                 Notifications
               </Link>
             </li>
-            <li className={`nav-option ${pathname === '/app/my-account' ? 'active' : ''}`}>
+            <li className={`nav-option ${pathname === '/app/my-profile' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/profile.png' width={500} height={300}/></div>
               <Link 
-                className={`link ${pathname === '/app/my-account' ? 'active' : ''}`} 
-                href="/app/my-account"
+                className={`link ${pathname === '/app/my-profile' ? 'active' : ''}`} 
+                href="/app/my-profile"
                 onClick={this.handleNavClick}
               >
-                My Account
+                My Profile
               </Link>
             </li>
             <li className={`nav-option ${this.state.userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/users' ? 'active' : ''}`}>

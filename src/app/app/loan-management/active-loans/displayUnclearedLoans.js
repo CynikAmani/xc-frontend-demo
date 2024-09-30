@@ -61,9 +61,7 @@ class DisplayUnclearedLoans extends Component {
 
   renderTimeDetails = (loan) => {
     if (loan.timeRemaining.days || loan.timeRemaining.hours || loan.timeRemaining.minutes) {
-      return `Time Remaining: ${loan.timeRemaining.days} ${loan.timeRemaining.days > 1 ? 'Days' : 'Day'}, ${loan.timeRemaining.hours} ${loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeRemaining.minutes} ${loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}`;
-    } else {
-      return `Time Elapsed Since Due Date: ${loan.timeOverdueElapsed.days} ${loan.timeOverdueElapsed.days > 1 ? 'Days' : 'Day'}, ${loan.timeOverdueElapsed.hours} ${loan.timeOverdueElapsed.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeOverdueElapsed.minutes} ${loan.timeOverdueElapsed.minutes > 1 ? 'Mins' : 'Min'}`;
+      return `${loan.timeRemaining.days} ${loan.timeRemaining.days > 1 ? 'Days' : 'Day'}, ${loan.timeRemaining.hours} ${loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeRemaining.minutes} ${loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}`;
     }
   };
 
@@ -87,49 +85,99 @@ class DisplayUnclearedLoans extends Component {
   
     // Define card dimensions and padding
     const cardWidth = pageWidth - 28;
-    const cardHeight = pageHeight - 60; // Adjust this value for card height
+    const cardHeight = (pageHeight - 60) / 2; // Two cards per page
     const cardPadding = 10; // Padding at the bottom of each card
     const padding = 10; // Padding inside the card
   
     loans.forEach((loan, index) => {
-      if (yOffset + cardHeight > pageHeight) { // Check if the card fits on the current page
-        doc.addPage();
-        yOffset = 20;
-      }
+        if (yOffset + cardHeight > pageHeight) { // Check if the card fits on the current page
+            doc.addPage();
+            yOffset = 20;
+        }
   
-      // Draw card container
-      doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(0.5);
-      doc.roundedRect(14, yOffset, cardWidth, cardHeight, 5, 5);
+        // Draw card container
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.5);
+        doc.roundedRect(14, yOffset, cardWidth, cardHeight, 5, 5);
   
-      // Add customer details with padding
-      doc.setFontSize(14);
-      doc.text(`Customer: ${loan.customerName}`, 20, yOffset + padding + 10);
-      doc.text(`Loan ID: ${loan.loanId}`, 20, yOffset + padding + 20); // Adjusted position to avoid overlap
+        // Add customer details with padding
+        doc.setFontSize(14);
+        doc.text(`Customer: ${loan.customerName}`, 20, yOffset + padding + 0);
+        doc.text(`Loan ID: ${loan.loanId}`, 20, yOffset + padding + 10);
   
-      // Add other loan details
-      doc.setFontSize(10);
-      doc.text(`Username: ${loan.customerId}`, 20, yOffset + padding + 40);
-      doc.text(`Loan Amount: ${formatCurrency(loan.loanAmount)}`, 20, yOffset + padding + 50);
-      doc.text(`Loan Type: ${loan.loanTypeName}`, 20, yOffset + padding + 60);
-      doc.text(`Duration: ${loan.numWeeks} weeks`, 20, yOffset + padding + 70);
-      doc.text(`Interest Rate: ${loan.interestRate}%`, 20, yOffset + padding + 80);
-      doc.text(`Return Amount: ${formatCurrency(loan.returnAmount)}`, 20, yOffset + padding + 90);
-      doc.text(`Amount Paid: ${formatCurrency(loan.amountPaid)}`, 20, yOffset + padding + 100);
-      doc.text(`Balance: ${formatCurrency(loan.balance)}`, 20, yOffset + padding + 110);
-      doc.text(`Collateral: ${loan.collateral}`, 20, yOffset + padding + 120);
-      doc.text(`Start Date: ${formatDate(loan.startDate)}`, 20, yOffset + padding + 130);
-      doc.text(`End Date: ${formatDate(loan.endDate)}`, 20, yOffset + padding + 140);
-      doc.text(this.renderTimeDetails(loan), 20, yOffset + 160);
-      doc.text(`Issued By: ${loan.handlerName}`, 20, yOffset + padding + 160);
+        // Add other loan details with keys in bold
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'bold'); // Set font to bold for keys
+        doc.text('Username: ', 20, yOffset + padding + 20);
+        doc.setFont(undefined, 'normal'); // Set font back to normal for values
+        doc.text(loan.customerId, 60, yOffset + padding + 20);
+
+        doc.setFont(undefined, 'bold');
+        doc.text('Loan Amount: ', 20, yOffset + padding + 30);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(loan.loanAmount), 60, yOffset + padding + 30);
+        // Combine Loan Amount, Loan Type, and Duration on one line
+        doc.setFont(undefined, 'bold');
+        doc.text('Loan Type: ', 20, yOffset + padding + 40);
+        doc.setFont(undefined, 'normal');
+        doc.text(loan.loanTypeName, 60, yOffset + padding + 40);
   
-      // Adjust yOffset for the next card
-      yOffset += cardHeight + cardPadding;
+        doc.setFont(undefined, 'bold');
+        doc.text(' |  Duration: ', 80, yOffset + padding + 40);
+        doc.setFont(undefined, 'normal');
+        doc.text(`${loan.numWeeks} weeks`, 101, yOffset + padding + 40);
+
+        doc.setFont(undefined, 'bold');
+        doc.text('  |  Interest Rate: ', 120, yOffset + padding + 40);
+        doc.setFont(undefined, 'normal');
+        doc.text(`${loan.interestRate}%`, 149, yOffset + padding + 40);
+        
+  
+        doc.setFont(undefined, 'bold');
+        doc.text('Return Amount: ', 20, yOffset + padding + 50);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(loan.returnAmount), 60, yOffset + padding + 50);
+  
+        doc.setFont(undefined, 'bold');
+        doc.text('Amount Paid: ', 20, yOffset + padding + 60);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(loan.amountPaid), 60, yOffset + padding + 60);
+  
+        // Balance and Collateral
+        doc.setFont(undefined, 'bold');
+        doc.text('Balance: ', 20, yOffset + padding + 70);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(loan.balance), 60, yOffset + padding + 70);
+  
+        doc.setFont(undefined, 'bold');
+        doc.text('Collateral: ', 20, yOffset + padding + 80);
+        doc.setFont(undefined, 'normal');
+        doc.text(loan.collateral, 60, yOffset + padding + 80);
+  
+        // Add Start and End Dates
+        doc.setFont(undefined, 'bold');
+        doc.text('Start Date: ', 20, yOffset + padding + 90);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatDate(loan.startDate), 60, yOffset + padding + 90);
+  
+        doc.setFont(undefined, 'bold');
+        doc.text('End Date: ', 20, yOffset + padding + 100);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatDate(loan.endDate), 60, yOffset + padding + 100);
+  
+        doc.setFont(undefined, 'bold');
+        doc.text('Issued By: ', 20, yOffset + padding + 107);
+        doc.setFont(undefined, 'normal');
+        doc.text(loan.handlerName, 60, yOffset + padding + 107);
+  
+        // Adjust yOffset for the next card
+        yOffset += cardHeight + cardPadding;
     });
   
     // Save the PDF
     doc.save('Active_Loans_Report.pdf');
-  };
+};
+
 
   
 
@@ -143,17 +191,16 @@ class DisplayUnclearedLoans extends Component {
         customerId.toLowerCase().includes(searchTerm.toLowerCase()) ||
         loanId.includes(searchTerm);
     });
-
+  
     return (
       <div className="container mt-4">
         <h2 className="text-center mb-4 --bg-themed p-2">Active Loans</h2>
         <div className="d-flex justify-content-end mb-3">
           <button className="btn btn-primary" onClick={this.generatePDF}>
             <i className="bi bi-file-earmark-pdf me-1"></i> Download PDF
-           </button>
+          </button>
         </div>
-
-
+  
         <div className="mb-4">
           <input
             type="text"
@@ -163,7 +210,7 @@ class DisplayUnclearedLoans extends Component {
             onChange={this.handleSearch}
           />
         </div>
-
+  
         <div className="row">
           {filteredLoans.length === 0 ? (
             <div className="col-12 text-center --bg-themed p-2">
@@ -187,17 +234,10 @@ class DisplayUnclearedLoans extends Component {
                     <p className="card-text mb-2"><strong>Start Date: </strong> {formatDate(loan.startDate)}</p>
                     <p className="card-text mb-2"><strong>End Date: </strong> {formatDate(loan.endDate)}</p>
                     <p className="card-text mb-2"><strong>Time Remaining: </strong> 
-                      <span className={`${loan.timeRemaining.days > 4 ? 'text-success' : 'text-danger'} `}>
+                      <span className={`${loan.timeRemaining.days > 4 ? 'text-success' : 'text-danger'}`}>
                         {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days' : 'Day'} : {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}
                       </span>
                     </p>
-                    {(!loan.timeRemaining.days && !loan.timeRemaining.hours && !loan.timeRemaining.minutes)&& (
-                      <p className="card-text mb-2"><strong>Time Elapsed Since Due Date: </strong>
-                        <span className="text-danger">
-                          {loan.timeOverdueElapsed.days} {loan.timeOverdueElapsed.days > 1 ? 'Days' : 'Day'} : {loan.timeOverdueElapsed.hours} {loan.timeOverdueElapsed.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeOverdueElapsed.minutes} {loan.timeOverdueElapsed.minutes > 1 ? 'Mins' : 'Min'}
-                        </span>
-                      </p>
-                    )}
                     <p className="card-text mb-2"><strong>Status: </strong> <span className={`badge ${loan.status === 'pending' ? 'text-bg-success' : 'text-bg-danger'}`}>{loan.status}</span></p>
                     <p className="card-text mb-2"><strong>Issued By: </strong> {loan.handlerName}</p>
                     <p className="card-text mb-2"><strong>Loan_ID: </strong> {loan.loanId}</p>
@@ -224,6 +264,7 @@ class DisplayUnclearedLoans extends Component {
       </div>
     );
   }
+  
 }
 
 export default DisplayUnclearedLoans;

@@ -45,9 +45,6 @@ class AccountDetails extends React.Component {
     const { user } = this.props;
     
     const { previewVisible, previewImageUrl } = this.state;
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
-    const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png'; 
-    console.log(dpURL);
     
 
     return (
@@ -55,13 +52,13 @@ class AccountDetails extends React.Component {
         <div className={`row justify-content-center ${this.state.previewVisible && 'd-none'}`}>
           <div className="col-12 col-md-8 col-lg-6 ">
             <div className="card --bg-themed shadow-lg rounded-4 ">
-              <div className="card-header text-center rounded-4 bg-secondary text-white">
+              <div className="card-header text-center rounded-1 bg-secondary text-white">
                 <div className="mb-0 h5">User Profile</div>
               </div>
               <div className="card-body ">
                 <div className="text-center mb-4 position-relative dp-wrapper --bg-themed">
                   <img 
-                    src={dpURL} 
+                    src={user.dp} 
                     alt="User Profile" 
                     className="profile-img rounded-circle"
                   />

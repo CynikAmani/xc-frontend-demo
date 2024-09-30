@@ -15,11 +15,13 @@ class LoginForm extends Component {
     this.state = {
       userID: {
         value: '',
-        label: 'Your username:' 
+        label: 'Username',
+        placeHolder: 'Username'
       },
       password: {
         value: '',
-        label: 'Password:'
+        label: 'Password',
+        placeHolder: 'Password'
       },
       alert: {
         visible: false,
@@ -149,19 +151,21 @@ class LoginForm extends Component {
 
                 <div className='mb-5 h5'>Sign in to your account</div>
 
-                <div className="input-group mb-3">  
+                <div className="input-group mb-3 w-100">  
                   <InputField
-                    label={userID.label}
+                    label={userID.value ? userID.label : ''}
                     type="text"
                     val={userID.value}
+                    placeholder={userID.placeHolder}
                     changeCallback={(e) => this.handleInputChange('userID', e.target.value)}
                   />
                 </div>
-                <div className="input-group mb-3">
+                <div className="input-group mb-3 w-100">
                   <InputField
-                    label={password.label}
+                    label={password.value ? password.label : ''}
                     type="password"
                     val={password.value}
+                    placeholder={password.placeHolder}
                     changeCallback={(e) => this.handleInputChange('password', e.target.value)}
                   />
                 </div>
@@ -175,23 +179,30 @@ class LoginForm extends Component {
                     {alert.message}
                   </div>
                 )}
-                <div className="d-flex align-items-center justify-content-between cursor">
-                  <button type="submit" className="btn btn-primary btn-block mt-3" disabled={isLoading || fetchLoading}>
-                    {isLoading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Signing in...
-                      </>
-                    ) : (
-                      <>
-                        <i className="bi bi-key-fill me-2"></i>Sign in
-                      </>
-                    )}
-                  </button>
-                  <button className="--bg-themed toggle-form" onClick={this.props.callback}>
-                    <i className="bi bi-person-plus-fill me-2"></i>Create Account
-                  </button>
-                </div>
+                <div className="d-flex align-items-center justify-content-between cursor flex-column">  
+                <button  
+                  type="submit"  
+                  className="btn btn-primary w-100 mt-3 mb-5"  
+                  disabled={isLoading || fetchLoading}  
+                >  
+                  {isLoading ? (  
+                    <>  
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>  
+                      Signing in...  
+                    </>  
+                  ) : (  
+                    <>  
+                      <i className="bi bi-key-fill me-2"></i>Sign in  
+                    </>  
+                  )}  
+                </button>  
+                <button  
+                  className="--bg-themed btn toggle-form w-100 mt-2 mb-2"  
+                  onClick={this.props.callback}  
+                >  
+                  <i className="bi bi-person-plus-fill me-2"></i>Create Account  
+                </button>  
+              </div>
               </form>
             )}
           </div>

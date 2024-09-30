@@ -1,0 +1,9 @@
+.parent {
+    height: 100%; /* Allows the layout to take full height */
+}
+
+.top-nav-fixed {
+    height: 7vh; /* Height of the navbar */
+    padding-left: 5px;
+}
+

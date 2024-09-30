@@ -1,4 +1,3 @@
-
 import React, { Component } from 'react';
 
 class InputField extends Component {
@@ -6,12 +5,12 @@ class InputField extends Component {
     const { label, type, val, changeCallback, keyUpCallback, placeholder, name, clickable } = this.props;
 
     return (
-      <div className="form-group mb-3">
-        <label className="mt-2">
+      <div className="form-group mb-3 w-100">
+        <label className="mt-2 w-100">
           {label} <br />
           <input
             type={type || 'text'}
-            className="form-control b-round-thin mt-1"
+            className="form-control b-round-thin mt-1 bg-light w-100" // Use w-100 for full width
             required
             minLength={1}
             maxLength={30}

@@ -6,6 +6,7 @@ import AccountDetails from './accountDetails';
 import RegistrationForm from '@/app/auth/register/registrationForm';
 import { BeatLoader } from 'react-spinners';
 import LoginCredentialsForm from './loginCredentials';
+import checkImageAvailability from '@/util/checkImageAvailability';
 
 class MyAccount extends Component {
   state = {
@@ -42,6 +43,13 @@ class MyAccount extends Component {
         this.setState({
           user: response.data,
           loading: false
+        },
+        () => {
+          const dpURL =  `https://xandercreditors-backend.onrender.com/var/data/uploads/${this.state.user.dp}`;
+    
+          checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
+            this.setState({ user: {...this.state.user, dp: availableUrl} });
+          });
         });
       } catch (error) {
         if (error.response && (error.response.status === 401)) {

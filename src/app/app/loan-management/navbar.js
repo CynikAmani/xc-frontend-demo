@@ -26,6 +26,12 @@ class Links extends Component {
               Active Loans
             </Link>
           </li>
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/deliquent-loans' ? 'active' : ''}`}>
+            <div className='icon'><Image alt='icon' src='/icons/overdue.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/loan-management/deliquent-loans' ? 'active' : ''}`} href="/app/loan-management/deliquent-loans">
+              Deliquent Loans
+            </Link>
+          </li>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`}>
             <div className='icon'><Image alt='icon' src='/icons/repaid.png' width={500} height={300}/></div>
             <Link className={`link ${pathname === '/app/loan-management/repaid-loans' ? 'active' : ''}`} href="/app/loan-management/repaid-loans">
