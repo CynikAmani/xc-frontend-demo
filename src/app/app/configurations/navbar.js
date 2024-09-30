@@ -21,7 +21,7 @@ class Links extends Component {
             </Link>
           </li>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`}>
-            <div className='icon'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
+            <div className='icon mr-1'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
             <Link className={`link ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`} href="/app/configurations/payment-details">
               Payment Details
             </Link>

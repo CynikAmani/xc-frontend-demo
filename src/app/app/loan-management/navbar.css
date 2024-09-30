@@ -19,7 +19,7 @@
   ul.d-flex li.nav-option {
     display: flex;
     align-items: center; /* Align icon and text in the same row */
-    min-width: 150px; /* Ensure each item has a minimum width */
+    min-width: 180px;  /* Ensure each item has a minimum width */
   }
   
   .icon {
