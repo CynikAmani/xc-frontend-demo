@@ -194,7 +194,7 @@ class DisplayUnclearedLoans extends Component {
   
     return (
       <div className="container mt-4">
-        <h2 className="text-center mb-4 --bg-themed p-2">Active Loans</h2>
+        <h2 className="text-center mb-4 --bg-themed p-2"> {loans.length} Active Loan(s)</h2>
         <div className="d-flex justify-content-end mb-3">
           <button className="btn btn-primary" onClick={this.generatePDF}>
             <i className="bi bi-file-earmark-pdf me-1"></i> Download PDF
