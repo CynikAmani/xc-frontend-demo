@@ -229,19 +229,28 @@ class CustomerDashboard extends Component {
           
           
 
-          <div className='d-flex justify-content-between mb-2 align-items-center'>
-          {
-            (<div className="d-flex">
-              <div className="d-inline-flex align-items-center p-3 bg-primary text-white rounded shadow-sm">
-                <i className="bi bi-people-fill me-2 fs-4"></i>
-                <span className="fs-5 fw-bold">{this.formatUserCount(totalUsers)}</span>
-              </div>
-            </div>)
-          }
-
+          <div className='d-flex justify-content-end mb-2 align-items-center'>
             <WhatsAppButton />
           </div>
 
+
+          
+
+
+        
+
+          <div className='col-md-6 col-lg-4 mb-4'>
+            <div className='card text-white bg-primary'>
+              <div className='card-body'>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-people fs-4 me-2'></i>
+                  <div className='card-title h5 m-0'>Total Users</div>
+                </div>
+                <p className='card-text h6 m-0'>{this.formatUserCount(totalUsers)}</p>
+              </div>
+            </div>
+          </div>
+          
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-primary'>
               <div className='card-body'>
