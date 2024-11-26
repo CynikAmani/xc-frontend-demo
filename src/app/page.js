@@ -191,7 +191,7 @@ class LandingPage extends Component {
         <Advert />
 
         {/* Brand Mission, Vision, and Core Values Section */}
-        <div className="container my-5  mt-1 brand-section --bg-themed opacity-std">
+        <div className="container my-5  mt-2 brand-section --bg-themed opacity-std">
           <div className="row align-items-center --bg-themed p-2">
             <div className="col-md-6 mb-4 mb-md-0">
               <div className="brand-info">
@@ -239,8 +239,8 @@ class LandingPage extends Component {
         </div>
 
         {/* Loan Interest Rates Section */}
-        <section className="container my-4 opacity-std">
-          <div className="p-2 shadow-lg --bg-themed rounded">
+        <section className="container my-5 mt-2 opacity-std">
+          <div className="p-2 shadow-lg --bg-themed mt-2 rounded">
             <div className="card-header bb-thin p-2 hover d-flex justify-content-between align-items-center" onClick={this.toggleCollapse}>
               <h5 className="card-title mb-0 h5"><i className="bi bi-list-task mr-2"></i>Available Loan Options</h5>
               <button className="btn btn-primary btn-sm">

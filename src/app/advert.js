@@ -55,7 +55,7 @@ class Advert extends Component {
     }
 
     return (
-      <div className="advert-container container my-5 mt-3 py-4 text-center rounded-3 shadow-lg my-5 --bg-themed opacity-std">
+      <div className="advert-container container my-5 mt-3 py-4 text-center rounded-3 shadow-lg --bg-themed opacity-std">
         <div className="row">
           {/* Image Section */}
           <div className="col-12 col-md-5 advert-image">
