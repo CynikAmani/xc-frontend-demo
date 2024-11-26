@@ -52,7 +52,6 @@ class LandingPage extends Component {
     try {
         const response = await axios.get('/api/getBrandImagesRoutes');
         this.setState({images: response.data}, this.startImageSlider);
-        console.log(response.data);
         
     } catch (error) {
         console.log(error);
@@ -156,10 +155,6 @@ class LandingPage extends Component {
         height: '100vh',                 // Ensures the container takes the full height of the viewport
       };
 
-  const imageSource = this.state.images.length > 0 
-    ? `${baseURL}/` + this.state.images[currentImageIndex] 
-    : this.images[currentImageIndex];
-
       
     return (
       <div className='stage' style={containerStyle}>
@@ -200,7 +195,7 @@ class LandingPage extends Component {
           <div className="row align-items-center --bg-themed p-2">
             <div className="col-md-6 mb-4 mb-md-0">
               <div className="brand-info">
-                <h2 className="brand-title"><i className="bi bi-globe mr-2"></i>Our Mission & Vision</h2>
+                <h4 className="brand-title h6"><i className="bi bi-globe mr-2"></i>Our Mission & Vision</h4>
                 <p className="brand-mission">{about.mission}</p>
                  <p className="brand-vision mb-4">{about.vision}</p>
                 <div className="core-values">

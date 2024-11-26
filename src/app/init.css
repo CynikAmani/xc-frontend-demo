@@ -34,7 +34,7 @@ html, body {
 }
 
 .brand-title {
-  font-size: 36px;
+  font-size: 25px;
   font-weight: bold;
   color: var(--textColor, #3c3c3c); /* Adapt to dark mode */
   margin-bottom: 20px;
