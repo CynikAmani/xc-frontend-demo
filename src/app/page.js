@@ -181,7 +181,7 @@ class LandingPage extends Component {
                   className="btn btn-outline-primary btn-sm mx-2 mb-1"
                   onClick={() => handleRedirect('/auth/register')}
                 >
-                  <i className="bi bi-person-plus me-2"></i>Create Account
+                  <i className="bi bi-person-plus me-2"></i>sign Up
                 </button>
               </div>
             </div>
