@@ -61,7 +61,7 @@ class Advert extends Component {
           <div className="col-12 col-md-5 advert-image">
             <img
               className="opacity-max img"
-              src={`http://localhost:9999/var/data/uploads/${advertData.advert_image_name}`}
+              src={`https://xandercreditors-backend.onrender.com/var/data/uploads/${advertData.advert_image_name}`}
               alt="Advert"
               style={{ width: '100%', height: '100%', borderRadius: '8px' }}
             />
