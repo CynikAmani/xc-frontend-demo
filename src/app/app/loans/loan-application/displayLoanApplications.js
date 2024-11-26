@@ -56,7 +56,7 @@ class DisplayLoanApplications extends Component {
     }
 
     if (loanApplications.length === 0) {
-      return <NoLoanRecords onApply={() => this.props.onEdit(null, true)} />;
+      return <NoLoanRecords onApply={() => this.props.onEdit(null, false)} />;
     }
 
     return (

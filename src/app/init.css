@@ -1,0 +1,176 @@
+/* General Body and Layout Setup */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background-color: #242424c0; /* Light theme default */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+}
+
+html, body {
+  height: 100%;
+}
+
+.container {
+  width: 100%;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+/* Brand Section - Optimized for Mobile, Centered Image, and Dark Mode */
+.brand-section {
+  background: var(--backgroundColor, #f8f9fa); /* Light or dark theme adaptable */
+  padding: 50px 20px; /* Increased padding for mobile optimization */
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.brand-info {
+  padding: 20px; /* Consistent padding for text spacing */
+}
+
+.brand-title {
+  font-size: 36px;
+  font-weight: bold;
+  color: var(--textColor, #3c3c3c); /* Adapt to dark mode */
+  margin-bottom: 20px;
+}
+
+.brand-mission {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--textSecondaryColor, #555); /* Adaptable color */
+  margin-bottom: 20px;
+}
+
+.core-values h4 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: var(--textColor, #333);
+}
+
+.core-values li {
+  font-size: 16px;
+  color: var(--textSecondaryColor, #555);
+  margin: 10px 0;
+}
+
+.trusted-by {
+  font-size: 18px;
+  color: var(--textColor, #333);
+  font-weight: bold;
+  margin-top: 30px;
+}
+
+.brand-image {
+  width: 100%;
+  max-width: 450px;
+  height: 350px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Slider Container - Centered Image & Controls */
+.slider-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.slider-controls {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  padding: 0 10px;
+}
+
+.slider-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 24px;
+  transition: background 0.3s ease; /* Smooth hover effect */
+}
+
+.slider-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.prev-btn {
+  left: 5px;
+}
+
+.next-btn {
+  right: 5px;
+}
+
+/* Loan Interest Rates Section for Dark Mode */
+.card-body {
+  padding: 20px;
+  background-color: var(--cardBgColor, #ffffff81);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  cursor: pointer;
+  background-color: var(--cardHeaderBgColor, #f8f9fa); /* Adapt to dark mode */
+  color: var(--textColor, #333); /* Adjust text color */
+}
+
+/* Loan Card Text and Icon Colors */
+.card-title {
+  color: var(--textColor, #333); /* Dark mode text color */
+}
+
+/* Scrollable Content - Ensure scrolling works properly */
+.card-body.collapse {
+  display: none;
+}
+
+.card-body:not(.collapse) {
+  display: block;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* Dark Mode Variables */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --backgroundColor: #121212;
+    --textColor: #e0e0e0;
+    --textSecondaryColor: #b0b0b0;
+    --cardBgColor: #1e1e1e;
+    --cardHeaderBgColor: #2c2c2c;
+    --cardBorderColor: #070606; /* Darker border for card in dark mode */
+  }
+
+  .card-body {
+    background-color: var(--cardBgColor); /* Darker background for card */
+    color: var(--textColor); /* Ensure text is visible */
+    border: 1px solid var(--cardBorderColor); /* Darker border in dark mode */
+  }
+
+  .card-header {
+    background-color: var(--cardHeaderBgColor); /* Darker header background */
+    color: var(--textColor); /* Lighter text color */
+  }
+
+  .core-values li {
+    color: var(--textSecondaryColor); /* Lighter text color for list items */
+  }
+
+  .loan-icon-container i {
+    color: var(--textColor); /* Icon color in dark mode */
+  }
+}

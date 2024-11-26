@@ -2,21 +2,26 @@ import React from 'react';
 
 class WhatsAppButton extends React.Component {
   render() {
-    const phoneNumber = '265987012944';
+    const { phoneNumber, buttonText } = this.props; // Receive phoneNumber and buttonText as props
     const url = `https://wa.me/${phoneNumber}`;
 
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" style={styles.link}>
-        <button style={styles.button}>
-          <i className="bi bi-whatsapp" style={styles.icon}></i>
-          Chat on WhatsApp
-        </button>
-      </a>
+      <span style={styles.container}> 
+        <a href={url} target="_blank" rel="noopener noreferrer" style={styles.link}>
+          <button style={styles.button}>
+            <i className="bi bi-whatsapp" style={styles.icon}></i>
+            {buttonText}
+          </button>
+        </a>
+      </span>
     );
   }
 }
 
 const styles = {
+  container: {
+    display: 'inline', // Allows the span to stay inline by default
+  },
   link: {
     textDecoration: 'none',
   },

@@ -12,6 +12,11 @@ import NoLoans from './noLoans'; // Import the NoLoans component
 class MyLoans extends Component {
   state = {
     loans: [],
+    groupedLoans: {
+      repaid: [],
+      pending: [],
+      overdue: []
+    },
     loading: true,
   };
 
@@ -22,7 +27,8 @@ class MyLoans extends Component {
   fetchLoans = async () => {
     try {
       const response = await axios.get('/api/getCustomerLoans');
-      this.setState({ loans: response.data, loading: false });
+      this.groupLoansByStatus(response.data);  // Group loans by status
+      this.setState({ loading: false, loans: response.data});
     } catch (error) {
       console.error('Error fetching loans:', error);
       if (error.response && (error.response.status === 401 )) {
@@ -39,14 +45,32 @@ class MyLoans extends Component {
     }
   };
 
+  groupLoansByStatus = (loans) => {
+    const groupedLoans = {
+      repaid: [],
+      pending: [],
+      overdue: []
+    };
+
+    loans.forEach(loan => {
+      if (loan.status.toLowerCase() === 'repaid') {
+        groupedLoans.repaid.push(loan);
+      } else if (loan.status.toLowerCase() === 'pending') {
+        groupedLoans.pending.push(loan);
+      } else if (loan.status.toLowerCase() === 'overdue') {
+        groupedLoans.overdue.push(loan);
+      }
+    });
+
+    this.setState({ groupedLoans });
+  };
+
   copyToClipboard = (loanId) => {
     navigator.clipboard.writeText(loanId);
     Swal.fire('Copied', 'Loan ID copied to clipboard', 'success');
   };
 
-  renderLoanCards = () => {
-    const { loans } = this.state;
-
+  renderLoanCards = (loans) => {
     return loans.map((loan) => (
       <div key={loan.loanId} className="col-lg-4 col-md-6 col-sm-12 my-3">
         <div className="--card shadow-lg loan-application-card h-100 --bg-themed">
@@ -115,7 +139,7 @@ class MyLoans extends Component {
   };
 
   render() {
-    const { loans, loading } = this.state;
+    const { groupedLoans, loading } = this.state;
 
     return (
       <div className="container p-0 mb-5 pb-5">
@@ -125,10 +149,17 @@ class MyLoans extends Component {
           </div>
         ) : (
           <>
-            <div className="h4 --bg-themed p-3">My Loans ({loans.length})</div>
-            <div className="row p-0">
-              {loans.length > 0 ? this.renderLoanCards() : <NoLoans />}
-            </div>
+            <div className="h4 --bg-themed p-3">My Loans <span className='--dot'></span> {`${this.state.loans.length}  ${this.state.loans.length === 1 ? 'Record' : 'Records'}`}</div>
+            {/* Render Loans by Status */}
+            {Object.keys(groupedLoans).map(status => (
+              groupedLoans[status].length > 0 && (
+                <div key={status} className="row p-0 mb-4">
+                  <div className="h5"><i className='bi bi-circle-fill mr-2 text-purple ml-2'></i>{status.charAt(0).toUpperCase() + status.slice(1)} Loans {`[${groupedLoans[status].length}]`}</div>
+                  {this.renderLoanCards(groupedLoans[status])}
+                </div>
+              )
+            ))}
+            {groupedLoans.repaid.length === 0 && groupedLoans.pending.length === 0 && groupedLoans.overdue.length === 0 && <NoLoans />}
           </>
         )}
       </div>

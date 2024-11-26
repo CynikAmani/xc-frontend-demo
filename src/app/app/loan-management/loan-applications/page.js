@@ -6,6 +6,7 @@ import { handleRedirect } from '@/util/redirect';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import { BeatLoader } from 'react-spinners';
+import WhatsAppButton from '../../dashboard/whatappBtn';
 
 class LoanApplications extends Component {
   state = {
@@ -220,7 +221,7 @@ class LoanApplications extends Component {
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-telephone-fill me-2"></i>
-                      <strong>Phone Number: </strong> {loan.applicantPhone}
+                      <strong>Phone Number: </strong> {loan.applicantPhone} <span><WhatsAppButton phoneNumber={`${loan.applicantPhone}`} buttonText={'Whatsapp'} /></span>
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-envelope-fill me-2"></i>

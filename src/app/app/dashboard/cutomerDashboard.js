@@ -229,7 +229,7 @@ class CustomerDashboard extends Component {
           
 
           <div className='d-flex justify-content-end mb-2 align-items-center'>
-            <WhatsAppButton />
+            <WhatsAppButton phoneNumber={`265987012944`} buttonText={'Chat On Whatsapp'}/>
           </div>
 
 

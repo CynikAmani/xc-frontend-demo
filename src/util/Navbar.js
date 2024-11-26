@@ -137,10 +137,10 @@ class Links extends Component {
                 Payment Details
               </Link>
             </li>
-            <li className={`nav-option ${userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions' || pathname === '/app/configurations/system' ? 'active' : ''}`}>
+            <li className={`nav-option ${userType.includes('customer') ? 'd-none' : ''} ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/adverts' || pathname === '/app/configurations/about' || pathname === '/app/configurations/terms-and-conditions' || pathname === '/app/configurations/system' ? 'active' : ''}`}>
               <div className='icon'><Image alt='icon' src='/icons/config.png' width={500} height={300}/></div>
               <Link 
-                className={`link ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/terms-and-conditions'  || pathname === '/app/configurations/system' ? 'active' : ''}`} 
+                className={`link ${pathname === '/app/configurations' || pathname === '/app/configurations/payment-details' || pathname === '/app/configurations/message-management' || pathname === '/app/configurations/loans-and-interests' || pathname === '/app/configurations/adverts' || pathname === '/app/configurations/about' || pathname === '/app/configurations/terms-and-conditions' ||  pathname === '/app/configurations/system' ? 'active' : ''}`} 
                 href="/app/configurations/loans-and-interests"
                 onClick={this.handleNavClick}
               >

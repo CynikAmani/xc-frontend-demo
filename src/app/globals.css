@@ -65,6 +65,9 @@ body {
 .opacity-std {
   opacity: .75;
 }
+.opacity-max {
+  opacity: 1;
+}
 
 .text-themed {
   color: var(--text-themed-color);

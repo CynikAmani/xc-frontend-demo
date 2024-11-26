@@ -27,6 +27,19 @@
   .btn-danger:hover {
     opacity: 0.8;
   }
+
+  .text-purple {
+    color: rgb(71, 0, 119);
+  }
+  
+  .--dot {
+    display: inline-block;
+    width: 8px; /* Adjust size as needed */
+    height: 8px; /* Adjust size as needed */
+    background-color: rgb(109, 109, 109); 
+    border-radius: 50%; 
+    margin-bottom: 2px;
+  }
   
 
   /* DisplayLoanApplications.css */

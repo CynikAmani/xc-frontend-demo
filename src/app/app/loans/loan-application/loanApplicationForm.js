@@ -21,18 +21,22 @@ class LoanApplicationForm extends Component {
         options: []
       },
       returnAmount: '',
-      isLoading: false // New loading state
+      isLoading: false, // New loading state
+      loading: true,
     };
   }
 
-  componentDidMount = () => {
-    this.fetchNumWeeks();
-
+  componentDidMount = async () => {
+    this.setState({ loading: true });
+    await this.fetchNumWeeks();
+  
     if (this.props.editMode) {
       const { loanId, amountPaid, collateral, location } = this.props.payload;
-      this.setState({ loanApplicationId: loanId, loanAmount: amountPaid, collateral, location });  
+      this.setState({ loanApplicationId: loanId, loanAmount: amountPaid, collateral, location });
     }
-  }
+    this.setState({ loading: false }); // Stop loading when data is ready
+  };
+  
 
   handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -142,6 +146,22 @@ class LoanApplicationForm extends Component {
   render() {
     const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading } = this.state;
 
+    // Check if loan amount is valid
+    const isValidAmount = parseFloat(loanAmount) >= 20000;
+    const { loading } = this.state;
+
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <p className='h5'>Preparing application form...</p>
+      </div>
+    );
+   }
+
+
     return (
       <div className='container'>
         <div className='text-center my-4 h5 p-2 --bg-themed'>
@@ -177,11 +197,26 @@ class LoanApplicationForm extends Component {
                   {returnAmount && loanAmount && (
                     <span className="ms-2">
                       (Return Amount: {returnAmount})
-                    </span>
+                    </span> 
                   )}
+                  <br/>
+
+                  {loanAmount && (
+                     <div className={`badge ${isValidAmount ? 'bg-success' : 'bg-danger'} mt-2`}>
+                       {isValidAmount ? (
+                         <>
+                           <i className="bi bi-check-circle me-2"></i> Valid Amount
+                         </>
+                       ) : (
+                         <>
+                                              <i className="bi bi-exclamation-triangle me-2"></i> Invalid Amount
+                         </>
+                       )}
+                     </div>
+                   )}
+
                 </>
               }
-              
               name='loanAmount'
               type="number"
               val={loanAmount}
@@ -208,34 +243,33 @@ class LoanApplicationForm extends Component {
             />
           </div>
           <div className='d-flex flex-column flex-sm-row justify-content-between'>
-  <button 
-    type='submit' 
-    className='btn btn-primary btn-lg mb-2 mb-sm-0' 
-    disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
-  >
-    {isLoading ? (
-      <>
-        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-        {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
-      </>
-    ) : (
-      <>
-        <i className="bi bi-send me-2"></i>
-        {this.props.editMode ? 'Save Changes' : 'Apply'}
-      </>
-    )}
-  </button>
+            <button 
+              type='submit' 
+              className='btn btn-primary btn-lg mb-2 mb-sm-0' 
+              disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
+            >
+              {isLoading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-send me-2"></i>
+                  {this.props.editMode ? 'Save Changes' : 'Apply'}
+                </>
+              )}
+            </button>
 
-  <div 
-    className='btn btn-info btn-lg d-flex align-items-center justify-content-center'
-    onClick={this.props.onClose}
-    disabled={isLoading} 
-  >
-    <i className="bi bi-info-circle me-2"></i>
-    My Applied Loan
-  </div>
-</div>
-
+            <div 
+              className='btn btn-info btn-lg d-flex align-items-center justify-content-center'
+              onClick={this.props.onClose}
+              disabled={isLoading} 
+            >
+              <i className="bi bi-info-circle me-2"></i>
+              My Applied Loan
+            </div>
+          </div>
         </form>
       </div>
     );

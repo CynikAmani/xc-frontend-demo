@@ -1,27 +1,34 @@
-import React, { Component } from 'react';
+import React from 'react';
 
-class InputField extends Component {
+class InputField extends React.Component {
   render() {
-    const { label, type, val, changeCallback, keyUpCallback, placeholder, name, clickable } = this.props;
+    const { label, type, val, changeCallback, keyUpCallback, placeholder, name, clickable, rightIcon } = this.props;
 
     return (
       <div className="form-group mb-3 w-100">
         <label className="mt-2 w-100">
           {label} <br />
-          <input
-            type={type || 'text'}
-            className="form-control b-round-thin mt-1 bg-light w-100" // Use w-100 for full width
-            required
-            minLength={1}
-            maxLength={30}
-            name={name} // Use name prop here
-            value={val}
-            placeholder={placeholder || ''}
-            onChange={changeCallback}
-            onKeyUp={keyUpCallback || undefined}
-            autoComplete="on"
-            disabled={clickable || false}
-          />
+          <div className="input-group">
+            <input
+              type={type || 'text'}
+              className="form-control b-round-thin mt-1 bg-light w-100" // Use w-100 for full width
+              required
+              minLength={1}
+              maxLength={30}
+              name={name} // Use name prop here
+              value={val}
+              placeholder={placeholder || ''}
+              onChange={changeCallback}
+              onKeyUp={keyUpCallback || undefined}
+              autoComplete="on"
+              disabled={clickable || false}
+            />
+            {rightIcon && (
+              <span className="input-group-text" style={{ cursor: 'pointer' }}>
+                {rightIcon}
+              </span>
+            )}
+          </div>
         </label>
       </div>
     );

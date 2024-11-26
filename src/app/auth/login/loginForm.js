@@ -33,13 +33,15 @@ class LoginForm extends Component {
         logoImgName: ""
       },
       isLoading: false, // New state for loading
-      fetchLoading: true
+      fetchLoading: true,
+      showPassword: false // New state to toggle password visibility
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleResetPasswordToggle = this.handleResetPasswordToggle.bind(this);
     this.handleCloseResetPassword = this.handleCloseResetPassword.bind(this);
+    this.togglePasswordVisibility = this.togglePasswordVisibility.bind(this);
   }
 
   componentDidMount = async () => {
@@ -49,8 +51,8 @@ class LoginForm extends Component {
     } catch (error) {
       console.log('Error fetching system attributes:', error);
     }
-  }
-  
+  };
+
   handleInputChange(field, value) {
     this.setState({
       [field]: {
@@ -128,14 +130,19 @@ class LoginForm extends Component {
     this.setState({ showResetPassword: false });
   }
 
+  togglePasswordVisibility() {
+    this.setState(prevState => ({
+      showPassword: !prevState.showPassword
+    }));
+  }
+
   render() {
-    const { userID, password, alert, showResetPassword, systemAttributes, isLoading,fetchLoading } = this.state;
+    const { userID, password, alert, showResetPassword, systemAttributes, isLoading, fetchLoading, showPassword } = this.state;
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
     const logoUrl = systemAttributes.logoImgName ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
-
     return (
-      <div className="container pt-5" >
+      <div className="container pt-5">
         <div className="row justify-content-center opacity-std">
           <div className="col-12 col-md-6">
             {showResetPassword ? (
@@ -163,12 +170,20 @@ class LoginForm extends Component {
                 <div className="input-group mb-3 w-100">
                   <InputField
                     label={password.value ? password.label : ''}
-                    type="password"
+                    type={showPassword ? "text" : "password"} // Toggle the input type based on the showPassword state
                     val={password.value}
                     placeholder={password.placeHolder}
                     changeCallback={(e) => this.handleInputChange('password', e.target.value)}
                   />
+                  {
+                    password.value &&
+                    <div className='container d-flex justify-content-end cursor-pointer' onClick={this.togglePasswordVisibility}>
+                      <span className='btn btn-outline-primary'> {<i className={`bi bi-eye${showPassword ? '-slash' : ''} mr-2`} ></i>} {showPassword ? 'Hide' : 'Show'} </span> 
+                    </div>
+                  }
+                  
                 </div>
+                
                 <div className="mb-3">
                   <button type="button" className="btn btn-link" onClick={this.handleResetPasswordToggle}>
                     <i className="bi bi-lock me-2"></i>Forgot Password?
@@ -179,30 +194,30 @@ class LoginForm extends Component {
                     {alert.message}
                   </div>
                 )}
-                <div className="d-flex align-items-center justify-content-between cursor flex-column">  
-                <button  
-                  type="submit"  
-                  className="btn btn-primary w-100 mt-3 mb-5"  
-                  disabled={isLoading || fetchLoading}  
-                >  
-                  {isLoading ? (  
-                    <>  
-                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>  
-                      Signing in...  
-                    </>  
-                  ) : (  
-                    <>  
-                      <i className="bi bi-key-fill me-2"></i>Sign in  
-                    </>  
-                  )}  
-                </button>  
-                <button  
-                  className="--bg-themed btn toggle-form w-100 mt-2 mb-2"  
-                  onClick={this.props.callback}  
-                >  
-                  <i className="bi bi-person-plus-fill me-2"></i>Create Account  
-                </button>  
-              </div>
+                <div className="d-flex align-items-center justify-content-between cursor flex-column">
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-100 mt-3 mb-5"
+                    disabled={isLoading || fetchLoading}
+                  >
+                    {isLoading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Signing in...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-key-fill me-2"></i>Sign in
+                      </>
+                    )}
+                  </button>
+                  <button
+                    className="--bg-themed btn toggle-form w-100 mt-2 mb-2"
+                    onClick={this.props.callback}
+                  >
+                    <i className="bi bi-person-plus-fill me-2"></i>Create Account
+                  </button>
+                </div>
               </form>
             )}
           </div>

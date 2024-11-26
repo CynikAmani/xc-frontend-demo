@@ -60,9 +60,9 @@ class LoanApplication extends Component {
     const { showForm, formEditMode, editFormPayload, loanApplications, loading } = this.state;
     return (
       <div className='conatainer'>
-        <div>
+        <div className='d-flex justify-content-end'>
           <button 
-            className={`btn btn-primary mt-2 ${showForm && 'd-none'}`} 
+            className={`btn btn-primary mt-2 ${showForm && 'd-none'} mr-4`} 
             onClick={() => this.triggerForm(null, false, '', '')}
             data-bs-toggle="tooltip" 
             data-bs-placement="top" 

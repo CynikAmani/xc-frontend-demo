@@ -21,7 +21,7 @@ class ResetPassword extends Component {
   }
 
   handleInputChange(e) {
-    this.setState({ username: e.target.value });
+    this.setState({ username: e.target.value, alert: {...this.state.alert, message: '', visible: false} });
   }
 
   handleSubmit = async (e) => {
@@ -119,14 +119,14 @@ class ResetPassword extends Component {
                 <div className="mb-3">
                   <label className="form-label">
                     <i className="bi bi-person me-2"></i>
-                    Username:
+                    Enter Username
                   </label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="form-control b-round-thin"
                     value={username}
                     onChange={this.handleInputChange}
-                    placeholder="Enter your username"
+                    placeholder=""
                   />
                 </div>
                 {alert.visible && (
@@ -134,7 +134,7 @@ class ResetPassword extends Component {
                     {alert.message}
                   </div>
                 )}
-                <div className="d-flex justify-content-between">
+                <div className="d-flex justify-content-end">
                   <button
                     type="submit"
                     className="btn btn-primary"
@@ -143,7 +143,7 @@ class ResetPassword extends Component {
                     {loading ? (
                       <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                     ) : (
-                      <i className="bi bi-arrow-right-circle me-2"></i>
+                      <i className="bi bi-arrow-repeat me-2"></i>
                     )}
                     {loading ? 'Processing...' : 'Reset Password'}
                   </button>
