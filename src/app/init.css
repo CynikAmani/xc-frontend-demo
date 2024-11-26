@@ -20,7 +20,7 @@ html, body {
 /* Brand Section - Optimized for Mobile, Centered Image, and Dark Mode */
 .brand-section {
   background: var(--backgroundColor, #f8f9fa); /* Light or dark theme adaptable */
-  padding: 50px 20px; /* Increased padding for mobile optimization */
+  padding: 0 0; /* Increased padding for mobile optimization */
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   margin-bottom: 30px;

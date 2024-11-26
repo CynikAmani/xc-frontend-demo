@@ -191,7 +191,7 @@ class LandingPage extends Component {
         <Advert />
 
         {/* Brand Mission, Vision, and Core Values Section */}
-        <div className="container my-5 mt-2 brand-section --bg-themed opacity-std">
+        <div className="container my-5  mt-1 brand-section --bg-themed opacity-std">
           <div className="row align-items-center --bg-themed p-2">
             <div className="col-md-6 mb-4 mb-md-0">
               <div className="brand-info">
