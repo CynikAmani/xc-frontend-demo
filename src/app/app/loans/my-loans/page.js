@@ -113,18 +113,18 @@ class MyLoans extends Component {
             {loan.timeRemaining && (
               <p className="--card-text mb-2 ml-2">
                 <i className="bi bi-hourglass-split me-2" /><strong>Time Remaining: </strong> 
-                {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days' : 'Day'} : 
-                {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? "Hrs" : 'Hr'} : 
-                {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}
+                {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days ' : 'Day '} : 
+                {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? " Hrs " : ' Hr '} : 
+                {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? ' Mins' : ' Min'}
               </p>
             )}
 
             {loan.timeElapsed && (
               <p className="--card-text mb-2 ml-2">
-                <i className="bi bi-clock-history me-2" /><strong>Time Elapsed: </strong> 
-                {loan.timeElapsed.days} {loan.timeElapsed.days > 1 ? 'Days' : 'Day'} : 
-                {loan.timeElapsed.hours} {loan.timeElapsed.hours > 1 ? "Hrs" : 'Hr'} : 
-                {loan.timeElapsed.minutes} {loan.timeElapsed.minutes > 1 ? 'Mins' : 'Min'}
+                <i className="bi bi-clock-history me-2" /><strong>Time Elapsed Since Due Date: </strong> 
+                {loan.timeElapsed.days} {loan.timeElapsed.days > 1 ? 'Days ' : 'Day '} : 
+                {loan.timeElapsed.hours} {loan.timeElapsed.hours > 1 ? " Hrs " : ' Hr '} : 
+                {loan.timeElapsed.minutes} {loan.timeElapsed.minutes > 1 ? ' Mins' : ' Min'}
               </p>
             )}
 
