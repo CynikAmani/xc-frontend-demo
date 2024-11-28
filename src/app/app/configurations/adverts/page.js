@@ -166,7 +166,7 @@ class AdvertsAndBrandImages extends Component {
         {isLoading && (
           <div className="text-center mb-3">
             <div className="spinner-border text-light" role="status">
-              <span className="visually-hidden">Loading...</span>
+              <span className="visually-hidden">processing...</span>
             </div>
           </div>
         )}
@@ -175,7 +175,7 @@ class AdvertsAndBrandImages extends Component {
         {mode === 'adverts' && (
           <div className="card --bg-themed shadow border-0">
             <div className="card-header text-center">
-              <h5 className="card-title text-light h5">Create an advert</h5>
+              <h5 className="card-title h5">Create an advert</h5>
             </div>
             <div className="card-body">
               <form onSubmit={this.submitAdvert}>
@@ -221,7 +221,7 @@ class AdvertsAndBrandImages extends Component {
         {mode === 'brandImages' && (
           <div className="card --bg-themed shadow border-0">
             <div className="card-header text-center">
-              <h5 className="card-title text-light h5">Brand Images</h5>
+              <h5 className="card-title h5">Brand Images</h5>
             </div>
             <div className="card-body">
               {/* Brand Images Mode Toggle */}
