@@ -2,6 +2,7 @@
 import axios from 'axios';
 import React from 'react';
 import Swal from 'sweetalert2';
+import './style.css';
 
 class DisplayPaymentDetails extends React.Component {
   constructor(props) {
@@ -54,8 +55,14 @@ class DisplayPaymentDetails extends React.Component {
     return (
       <div className="container p-o mb-5">
         <h3 className="text-center h5 --bg-themed p-3 mb-4">
-          <i className="bi bi-credit-card me-2"></i>Available Payment Details ({paymentDetails.length})
+          <i className="bi bi-credit-card me-2"></i>Available Payment Options ({paymentDetails.length})
         </h3>
+         {this.props.userMode && 
+            <div className="mb-2 p-1 bb-thin --bg-themed text-justify text-md-center">
+              You may repay your loan using any of the following payment options. Please ensure you retain a record of the payment transaction for your reference.
+           </div>
+          }
+
         <div className="row">
           {paymentDetails.map((detail) => (
             <div key={detail.id} className="col-md-6 mb-4">
@@ -68,7 +75,7 @@ class DisplayPaymentDetails extends React.Component {
                     <i className="bi bi-person me-2"></i><strong>Account Name:</strong> {detail.accountName} <br />
                     <i className="bi bi-credit-card me-2"></i><strong>Account Number:</strong> {detail.accountNumber}
                   </p>
-                  <div className="d-flex justify-content-between">
+                  <div className={`d-flex justify-content-${this.props.userMode ? 'end' : 'between'}`}>
                     <button 
                       className={`btn btn-primary btn-sm mt-3 ${this.props.userMode && 'd-none'}`}
                       onClick={() => {

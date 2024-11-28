@@ -197,7 +197,7 @@ class LandingPage extends Component {
               <div className="brand-info">
                 <h4 className="brand-title h6"><i className="bi bi-globe mr-2"></i>Our Mission & Vision</h4>
                 <p className="brand-mission">{about.mission}</p>
-                 <p className="brand-vision mb-4">{about.vision}</p>
+                <p className="brand-vision mb-4">{about.vision}</p>
                 <div className="core-values">
                   <h4><i className="bi bi-stars mr-2"></i>Core Values</h4>
                   <ul>
@@ -240,15 +240,15 @@ class LandingPage extends Component {
 
         {/* Loan Interest Rates Section */}
         <section className="container my-5 mt-2 opacity-std">
-          <div className="p-2 shadow-lg --bg-themed mt-2 rounded">
-            <div className="card-header bb-thin p-2 hover d-flex justify-content-between align-items-center" onClick={this.toggleCollapse}>
+          <div className="row shadow-lg --bg-themed rounded">
+            <div className="card-header bb-thin hover d-flex justify-content-between align-items-center" onClick={this.toggleCollapse}>
               <h5 className="card-title mb-0 h5"><i className="bi bi-list-task mr-2"></i>Available Loan Options</h5>
               <button className="btn btn-primary btn-sm">
                 {isCollapsed ? 'Show' : 'Hide'}
               </button>
             </div>
             <div className={`mt-2 ${isCollapsed ? 'collapse' : ''}`}>
-              <div className="row row-cols-1 row-cols-md-3 g-4">
+              <div className="row row-cols-1 row-cols-md-3 g-4 m-0">
                 {interestRates.map((rate) => (
                   <div key={rate.id} className="col">
                     <div className="loan-card h-100">

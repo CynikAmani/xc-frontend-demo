@@ -1,5 +1,5 @@
 import React from 'react';
-import './noLoans.css'; // Custom styling
+import './noLoans.css'; //Custom styling
 
 class NoLoans extends React.Component {
   render() {

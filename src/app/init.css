@@ -40,11 +40,20 @@ html, body {
   margin-bottom: 20px;
 }
 
-.brand-mission {
+.brand-mission , .brand-vision{
   font-size: 18px;
   line-height: 1.6;
+  text-align: justify;
   color: var(--textSecondaryColor, #555); /* Adaptable color */
   margin-bottom: 20px;
+}
+
+.text-themed {
+  color: var(--textSecondaryColor, #555); /* Adaptable color */
+}
+
+.text-justifified {
+  text-align: justify;
 }
 
 .core-values h4 {

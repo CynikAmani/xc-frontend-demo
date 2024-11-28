@@ -207,11 +207,17 @@ class CustomerDashboard extends Component {
     }
   
     return (
-      <div className='customer-dashboard container'>
-        <div className='col-md-12 mb-4 d-flex justify-content-end'>
+      <div className='customer-dashboard container '>
+        <div className='col-md-12 mb-4 d-flex justify-content-between'>
         <Link href='/app/loans/loan-application' passHref>
           <button className='btn btn-primary btn-lg'>
-           <i className="bi bi-file-earmark-plus mr-2"></i> Apply Now
+           <i className="bi bi-file-earmark-text mr-2"></i> Apply Now
+          </button>
+        </Link>
+
+        <Link href='/app/payments/payment-details' passHref>
+          <button className='btn btn-primary btn-lg'>
+           <i className="bi bi-cash mr-2"></i>Pay Back
           </button>
         </Link>
         </div>
@@ -258,6 +264,14 @@ class CustomerDashboard extends Component {
                   <div className='card-title h5 m-0'>Total Balance ({numActiveLoans} {numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'})</div>
                 </div>
                 <p className='card-text h6 m-0'>{formatCurrency(totalBalance)}</p>
+                <div className="d-flex justify-content-end">
+                  <Link className='btn btn-outline-light btn-sm'
+                    href={'/app/loans/my-loans'}
+                    >
+                    <i className="bi bi-eye-fill mr-2"></i>
+                     View Loans
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -298,6 +312,14 @@ class CustomerDashboard extends Component {
                   <div className='card-title h5 m-0'>Applied Loans</div>
                 </div>
                 <p className='card-text display-6 m-0'>{numApplications}</p>
+                <div className="d-flex justify-content-end">
+                  <Link className='btn btn-outline-primary btn-sm'
+                    href={'/app/loans/loan-application'}
+                    >
+                    <i className="bi bi-pencil mr-2"></i>
+                     Apply
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -310,6 +332,14 @@ class CustomerDashboard extends Component {
                   <div className='card-title h5 m-0'>Completed Loans</div>
                 </div>
                 <p className='card-text display-6 m-0'>{numCompletedLoans}</p>
+                <div className="d-flex justify-content-end">
+                  <Link className='btn btn-outline-primary btn-sm'
+                    href={'/app/loans/my-loans'}
+                    >
+                    <i className="bi bi-eye-fill mr-2"></i>
+                     View 
+                   </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -342,6 +372,14 @@ class CustomerDashboard extends Component {
                     alt={user.name} 
                   />
                   <h5 className='card-title mb-0 h5'>Profile Summary</h5>
+                </div>
+                <div className="d-flex justify-content-start mb-2">
+                  <Link className='btn btn-outline-primary btn-sm'
+                    href={'/app/my-profile'}
+                    >
+                    <i className="bi bi-gear-fill mr-2"></i>
+                     Manage
+                   </Link>
                 </div>
                 <div className='card-text'>
                   <strong> <i className='bi bi-person-fill me-2'></i> Account Holder: </strong> {user.fullname}<br />

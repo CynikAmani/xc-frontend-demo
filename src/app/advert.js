@@ -72,7 +72,7 @@ class Advert extends Component {
             <h2 className="advert-title text-primary mb-3 mt-2 h5">
               <i className="bi bi-megaphone me-2"></i>Special Offer
             </h2>
-            <p className="advert-text fs-5">{typedText}</p> {/* Display typed text */}
+            <p className="advert-text fs-5 text-justifified text-themed">{typedText}</p> {/* Display typed text */}
           </div>
         </div>
       </div>
