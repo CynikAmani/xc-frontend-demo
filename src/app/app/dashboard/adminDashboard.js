@@ -86,6 +86,65 @@ class AdminDashboard extends Component {
 
     return (
       <div className='container'>
+
+<div className="col-md-12 mb-4  --bg-themed">
+  <div className="card --bg-themed">
+    <div className="card-body">
+      <div className="row row-cols-2 row-cols-md-6 g-3">
+        {/* Notifications */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-primary w-100" href={'/app/notifications'}>
+            <i className="bi bi-bell fs-3 d-block"></i>
+            <div>Notifications</div>
+          </Link>
+        </div>
+
+        {/* Adverts */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-secondary w-100" href={'/app/configurations/adverts'}>
+            <i className="bi bi-megaphone fs-3 d-block"></i>
+            <div>Adverts</div>
+          </Link>
+        </div>
+
+        {/* About */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-info w-100" href={'/app/configurations/about'}>
+            <i className="bi bi-info-circle fs-3 d-block"></i>
+            <div>About</div>
+          </Link>
+        </div>
+
+        {/* Payment Details */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-warning w-100" href={'/app/configurations/payment-details'}>
+            <i className="bi bi-credit-card fs-3 d-block"></i>
+            <div>Payment Details</div>
+          </Link>
+        </div>
+
+        {/* New Loan */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-success w-100" href={'/app/loan-management/new-loan'}>
+            <i className="bi bi-plus-circle fs-3 d-block"></i>
+            <div>New Loan</div>
+          </Link>
+        </div>
+
+        {/* Interest Rates */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-danger w-100" href={'/app/configurations/loans-and-interests'}>
+            <i className="bi bi-graph-up fs-3 d-block"></i>
+            <div>Interest Rates</div>
+          </Link>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+        
         <div className='row'>
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-bg-info'>
