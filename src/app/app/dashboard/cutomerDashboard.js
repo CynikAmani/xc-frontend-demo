@@ -34,7 +34,8 @@ class CustomerDashboard extends Component {
       },
       currentText: 'systemName',
       displayText: ' ',
-      loading: true
+      loading: true,
+      about: {}
     };
     this.typingTimeouts = [];
   }
@@ -45,7 +46,28 @@ class CustomerDashboard extends Component {
     this.fetchUserDetails();
     this.fetchSystemAttributes();
     this.startTextAnimation();
+    this.getAboutInfo();
   }
+
+
+  getAboutInfo = async () => {
+    try {
+      const response = await axios.get('/api/getAboutInfo');
+      const { mission, vision, phoneNumber, email, whatsappNumber, coreValues } = response.data;
+      this.setState({
+        about: {
+          mission,
+          vision,
+          phoneNumber,
+          email,
+          whatsappNumber,
+          coreValues: coreValues ? coreValues.split(', ') : [],
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching about info:', error);
+    }
+  };
   
 
   componentWillUnmount() {
@@ -195,7 +217,8 @@ class CustomerDashboard extends Component {
       totalUsers,
       currentText,
       displayText,
-      loading
+      loading,
+      about
     } = this.state;
   
     // const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
@@ -208,19 +231,6 @@ class CustomerDashboard extends Component {
   
     return (
       <div className='customer-dashboard container '>
-        <div className='col-md-12 mb-4 d-flex justify-content-between'>
-        <Link href='/app/loans/loan-application' passHref>
-          <button className='btn btn-primary btn-lg'>
-           <i className="bi bi-file-earmark-text mr-2"></i> Apply Now
-          </button>
-        </Link>
-
-        <Link href='/app/payments/payment-details' passHref>
-          <button className='btn btn-primary btn-lg'>
-           <i className="bi bi-cash mr-2"></i>Pay Back
-          </button>
-        </Link>
-        </div>
   
         <div className='col-md-12 mb-4'>
           <div className='dashboard-content'>
@@ -234,9 +244,71 @@ class CustomerDashboard extends Component {
           
           
 
-          <div className='d-flex justify-content-end mb-2 align-items-center'>
-            <WhatsAppButton phoneNumber={`265987012944`} buttonText={'Chat On Whatsapp'}/>
-          </div>
+        <div className="col-md-12 mb-4">
+  <div className="card --bg-themed">
+    <div className="card-body">
+      <div className="row row-cols-2 row-cols-md-6 g-3">
+        {/* Apply Now */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-primary w-100" href={'/app/loans/loan-application'}>
+            <i className="bi bi-pencil-square fs-3 d-block"></i>
+            <div>Apply Now</div>
+          </Link>
+        </div>
+
+        {/* Pay Back */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-success w-100" href={'/app/payments/payment-details'}>
+            <i className="bi bi-cash-coin fs-3 d-block"></i>
+            <div>Pay Back</div>
+          </Link>
+        </div>
+
+       
+
+        {/* Notifications */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
+            <i className="bi bi-bell fs-3 d-block"></i>
+            <div>Notifications</div>
+          </Link>
+        </div>
+
+        {/* Profile */}
+        <div className="col text-center">
+          <Link className="btn btn-outline-info w-100" href={'/app/my-profile'}>
+            <i className="bi bi-person-circle fs-3 d-block"></i>
+            <div>My Profile</div>
+          </Link>
+        </div>
+         {/* WhatsApp */}
+         <div className="col text-center">
+          <a 
+            className="btn btn-outline-success w-100" 
+            href={`https://wa.me/${about.whatsappNumber}`} 
+            target="_blank" 
+            rel="noopener noreferrer"
+          >
+            <i className="bi bi-whatsapp fs-3 d-block"></i>
+            <div>WhatsApp</div>
+          </a>
+        </div>
+
+        {/* Send Email */}
+        <div className="col text-center">
+          <a 
+            className="btn btn-outline-warning w-100" 
+            href={`mailto:${about.email}`}
+          >
+            <i className="bi bi-envelope fs-3 d-block"></i>
+            <div>Send Email</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
           
