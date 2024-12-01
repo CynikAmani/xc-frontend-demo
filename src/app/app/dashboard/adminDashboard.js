@@ -133,7 +133,7 @@ class AdminDashboard extends Component {
 
         {/* Interest Rates */}
         <div className="col text-center">
-          <Link className="btn btn-outline-danger w-100" href={'/app/configurations/loans-and-interests'}>
+          <Link className="btn btn-outline-success w-100" href={'/app/configurations/loans-and-interests'}>
             <i className="bi bi-graph-up fs-3 d-block"></i>
             <div>Interest Rates</div>
           </Link>

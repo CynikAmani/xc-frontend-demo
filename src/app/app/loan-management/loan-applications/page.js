@@ -6,7 +6,6 @@ import { handleRedirect } from '@/util/redirect';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import { BeatLoader } from 'react-spinners';
-import WhatsAppButton from '../../dashboard/whatappBtn';
 
 class LoanApplications extends Component {
   state = {
@@ -138,7 +137,6 @@ class LoanApplications extends Component {
   handleSearchChange = (event) => {
     this.setState({ searchTerm: event.target.value });
   };
-  
 
   render() {
     const { loanApplications, loading, approving, declining, searchTerm } = this.state;
@@ -163,7 +161,7 @@ class LoanApplications extends Component {
             <input
               type="text"
               className="form-control"
-          placeholder="Search by name or username..."
+              placeholder="Search by name or username..."
               value={searchTerm}
               onChange={this.handleSearchChange}
             />
@@ -221,46 +219,54 @@ class LoanApplications extends Component {
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-telephone-fill me-2"></i>
-                      <strong>Phone Number: </strong> {loan.applicantPhone} <span><WhatsAppButton phoneNumber={`${loan.applicantPhone}`} buttonText={'Whatsapp'} /></span>
+                      <strong>Phone Number: </strong> {loan.applicantPhone}{' '}
+                      <a
+                        href={`https://wa.me/${loan.applicantPhone}`}
+                        className="btn btn-outline-success btn-sm ms-2"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                         <i className='bi bi-whatsapp mr-2'></i>
+                        WhatsApp
+                      </a>
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-envelope-fill me-2"></i>
-                      <strong>Email Address: </strong> {loan.applicantEmail}
+                      <strong>Email Address: </strong> {loan.applicantEmail}{' '}
+                      <a
+                        href={`mailto:${loan.applicantEmail}`}
+                        className="btn btn-outline-primary btn-sm ms-2"
+                      > 
+                        <i className='bi bi-envelope-fill mr-2'></i>
+                        Send Email
+                      </a>
                     </p>
-                    <div className="d-flex justify-content-between">
-                      <button
-                        className="btn btn-success btn-sm"
-                        onClick={() => this.handleApprove(loan.id, loan.loanAmount, loan.collateral, loan.numWeeks)}
-                        disabled={approving[loan.id]}
-                      >
-                        {approving[loan.id] ? (
-                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        ) : (
-                          <i className="bi bi-check-circle-fill me-2"></i>
-                        )}
-                        Approve
-                      </button>
-                      <button
-                        className="btn btn-danger btn-sm"
-                        onClick={() => this.handleDecline(loan.id)}
-                        disabled={declining[loan.id]}
-                      >
-                        {declining[loan.id] ? (
-                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        ) : (
-                          <i className="bi bi-x-circle-fill me-2"></i>
-                        )}
-                        Decline
-                      </button>
-                    </div>
+                  </div>
+                  <div className="card-footer border-0 d-flex justify-content-between">
+                    <button
+                      className="btn btn-primary"
+                      onClick={() =>
+                        this.handleApprove(loan.id, loan.loanAmount, loan.collateral, loan.numWeeks)
+                      }
+                      disabled={approving[loan.id]}
+                    ><i className='bi bi-check-circle-fill mr-2'></i>
+                      {approving[loan.id] ? 'Approving...' : 'Approve'}
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => this.handleDecline(loan.id)}
+                      disabled={declining[loan.id]}
+                    > <i className='bi bi-x-circle-fill mr-2'></i>
+                      {declining[loan.id] ? 'Declining...' : 'Decline'}
+                    </button>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="--bg-themed p-2 h4 mt-5">
-            <i className="bi bi-emoji-frown me-2 "></i>No Loan Applications Available At The Moment
+          <div className="alert alert-info mt-4" role="alert">
+            No loan applications found.
           </div>
         )}
       </div>
