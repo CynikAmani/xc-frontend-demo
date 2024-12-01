@@ -70,7 +70,7 @@ class RootLayout extends Component {
 
         <div className="main">
           <Navbar isNavVisible={isNavVisible} />
-          <div className="stage p-0">{this.props.children}</div>
+          <div className="stage p-0 pb-0">{this.props.children}</div>
         </div>
       </div>
     );

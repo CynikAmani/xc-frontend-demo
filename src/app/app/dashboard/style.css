@@ -8,7 +8,7 @@
 }
 
 .h-std {
-  min-height: 100px;
+  min-height: 40px;
 }
 
 .customer-dashboard .dashboard-content {
@@ -17,8 +17,14 @@
   text-align: center; /* Center the text */
 }
 
+.dashboard-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .customer-dashboard .text-transition h1 {
-  font-size: 2.5rem;
+  font-size: 1.4rem;
   font-weight: bold;
   background: linear-gradient(to right, #8000a0, #5d359c, #8201cc, #a00043, #ff4b2b);
   background-clip: text;

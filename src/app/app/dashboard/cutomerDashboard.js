@@ -230,91 +230,82 @@ class CustomerDashboard extends Component {
     }
   
     return (
-      <div className='customer-dashboard container '>
+      <div className='customer-dashboard container pb-0'>
   
-        <div className='col-md-12 mb-4'>
+        <div className='col-md-12 mb-1 mt-0'>
           <div className='dashboard-content'>
-            <div className={`text-transition h-std d-flex justify-content-start ${currentText === 'systemName' ? 'show fade-in' : 'fade-out'}`}>
+            <div className={`text-transition h-std d-flex ${currentText === 'systemName' ? 'show fade-in' : 'fade-out'}`}>
               <h1 className=''>{displayText}</h1>
             </div>
           </div>
         </div>
   
-        <div className='row'>
-          
-          
+        <div className='row mt-1'>
 
-        <div className="col-md-12 mb-4">
-  <div className="card --bg-themed">
-    <div className="card-body">
-      <div className="row row-cols-2 row-cols-md-6 g-3">
-        {/* Apply Now */}
-        <div className="col text-center">
-          <Link className="btn btn-outline-primary w-100" href={'/app/loans/loan-application'}>
-            <i className="bi bi-pencil-square fs-3 d-block"></i>
-            <div>Apply Now</div>
-          </Link>
-        </div>
-
-        {/* Pay Back */}
-        <div className="col text-center">
-          <Link className="btn btn-outline-success w-100" href={'/app/payments/payment-details'}>
-            <i className="bi bi-cash-coin fs-3 d-block"></i>
-            <div>Pay Back</div>
-          </Link>
-        </div>
-
+           <div className="col-md-12 mb-4">
+            <div className="card --bg-themed">
+             <div className="card-body">
+               <div className="row row-cols-2 row-cols-md-6 g-3">
+               {/* Apply Now */}
+               <div className="col text-center">
+                 <Link className="btn btn-outline-primary w-100" href={'/app/loans/loan-application'}>
+                   <i className="bi bi-pencil-square fs-3 d-block"></i>
+                   <div>Apply Now</div>
+                 </Link>
+               </div>
        
-
-        {/* Notifications */}
-        <div className="col text-center">
-          <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
-            <i className="bi bi-bell fs-3 d-block"></i>
-            <div>Notifications</div>
-          </Link>
-        </div>
-
-        {/* Profile */}
-        <div className="col text-center">
-          <Link className="btn btn-outline-info w-100" href={'/app/my-profile'}>
-            <i className="bi bi-person-circle fs-3 d-block"></i>
-            <div>My Profile</div>
-          </Link>
-        </div>
-         {/* WhatsApp */}
-         <div className="col text-center">
-          <a 
-            className="btn btn-outline-success w-100" 
-            href={`https://wa.me/${about.whatsappNumber}`} 
-            target="_blank" 
-            rel="noopener noreferrer"
-          >
-            <i className="bi bi-whatsapp fs-3 d-block"></i>
-            <div>WhatsApp</div>
-          </a>
-        </div>
-
-        {/* Send Email */}
-        <div className="col text-center">
-          <a 
-            className="btn btn-outline-warning w-100" 
-            href={`mailto:${about.email}`}
-          >
-            <i className="bi bi-envelope fs-3 d-block"></i>
-            <div>Send Email</div>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-          
-
-
-        
+               {/* Pay Back */}
+               <div className="col text-center">
+                 <Link className="btn btn-outline-success w-100" href={'/app/payments/payment-details'}>
+                   <i className="bi bi-cash-coin fs-3 d-block"></i>
+                   <div>Pay Back</div>
+                 </Link>
+               </div>
+       
+              
+       
+               {/* Notifications */}
+               <div className="col text-center">
+                 <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
+                   <i className="bi bi-bell fs-3 d-block"></i>
+                   <div>Notifications</div>
+                 </Link>
+               </div>
+       
+               {/* Profile */}
+               <div className="col text-center">
+                 <Link className="btn btn-outline-info w-100" href={'/app/my-profile'}>
+                   <i className="bi bi-person-circle fs-3 d-block"></i>
+                   <div>My Profile</div>
+                 </Link>
+               </div>
+                {/* WhatsApp */}
+                <div className="col text-center">
+                 <a 
+                   className="btn btn-outline-success w-100" 
+                   href={`https://wa.me/${about.whatsappNumber}`} 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                 >
+                   <i className="bi bi-whatsapp fs-3 d-block"></i>
+                   <div>WhatsApp</div>
+                 </a>
+               </div>
+       
+               {/* Send Email */}
+               <div className="col text-center">
+                 <a 
+                   className="btn btn-outline-secondary w-100" 
+                   href={`mailto:${about.email}`}
+                 >
+                   <i className="bi bi-envelope fs-3 d-block"></i>
+                   <div>Send Email</div>
+                 </a>
+               </div>
+              </div>
+            </div>
+           </div>
+          </div>
 
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card text-white bg-primary'>
