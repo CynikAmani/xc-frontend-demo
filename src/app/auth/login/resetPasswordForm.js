@@ -38,69 +38,96 @@ class ResetPassword extends Component {
     const { username } = this.state;
 
     if (!username) {
-      this.setState({
-        alert: {
-          visible: true,
-          message: 'Username is required'
-        }
-      });
-      return;
+        this.setState({
+            alert: {
+                visible: true,
+                message: 'Username is required'
+            }
+        });
+        return;
     }
 
     this.setState({ loading: true });
 
     try {
-      const response = await axios.post('/api/auth/checkUsername', { username });
+        // Step 1: Verify username
+        const response = await axios.post('/api/auth/checkUsername', { username });
 
-      if (response.status === 200) {
-        const { email, fullname } = response.data.user;
-        const generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+        if (response.status === 200) {
+            const { email, fullname } = response.data.user;
+            const generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
 
-        const codeEmail = {
-          to_name: fullname,
-          subject: `Verification Code`,
-          to_email: email,
-          from_name: `Xander Creditors`,
-          reply_to: 'support@xandercreditors.com',
-          message: `
-              We received a request to reset your password. Please use the following verification code:
-      
-              Verification Code: ${generatedCode}
-      
-              This code is valid for the next 10 minutes.
-      
-              If you did not request a password reset, please ignore this email.
-          `
-        };
+            const codeEmail = {
+                to_name: fullname,
+                subject: `Verification Code`,
+                to_email: email,
+                from_name: `Xander Creditors`,
+                reply_to: 'support@xandercreditors.com',
+                message: `
+                    We received a request to reset your password. Please use the following verification code:
+            
+                    Verification Code: ${generatedCode}
+            
+                    This code is valid for the next 10 minutes.
+            
+                    If you did not request a password reset, please ignore this email.
+                `
+            };
 
-        await sendEmail(codeEmail);
+            // Step 2: Attempt to send the email
+            try {
+                await sendEmail(codeEmail);
 
-        this.setState({
-          email,
-          fullname,
-          generatedCode,
-          step: 2,
-          loading: false
-        });
+                // Email sent successfully
+                this.setState({
+                    email,
+                    fullname,
+                    generatedCode,
+                    step: 2,
+                    loading: false
+                });
 
-        Swal.fire({
-          title: 'Enter Verification Code',
-          text: `A verification code has been sent to ${email}. Please check your email.`,
-          icon: 'info',
-          confirmButtonText: 'OK'
-        });
-      }
+                Swal.fire({
+                    title: 'Enter Verification Code 📬',
+                    text: `A verification code has been sent to ${email}. Please check your email.`,
+                    icon: 'info',
+                    confirmButtonText: 'OK'
+                });
+            } catch (emailError) {
+                // Email failed to send
+                console.error('Email Sending Error:', emailError.message);
+                Swal.fire({
+                    title: 'Service Unavailable😞',
+                    text: 'We are currently unable to send verification emails. Our team is working to resolve this issue. Please try again later.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                this.setState({ loading: false });
+            }
+        }
     } catch (error) {
-      Swal.fire({
-        title: 'Error',
-        text: 'The username you entered does not exist or could not be verified. Please try again.',
-        icon: 'error',
-        confirmButtonText: 'OK'
-      });
-    } finally {
-      this.setState({ loading: false });
+        // Handle username not found or server error
+        if (error.response && error.response.status === 404) {
+            Swal.fire({
+                title: 'Error',
+                text: 'The username you entered does not exist. Please check and try again.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        } else {
+            console.error('Server Error:', error.message);
+            Swal.fire({
+                title: 'Error',
+                text: 'An unexpected error occurred. Please try again later.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        }
+        this.setState({ loading: false });
     }
-  }
+}
+
+
 
   async handleCodeSubmit(e) {
     e.preventDefault();
