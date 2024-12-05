@@ -7,6 +7,7 @@ import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import { isPayloadAllSet } from '@/util/checkPayload';
 import { formatCurrency } from '@/util/formatedCurrency';
+import sendEmail from '@/util/emailService/email';
 
 class LoanApplicationForm extends Component {
   constructor(props) {
@@ -93,55 +94,102 @@ class LoanApplicationForm extends Component {
     const { loanApplicationId, loanAmount, collateral, location, numWeeks } = this.state;
 
     if (parseFloat(loanAmount) < 20000) {
-      Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
-      this.setState({ isLoading: false }); // Stop loading
-      return;
+        Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
+        this.setState({ isLoading: false });
+        return;
     }
 
     const payload = {
-      loanAmount,
-      collateral,
-      location, 
-      numWeeks: numWeeks.value
+        loanAmount,
+        collateral,
+        location,
+        numWeeks: numWeeks.value
     };
 
     if (!isPayloadAllSet(payload)) {
-      Swal.fire('Error!', 'All fields are required.', 'error');
-      this.setState({ isLoading: false }); // Stop loading
-      return;
+        Swal.fire('Error!', 'All fields are required.', 'error');
+        this.setState({ isLoading: false });
+        return;
     }
 
     payload.loanApplicationId = loanApplicationId;
-     
+
     try {
-      await axios.post('/api/saveLoanApplication', payload);
-      const insertfeedbackMsg = 'Loan application successful! You will be notified when your application is processed.';
-      const updateFeedbackMsg = 'Loan application details updated successfully!';
-      Swal.fire('Success!', this.props.editMode ? updateFeedbackMsg : insertfeedbackMsg, 'success');
-      this.setState({ loanAmount: '', collateral: '', location: '' });
-      if (this.props.editMode) {
-        this.props.refreshCallback();
-        this.props.onClose();
-      }
-      
-    } catch (error) {
-      if (error.response) {
-        const statusCode = error.response.status;
-        if (statusCode === 401 || statusCode === 403) {
-          handleRedirect('/auth/login');
-        } else {
-          if (statusCode === 423) {
-            Swal.fire('Error!', error.response.data.message, 'error');
-          }
+        const response = await axios.post('/api/saveLoanApplication', payload);
+
+        const feedbackMsg = this.props.editMode
+            ? 'Loan application details updated successfully!'
+            : 'Loan application successful! You will be notified when your application is processed.';
+        Swal.fire('Success!', feedbackMsg, 'success');
+        this.setState({ loanAmount: '', collateral: '', location: '' });
+
+        // Immediately reset loading state
+        this.setState({ isLoading: false });
+
+        // Prepare data for customer email
+        const customerEmailData = {
+            to_name: response.data.customer.fullname,
+            subject: `${this.props.editMode ? 'Loan Update' : 'New Loan Application'} Alert`,
+            to_email: response.data.customer.email,
+            from_name: `Xander Creditors`,
+            reply_to: 'support@xandercreditors.com',
+            message: `
+                Your Loan has been ${this.props.editMode ? 'Updated' : 'Submitted'} successfully! Loan details:
+
+                Loan Amount: ${formatCurrency(payload.loanAmount)}
+                Collateral: ${payload.collateral}
+                Duration: ${numWeeks.value === 1 ? '1 Week' : `${numWeeks.value} Weeks`}
+                Location: ${payload.location}
+
+                Thank you for choosing Xander Creditors😊
+            `
+        };
+
+        if (this.props.editMode) {
+            this.props.refreshCallback();
+            this.props.onClose();
         }
-      } else {
-        console.error('Network Error:', error.message);
-        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
-      }
-    } finally {
-      this.setState({ isLoading: false }); // Stop loading
+
+        if (!this.props.editMode) {
+            const adminEmailData = {
+                to_name: 'Admin',
+                subject: 'New Loan Application Alert',
+                to_email: response.data.admins[0],
+                from_name: `Xander Creditors`,
+                reply_to: response.data.customer.email,
+                message: `
+                    A new loan application has been submitted by (${response.data.customer.fullname}):
+
+                    Loan Amount: ${formatCurrency(payload.loanAmount)}
+                    Collateral: ${payload.collateral}
+                    Duration: ${numWeeks.value === 1 ? '1 Week' : `${numWeeks.value} Weeks`}
+                    Applicant Location: ${payload.location}
+                `
+            };
+
+            // Send admin email asynchronously
+            sendEmail(adminEmailData).catch(console.error);
+        }
+
+        // Send customer email asynchronously
+        sendEmail(customerEmailData).catch(console.error);
+
+    } catch (error) {
+        if (error.response) {
+            const statusCode = error.response.status;
+            if (statusCode === 401 || statusCode === 403) {
+                handleRedirect('/auth/login');
+            } else if (statusCode === 423) {
+                Swal.fire('Error!', error.response.data.message, 'error');
+            }
+        } else {
+            console.error('Network Error:', error.message);
+            Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
+        }
+        this.setState({ isLoading: false });
     }
-  };
+   };
+
 
   render() {
     const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading } = this.state;

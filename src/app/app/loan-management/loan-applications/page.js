@@ -6,6 +6,7 @@ import { handleRedirect } from '@/util/redirect';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import { BeatLoader } from 'react-spinners';
+import sendEmail from '@/util/emailService/email';
 
 class LoanApplications extends Component {
   state = {
@@ -60,9 +61,31 @@ class LoanApplications extends Component {
     };
 
     try {
-      await axios.post('/api/approveLoan', payload);
+      const response = await axios.post('/api/approveLoan', payload);
+      
       Swal.fire('Approved!', 'The loan application has been approved.', 'success');
       this.fetchLoanApplications();
+
+      // Prepare data for customer email
+      const customerEmailData = {
+        to_name: response.data.customer.fullname,
+        subject: `Loan Approval Alert`,
+        to_email: response.data.customer.email,
+        from_name: `Xander Creditors`,
+        reply_to: 'support@xandercreditors.com',
+        message: `
+            Congraturations🎉 Your Loan has been approved!,  Loan details:
+
+            Loan Amount: ${formatCurrency(payload.loanAmount)}
+
+            Collateral: ${payload.collateral}
+
+            Duration: ${numWeeks.value === 1 ? '1 Week' : `${numWeeks} Weeks`}
+        `
+    };
+
+    await sendEmail(customerEmailData);
+
     } catch (error) {
       console.error('Error approving loan application:', error);
 

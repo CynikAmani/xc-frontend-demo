@@ -2,6 +2,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import sendEmail from '@/util/emailService/email';
 
 class ResetPassword extends Component {
   constructor(props) {
@@ -9,6 +10,12 @@ class ResetPassword extends Component {
 
     this.state = {
       username: '',
+      code: '',
+      generatedCode: '',
+      email: '',
+      fullname: '',
+      step: 1, // 1: Enter Username, 2: Enter Code, 3: Display New Password
+      newPassword: '', // Store the new password
       alert: {
         visible: false,
         message: ''
@@ -18,13 +25,15 @@ class ResetPassword extends Component {
 
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleCodeSubmit = this.handleCodeSubmit.bind(this);
+    this.copyToClipboard = this.copyToClipboard.bind(this);
   }
 
   handleInputChange(e) {
-    this.setState({ username: e.target.value, alert: {...this.state.alert, message: '', visible: false} });
+    this.setState({ [e.target.name]: e.target.value, alert: { visible: false, message: '' } });
   }
 
-  handleSubmit = async (e) => {
+  async handleSubmit(e) {
     e.preventDefault();
     const { username } = this.state;
 
@@ -41,66 +50,113 @@ class ResetPassword extends Component {
     this.setState({ loading: true });
 
     try {
-        console.log(username);
-        
-      const response = await axios.post('/api/auth/resetPassword', { username });
-      
-      
+      const response = await axios.post('/api/auth/checkUsername', { username });
+
       if (response.status === 200) {
-        // Success message
-        Swal.fire({
-          title: 'Success!',
-          text: 'A new password has been sent to your phone.',
-          icon: 'success',
-          confirmButtonText: 'OK'
+        const { email, fullname } = response.data.user;
+        const generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+        const codeEmail = {
+          to_name: fullname,
+          subject: `Verification Code`,
+          to_email: email,
+          from_name: `Xander Creditors`,
+          reply_to: 'support@xandercreditors.com',
+          message: `
+              We received a request to reset your password. Please use the following verification code:
+      
+              Verification Code: ${generatedCode}
+      
+              This code is valid for the next 10 minutes.
+      
+              If you did not request a password reset, please ignore this email.
+          `
+        };
+
+        await sendEmail(codeEmail);
+
+        this.setState({
+          email,
+          fullname,
+          generatedCode,
+          step: 2,
+          loading: false
         });
-        this.props.onClose(); // Close the reset password form
-      } else {
-        // Handle unexpected status codes
+
         Swal.fire({
-          title: 'Unexpected Response',
-          text: 'An unexpected response was received. Please try again later.',
-          icon: 'warning',
+          title: 'Enter Verification Code',
+          text: `A verification code has been sent to ${email}. Please check your email.`,
+          icon: 'info',
           confirmButtonText: 'OK'
         });
       }
     } catch (error) {
-      if (error.response && error.response.status === 500) {
-        // Server error
-        Swal.fire({
-          title: 'Server Error',
-          text: 'Unable to reset password at the moment due to technical issues. Please try again later.',
-          icon: 'error',
-          confirmButtonText: 'OK'
-        });
-      } else if (error.response && error.response.status === 404) {
-        // User not found
-        Swal.fire({
-          title: 'User Not Found',
-          text: 'The username you entered does not exist. Please check and try again.',
-          icon: 'error',
-          confirmButtonText: 'OK'
-        });
-      } else {
-        // General error
-        Swal.fire({
-          title: 'Error',
-          text: 'Failed to reset password. Please try again later.',
-          icon: 'error',
-          confirmButtonText: 'OK'
-        });
-      }
+      Swal.fire({
+        title: 'Error',
+        text: 'The username you entered does not exist or could not be verified. Please try again.',
+        icon: 'error',
+        confirmButtonText: 'OK'
+      });
     } finally {
       this.setState({ loading: false });
     }
-  };
+  }
+
+  async handleCodeSubmit(e) {
+    e.preventDefault();
+    const { code, generatedCode, username } = this.state;
+
+    if (code !== generatedCode) {
+      this.setState({
+        alert: {
+          visible: true,
+          message: 'The verification code you entered is incorrect.'
+        }
+      });
+      return;
+    }
+
+    this.setState({ loading: true });
+
+    try {
+      const response = await axios.post('/api/auth/resetPassword', { username });
+
+      if (response.status === 200) {
+        this.setState({
+          step: 3,
+          newPassword: response.data.newPassword, // Save the new password
+          loading: false
+        });
+      }
+    } catch (error) {
+      Swal.fire({
+        title: 'Error',
+        text: 'Unable to reset password. Please try again later.',
+        icon: 'error',
+        confirmButtonText: 'OK'
+      });
+    } finally {
+      this.setState({ loading: false });
+    }
+  }
+
+  copyToClipboard() {
+    navigator.clipboard.writeText(this.state.newPassword);
+    Swal.fire({
+      title: 'Copied!',
+      text: 'The password has been copied to your clipboard.',
+      icon: 'success',
+      timer: 2000,
+      showConfirmButton: false
+    });
+  }
 
   render() {
-    const { username, alert, loading } = this.state;
+    const { username, code, step, alert, loading, newPassword } = this.state;
 
     return (
       <div className="container">
-        <div className="row justify-content-center mt-5 ">
+        <div className="row justify-content-center mt-5">
           <div className="col-12 col-md-6">
             <div className="form-group p-4 border rounded-3 --bg-themed">
               <div className="d-flex justify-content-between mb-4">
@@ -115,40 +171,120 @@ class ResetPassword extends Component {
                   <i className="bi bi-x-circle"></i>
                 </button>
               </div>
-              <form onSubmit={this.handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label">
-                    <i className="bi bi-person me-2"></i>
-                    Enter Username
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control b-round-thin"
-                    value={username}
-                    onChange={this.handleInputChange}
-                    placeholder=""
-                  />
-                </div>
-                {alert.visible && (
-                  <div className="alert alert-danger" role="alert">
-                    {alert.message}
+              {step === 1 ? (
+                <form onSubmit={this.handleSubmit}>
+                  <div className="mb-3">
+                    <label className="form-label">
+                      <i className="bi bi-person me-2"></i>
+                      Enter Username
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control b-round-thin"
+                      name="username"
+                      value={username}
+                      onChange={this.handleInputChange}
+                      placeholder=""
+                    />
                   </div>
-                )}
-                <div className="d-flex justify-content-end">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                    ) : (
-                      <i className="bi bi-arrow-repeat me-2"></i>
-                    )}
-                    {loading ? 'Processing...' : 'Reset Password'}
-                  </button>
+                  {alert.visible && (
+                    <div className="alert alert-danger" role="alert">
+                      {alert.message}
+                    </div>
+                  )}
+                  <div className="d-flex justify-content-end">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <span
+                          className="spinner-border spinner-border-sm"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                      ) : (
+                        <i className="bi bi-arrow-repeat me-2"></i>
+                      )}
+                      {loading ? 'Processing...' : 'Submit'}
+                    </button>
+                  </div>
+                </form>
+              ) : step === 2 ? (
+                <form onSubmit={this.handleCodeSubmit}>
+                  <div className="mb-3">
+                    <label className="form-label">
+                      <i className="bi bi-shield-lock me-2"></i>
+                      Enter Verification Code
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control b-round-thin"
+                      name="code"
+                      value={code}
+                      onChange={this.handleInputChange}
+                      placeholder="Enter the 6-digit code"
+                    />
+                  </div>
+                  {alert.visible && (
+                    <div className="alert alert-danger" role="alert">
+                      {alert.message}
+                    </div>
+                  )}
+                  <div className="d-flex justify-content-end">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <span
+                          className="spinner-border spinner-border-sm"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                      ) : (
+                        <i className="bi bi-arrow-repeat me-2"></i>
+                      )}
+                      {loading ? 'Processing...' : 'Verify Code'}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div>
+                  <div className="mb-3">
+                    <label className="form-label">
+                      <i className="bi bi-key me-2"></i>
+                      Your New Password
+                    </label>
+                    <div className="input-group">
+                      <input
+                        type="text"
+                        className="form-control b-round-thin"
+                        value={newPassword}
+                        readOnly
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary"
+                        onClick={this.copyToClipboard}
+                      >
+                        <i className="bi bi-clipboard"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="d-flex justify-content-end">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={this.props.onClose}
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
-              </form>
+              )}
             </div>
           </div>
         </div>
