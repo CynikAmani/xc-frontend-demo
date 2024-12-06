@@ -55,7 +55,8 @@ class RegistrationForm extends Component {
       },
       showCloseBtn: false,
       formTriggered: false,
-      fetchLoading: true
+      fetchLoading: true,
+      showPassword: false 
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -268,10 +269,15 @@ class RegistrationForm extends Component {
   }
 
 
+  togglePasswordVisibility = () => {
+    this.setState(prevState => ({
+      showPassword: !prevState.showPassword
+    }));
+  }
 
 
   render() {
-    const { fullname, gender, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions, fetchLoading} = this.state;
+    const { fullname, gender, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions, fetchLoading, showPassword} = this.state;
 
     if (showTermsAndConditions) {
       return <TermsAndConditions />
@@ -339,10 +345,16 @@ class RegistrationForm extends Component {
                     />
                     <InputField
                       label={password.label}
-                      type="password"
+                      type={showPassword ? "text" : "password"} 
                       val={password.value}
                       changeCallback={(e) => this.handleInputChange('password', e.target.value)}
                     />
+                    {
+                    password.value &&
+                    <div className='container d-flex justify-content-end cursor-pointer' onClick={this.togglePasswordVisibility}>
+                      <span className='btn btn-outline-primary'> {<i className={`bi bi-eye${showPassword ? '-slash' : ''} mr-2`} ></i>} {showPassword ? 'Hide' : 'Show'} </span> 
+                    </div>
+                  }
                     <div>
                     <label>
                       <input 
