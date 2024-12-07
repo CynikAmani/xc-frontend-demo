@@ -222,14 +222,23 @@ class LandingPage extends Component {
             {/* Right Column - Image Slider */}
             <div className="col-md-6 text-center opacity-max">
               <div className="slider-container">
-              <img
-                 src={this.state.images.length > 0 
-                 ? `${baseURL}/` + this.state.images[currentImageIndex] 
-                 : this.images[currentImageIndex]}
+                {this.state.images.length ?
+                  <img
+                  src={this.state.images.length > 0 
+                  ? `${baseURL}/` + (this.state.images[currentImageIndex])
+                  : this.images[currentImageIndex]}
+                  alt="Brand"
+                  className="brand-image"
+                  style={transitionStyle}
+               />
+               :
+                <img
+                 src={'/icons/logo.png'}
                  alt="Brand"
                  className="brand-image"
                  style={transitionStyle}
-              />
+                />
+                }
 
                 <div className="slider-controls">
                   <button className="slider-btn prev-btn" onClick={this.prevImage}>‹</button>
