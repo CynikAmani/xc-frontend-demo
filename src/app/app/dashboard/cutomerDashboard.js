@@ -8,7 +8,6 @@ import Link from 'next/link';
 import './style.css';
 import Image from 'next/image';
 import { BeatLoader } from 'react-spinners';
-import WhatsAppButton from './whatappBtn';
 import checkImageAvailability from '@/util/checkImageAvailability';
 
 
@@ -25,6 +24,7 @@ class CustomerDashboard extends Component {
       interestRates: [],
       systemAttributes: {},
       totalUsers: 0,
+      numNewNotifications: 0,
       user: {
         fullname: '',
         phone: '',
@@ -47,6 +47,7 @@ class CustomerDashboard extends Component {
     this.fetchSystemAttributes();
     this.startTextAnimation();
     this.getAboutInfo();
+    this.getNumNewNotifications();
   }
 
 
@@ -68,6 +69,17 @@ class CustomerDashboard extends Component {
       console.error('Error fetching about info:', error);
     }
   };
+
+  getNumNewNotifications = async () => {
+    try {
+      const response = await axios.get('/api/getNumNewNotifications');
+      this.setState({numNewNotifications: response.data.numNewNotifications});
+
+    } catch (error) {
+      console.log(error);
+      
+    }
+  }
   
 
   componentWillUnmount() {
@@ -218,6 +230,7 @@ class CustomerDashboard extends Component {
       currentText,
       displayText,
       loading,
+      numNewNotifications,
       about
     } = this.state;
   
@@ -264,13 +277,20 @@ class CustomerDashboard extends Component {
        
               
        
-               {/* Notifications */}
+             {/* Notifications */}
                <div className="col text-center">
                  <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
-                   <i className="bi bi-bell fs-3 d-block"></i>
+                 <div className='d-flex justify-content-center align-items-center'>
+                 <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
+                 <span className="badge bg-danger">{numNewNotifications}</span>
+                 </div>
+    
+               
                    <div>Notifications</div>
                  </Link>
                </div>
+
+
        
                {/* Profile */}
                <div className="col text-center">

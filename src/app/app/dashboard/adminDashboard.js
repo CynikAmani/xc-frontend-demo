@@ -18,12 +18,25 @@ class AdminDashboard extends Component {
       numDelinquentLoans: 0,
       totalInterest: 0,
       numActiveLoans: 0,
+      numNewNotifications: 0,
       loading: true
     };
   }
 
   componentDidMount = () => {
     this.fetchAdminStats();
+    this.getNumNewNotifications();
+  }
+
+  getNumNewNotifications = async () => {
+    try {
+      const response = await axios.get('/api/getNumNewNotifications');
+      this.setState({numNewNotifications: response.data.numNewNotifications});
+
+    } catch (error) {
+      console.log(error);
+      
+    }
   }
 
   fetchAdminStats = async () => {
@@ -74,6 +87,7 @@ class AdminDashboard extends Component {
       numDelinquentLoans,
       totalInterest,
       numActiveLoans,
+      numNewNotifications,
       loading
     } = this.state;
 
@@ -91,13 +105,18 @@ class AdminDashboard extends Component {
   <div className="card --bg-themed">
     <div className="card-body">
       <div className="row row-cols-2 row-cols-md-6 g-3">
-        {/* Notifications */}
-        <div className="col text-center">
-          <Link className="btn btn-outline-primary w-100" href={'/app/notifications'}>
-            <i className="bi bi-bell fs-3 d-block"></i>
-            <div>Notifications</div>
-          </Link>
-        </div>
+       {/* Notifications */}
+       <div className="col text-center">
+         <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
+         <div className='d-flex justify-content-center align-items-center'>
+         <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
+         <span className="badge bg-danger">{numNewNotifications}</span>
+         </div>
+    
+
+           <div>Notifications</div>
+         </Link>
+       </div>
 
         {/* Adverts */}
         <div className="col text-center">

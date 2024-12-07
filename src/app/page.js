@@ -5,6 +5,7 @@ import axios from 'axios';
 import './init.css';
 import ContactSection from './contactSection';
 import Advert from './advert';
+import checkImageAvailability from '@/util/checkImageAvailability';
 
 const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
 
@@ -29,7 +30,8 @@ class LandingPage extends Component {
       isCollapsed: false,
       currentImageIndex: 0,
       transitionStyle: { opacity: 1 }, // Transition state for fade effect
-      images: []
+      images: [],
+      advertUrl: null
     };
     this.images = [
       '/icons/logo.png',
@@ -164,7 +166,7 @@ class LandingPage extends Component {
             <div className="container p-0 d-flex align-items-center justify-content-between --bg-themed">
               <a href="#" className="navbar-brand d-flex align-items-center --bg-themed">
                 <img
-                  src={logoUrl}
+                  src={'/icons/logo.png'}
                   alt="Logo"
                   style={{ width: "60px", height: "50px", marginRight: "10px" }}
                 />

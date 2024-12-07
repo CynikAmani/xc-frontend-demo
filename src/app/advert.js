@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import './advert.css';
+import checkImageAvailability from '@/util/checkImageAvailability';
+
 
 class Advert extends Component {
   constructor(props) {
@@ -9,6 +11,7 @@ class Advert extends Component {
       advertData: null,  // To store the fetched advert content
       typedText: "",      // To store the dynamically typed text
       typingSpeed: 15,    // Speed of typing (ms between each letter)
+      advertImgUrl: '/icons/logo.png',
     };
     this.typingInterval = null; // Store typing interval ID for clearing later
   }
@@ -20,6 +23,10 @@ class Advert extends Component {
   getAdvert = async () => {
     try {
       const response = await axios.get('/api/getAdvert');
+      const ADvertImageUrl = `https://xandercreditors-backend.onrender.com/var/data/uploads/${response.data.advert_image_name}`
+      checkImageAvailability(ADvertImageUrl, '/icons/logo.png', (availableUrl) => {
+        this.setState({ advertImgUrl: availableUrl});
+      });
       this.setState({ advertData: response.data }, () => {
         // Start typing effect once the data is loaded
         this.startTypingEffect();
@@ -61,7 +68,7 @@ class Advert extends Component {
           <div className="col-12 col-md-5 advert-image">
             <img
               className="opacity-max img"
-              src={`https://xandercreditors-backend.onrender.com/var/data/uploads/${advertData.advert_image_name}`}
+              src={`${this.state.advertImgUrl}`}
               alt="Advert"
               style={{ width: '100%', height: '100%', borderRadius: '8px' }}
             />
