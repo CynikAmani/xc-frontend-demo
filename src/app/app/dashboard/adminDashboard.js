@@ -110,7 +110,7 @@ class AdminDashboard extends Component {
          <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
          <div className='d-flex justify-content-center align-items-center'>
          <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
-         <span className="badge bg-danger">{numNewNotifications}</span>
+         <span className="--badge bg-danger">{numNewNotifications}</span>
          </div>
     
 
