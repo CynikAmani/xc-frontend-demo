@@ -16,10 +16,12 @@
   font-size: 0.8rem;
   padding: 0.2rem 0.5rem;
   height: 20px;
-  width: 1.5rem;
+  min-width: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: white;
+  border-radius: 6px;
 }
 
 
