@@ -4,6 +4,7 @@ import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import { RingLoader } from 'react-spinners';
+import './style.css';
 
 
 class DisplayTermsAndConditions extends Component {
@@ -94,10 +95,10 @@ class DisplayTermsAndConditions extends Component {
         <div className='container'>
           {termsAndConditions.map((term) => (
             <div className='col-12 mb-3' key={term.id}>
-              <div className='card --bg-themed'>
+              <div className='card --bg-themed text-justified'>
                 <div className='card-body'>
                   <div className='card-title h5  bb-thin pb-2'>{term.title}</div>
-                  <p className='card-text mb-4'>{term.content}</p>
+                  <p className='card-text mb-4 text-justified'>{term.content}</p>
                   <p className='card-text'>
                     <small className=''>
                       Effective Date: {this.formatDate(term.effectiveDate)}
