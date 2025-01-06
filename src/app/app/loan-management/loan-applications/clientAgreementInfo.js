@@ -101,7 +101,7 @@ class ClientAgreementInfo extends Component {
           <p className='mb-2 text-justified'>
             <strong>NB:</strong> The interest is prone to adjustments upon agreement between Xander Creditors and the
             prospective borrower, respective of the period to be taken for the amount stated earlier to be paid back. I/We
-            am/are also aware of Xander Creditors' principle of collecting an asset as a collateral for the amount to be
+            am/are also aware of Xander Creditors principle of collecting an asset as a collateral for the amount to be
             borrowed.
           </p>
           <p className='text-justified'>
