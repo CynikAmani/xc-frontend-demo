@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import jsPDF from 'jspdf';
+import AgreementInfo from './agreementDocument';
 
 
 class DisplayUnclearedLoans extends Component {
@@ -13,6 +14,8 @@ class DisplayUnclearedLoans extends Component {
     this.state = {
       loans: this.props.loans,
       searchTerm: '',
+      loadDetails: {},
+      showAgreementDoc: false
     };
   }
 
@@ -20,6 +23,14 @@ class DisplayUnclearedLoans extends Component {
     if (prevProps.loans !== this.props.loans) {
       this.setState({ loans: this.props.loans });
     }
+  }
+
+  setLoanDetails = (loanDetails={}) => {
+    this.setState({loanDetails}, this.toggleAgreementDoc);
+  }
+
+  toggleAgreementDoc = () => {
+    this.setState({showAgreementDoc: !this.state.showAgreementDoc});
   }
 
   handleSearch = (event) => {
@@ -182,7 +193,7 @@ class DisplayUnclearedLoans extends Component {
   
 
   render() {
-    const { searchTerm, loans } = this.state;
+    const { searchTerm, loans, showAgreementDoc, loanDetails } = this.state;
     const filteredLoans = loans.filter((loan) => {
       const customerName = loan.customerName || '';
       const customerId = loan.customerId || '';
@@ -191,6 +202,10 @@ class DisplayUnclearedLoans extends Component {
         customerId.toLowerCase().includes(searchTerm.toLowerCase()) ||
         loanId.includes(searchTerm);
     });
+
+    if(showAgreementDoc){
+      return <AgreementInfo loanDetails={loanDetails} onClose={this.toggleAgreementDoc}/>
+    }
   
     return (
       <div className="container mt-4">
@@ -221,7 +236,21 @@ class DisplayUnclearedLoans extends Component {
               <div key={loan.loanId} className="col-md-12 mb-4 p-0">
                 <div className="card --bg-themed">
                   <div className="card-body">
-                    <div className="card-title text-primary h5 bb-thin pb-2">{loan.customerName}</div>
+                    <div className='container p-0 d-flex justify-content-between align-items-center  bb-thin mb-2'>
+                      <div className="card-title text-primary h5">{loan.customerName}</div>
+                      <span className='btn btn-primary mb-2'
+                      onClick={() => this.setLoanDetails({
+                        clientName: loan.customerName,
+                        clientUsername: loan.customerId,
+                        loanAmount: loan.loanAmount,
+                        returnAmount: loan.returnAmount,
+                        interestRate: loan.interestRate,
+                        loanGrantDate: loan.startDate,
+                        duration: loan.numWeeks,
+                        returnDate: loan.endDate
+                      })}
+                      ><i className='bi bi-file-earmark-text'></i></span>
+                    </div>
                     <p className="card-text mb-2"><strong>Username: </strong> {loan.customerId}</p>
                     <p className="card-text mb-2"><strong>Loan Amount: </strong> {formatCurrency(loan.loanAmount)}</p>
                     <p className="card-text mb-2"><strong>Loan Type: </strong> {loan.loanTypeName}</p>

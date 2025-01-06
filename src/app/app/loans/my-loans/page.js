@@ -92,9 +92,9 @@ class MyLoans extends Component {
   renderLoanCards = (loans) => {
     return loans.map((loan) => (
       <div key={loan.loanId} className="col-lg-4 col-md-6 col-sm-12 my-3">
-        <div className="--card shadow-lg loan-application-card h-100 --bg-themed">
-          <div className="--card-body d-flex flex-column">
-            <div className="--card-title p-2 d-flex justify-content-between align-items-center bb-thin">
+        <div className="shadow-lg h-100 --bg-themed">
+          <div className="d-flex flex-column">
+            <div className="p-2 d-flex justify-content-between align-items-center bb-thin text-secondary h6">
               Loan ID: {loan.loanId}
               <button className="btn btn-link p-0" onClick={() => this.copyToClipboard(loan.loanId)} aria-label="Copy Loan ID">
                 <i className="bi bi-clipboard mr-2" />
@@ -111,20 +111,24 @@ class MyLoans extends Component {
             <p className="--card-text mb-2 ml-2"><i className="bi bi-calendar-check me-2" /><strong>End Date: </strong> {formatDate(loan.endDate)}</p>
             
             {loan.timeRemaining && (
-              <p className="--card-text mb-2 ml-2">
+              <p className={`--card-text mb-2 ml-2`}>
                 <i className="bi bi-hourglass-split me-2" /><strong>Time Remaining: </strong> 
-                {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days ' : 'Day '} : 
-                {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? " Hrs " : ' Hr '} : 
-                {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? ' Mins' : ' Min'}
+                 <span className={`${loan.timeRemaining.days > 4 ? 'text-success' : 'text-danger'}`}>
+                   {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days ' : 'Day '} : 
+                   {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? " Hrs " : ' Hr '} : 
+                   {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? ' Mins' : ' Min'}
+                 </span>
               </p>
             )}
 
             {loan.timeElapsed && (
               <p className="--card-text mb-2 ml-2">
                 <i className="bi bi-clock-history me-2" /><strong>Time Elapsed Since Due Date: </strong> 
-                {loan.timeElapsed.days} {loan.timeElapsed.days > 1 ? 'Days ' : 'Day '} : 
-                {loan.timeElapsed.hours} {loan.timeElapsed.hours > 1 ? " Hrs " : ' Hr '} : 
-                {loan.timeElapsed.minutes} {loan.timeElapsed.minutes > 1 ? ' Mins' : ' Min'}
+                 <span className={`text-danger`}>
+                   {loan.timeElapsed.days} {loan.timeElapsed.days > 1 ? 'Days ' : 'Day '} : 
+                   {loan.timeElapsed.hours} {loan.timeElapsed.hours > 1 ? " Hrs " : ' Hr '} : 
+                   {loan.timeElapsed.minutes} {loan.timeElapsed.minutes > 1 ? ' Mins' : ' Min'}
+                 </span>
               </p>
             )}
 

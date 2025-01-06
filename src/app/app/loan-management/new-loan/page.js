@@ -74,6 +74,13 @@ class NewLoans extends Component {
         handleRedirect('/auth/login');
       } else {
         console.log(error);
+        if(error.response.status === 404){
+          Swal.fire({
+            icon: 'error',
+            title: 'Blocked Client',
+            text: 'This user is blocked and cannot be granted a loan. If necessary go to *Manage Users* and unblock the user'
+          });
+        }
       }
     } else {
       console.error('Network Error:', error.message);

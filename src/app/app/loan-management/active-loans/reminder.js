@@ -62,7 +62,7 @@ class Reminder extends Component {
 
     return (
       <div className='container'>
-        <div className='card p-4 border rounded bg-light'>
+        <div className='card p-4 border border-secondary --bg-themed rounded'>
           <div className='card-header'>
             <h5 className='mb-0 h5'>
               <i className='bi bi-bell me-2'></i>

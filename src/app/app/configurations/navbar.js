@@ -20,22 +20,28 @@ class Links extends Component {
               Loans & Interests
             </Link>
           </li>
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/promotions' ? 'active' : ''}`}>
+            <div className='icon ml-1'><Image alt='icon' src='/icons/promotion.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/configurations/promotions' ? 'active' : ''}`} href="/app/configurations/promotions">
+              Promotions
+            </Link>
+          </li>
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/special-offers' ? 'active' : ''}`}>
+            <div className='icon ml-1 mr-1'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/configurations/special-offers' ? 'active' : ''}`} href="/app/configurations/special-offers">
+              Special Offers
+            </Link>
+          </li>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`}>
             <div className='icon ml-1 mr-1'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
             <Link className={`link ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`} href="/app/configurations/payment-details">
               Payment Details
             </Link>
           </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/message-management' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/sms.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/message-management' ? 'active' : ''}`} href="/app/configurations/message-management">
-              Manage Messages
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/terms-and-conditions.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`} href="/app/configurations/terms-and-conditions">
-              Terms & Conditions
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/feedbacks' ? 'active' : ''}`}>
+            <div className='icon ml-1'><Image alt='icon' src='/icons/system-config.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/configurations/feedbacks' ? 'active' : ''}`} href="/app/configurations/feedbacks">
+              Feedbacks 
             </Link>
           </li>
           <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/system' ? 'active' : ''}`}>
@@ -54,6 +60,18 @@ class Links extends Component {
             <div className='icon ml-1'><Image alt='icon' src='/icons/advert.png' width={500} height={300}/></div>
             <Link className={`link ${pathname === '/app/configurations/adverts' ? 'active' : ''}`} href="/app/configurations/adverts">
               Adverts 
+            </Link>
+          </li>
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/message-management' ? 'active' : ''}`}>
+            <div className='icon ml-1'><Image alt='icon' src='/icons/sms.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/configurations/message-management' ? 'active' : ''}`} href="/app/configurations/message-management">
+              Manage Messages
+            </Link>
+          </li>
+          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`}>
+            <div className='icon ml-1'><Image alt='icon' src='/icons/terms-and-conditions.png' width={500} height={300}/></div>
+            <Link className={`link ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`} href="/app/configurations/terms-and-conditions">
+              Terms & Conditions
             </Link>
           </li>
         </ul>

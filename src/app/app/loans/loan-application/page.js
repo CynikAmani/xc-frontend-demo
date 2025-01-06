@@ -6,6 +6,7 @@ import { handleRedirect } from '@/util/redirect';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 
+
 class LoanApplication extends Component {
   constructor(props){
     super(props);
@@ -16,6 +17,7 @@ class LoanApplication extends Component {
       editFormPayload: null,
       loanApplications: [],
       loading: true,
+      loanApplicationId: null
     }
   }
 
@@ -23,6 +25,11 @@ class LoanApplication extends Component {
     this.fetchLoanApplications();
   }
 
+
+  setLoanApplicationid = loanApplicationId => {
+    this.setState({loanApplicationId});
+  }
+  
   fetchLoanApplications = async () => {
     try {
       const response = await axios.get('/api/getLoanApplications');
@@ -58,6 +65,7 @@ class LoanApplication extends Component {
 
   render() {
     const { showForm, formEditMode, editFormPayload, loanApplications, loading } = this.state;
+
     return (
       <div className='conatainer'>
         <div className='d-flex justify-content-end'>
@@ -79,6 +87,7 @@ class LoanApplication extends Component {
             editMode={formEditMode} 
             payload={editFormPayload} 
             refreshCallback={this.refreshApplications} 
+            setLoanApplicationid={this.setLoanApplicationid}
           />
         }
         <DisplayLoanApplications 

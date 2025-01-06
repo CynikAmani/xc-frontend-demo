@@ -14,7 +14,7 @@ class InputField extends React.Component {
               className="form-control b-round-thin mt-1 bg-light w-100" // Use w-100 for full width
               required
               minLength={1}
-              maxLength={30}
+              maxLength={200}
               name={name} // Use name prop here
               value={val}
               placeholder={placeholder || ''}

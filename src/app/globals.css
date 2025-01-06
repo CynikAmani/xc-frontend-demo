@@ -72,6 +72,10 @@ body {
 .text-themed {
   color: var(--text-themed-color);
 }
+
+.text-justified {
+  text-align: justify;
+}
 .bg-themed-opache{
   background-color: var(--bg-themed-opache);
 }

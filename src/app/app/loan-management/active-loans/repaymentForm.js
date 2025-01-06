@@ -26,6 +26,11 @@ class RepaymentForm extends Component {
     try {
       const response = await axios.get('/api/getLoanBalance', { params: { loanId } });
       this.setState({ balance: response.data.balance });
+      if(response.data.balance === 0){
+        this.props.onClose();
+        console.log(response.data.balance);
+        
+      }
     } catch (error) {
       if (error.response) {
         const statusCode = error.response.status;

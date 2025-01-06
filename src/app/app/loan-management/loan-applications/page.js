@@ -7,6 +7,8 @@ import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import { BeatLoader } from 'react-spinners';
 import sendEmail from '@/util/emailService/email';
+import ClientAgreementInfo from './clientAgreementInfo';
+import AgreementInfo from './userAgreementInfo';
 
 class LoanApplications extends Component {
   state = {
@@ -14,12 +16,31 @@ class LoanApplications extends Component {
     loading: true,
     approving: {}, // Track loading state for approve actions
     declining: {}, // Track loading state for decline actions
-    searchTerm: ''
+    searchTerm: '',
+    showClientAgreementInfo: false,
+    agreementInfoPayload: {loanApplicationId: null, userId: null},
+    loanDetails: null,
+    approvePayload: {},
+    showAgreementPanel: false
   };
+
 
   componentDidMount() {
     this.fetchLoanApplications();
   }
+
+
+  toggleClientAgreementInfo = (loanApplicationId=null, userId=null) => {
+    this.setState({
+      showClientAgreementInfo: !this.state.showClientAgreementInfo,
+      agreementInfoPayload: {...this.state.agreementInfoPayload, loanApplicationId, userId}
+    });
+  }
+
+  toggleAdminAgreementInfo = () => {
+    this.setState({showAgreementPanel:!this.state.showAgreementPanel});
+  }
+
 
   fetchLoanApplications = async () => {
     try {
@@ -48,7 +69,20 @@ class LoanApplications extends Component {
     }
   };
 
-  handleApprove = async (loanApplicationId, loanAmount, collateral, numWeeks) => {
+  setApprovePayload = (loanApplicationId, loanAmount, collateral, numWeeks) => {
+    this.setState({approvePayload: {loanApplicationId, loanAmount, collateral, numWeeks}});
+  }
+
+  setLoanDetails = (payload=null) => {
+    this.setState({loanDetails: payload});
+    this.toggleAdminAgreementInfo();
+  }
+
+
+  handleApprove = async () => {
+
+    const {loanApplicationId, loanAmount, collateral, numWeeks} = this.state.approvePayload;
+
     this.setState(prevState => ({
       approving: { ...prevState.approving, [loanApplicationId]: true }
     }));
@@ -96,7 +130,7 @@ class LoanApplications extends Component {
           Swal.fire('Error', 'An error occurred while approving the loan application.', 'error');
         }
       } else {
-        Swal.fire('Error', 'An error occurred while approving the loan application.', 'error');
+         Swal.fire('Email Fail', 'Loan approval confirmation emails could not be sent. If this problem persists, its very likely that Email package for this month has been finished.', 'warning');
       }
     } finally {
       this.setState(prevState => ({
@@ -142,7 +176,7 @@ class LoanApplications extends Component {
           Swal.fire({
             icon: 'error',
             title: 'Oops...',
-            text: 'Something went wrong while declining the loan application!',
+            text: 'Something went wrong while declining the loan application',
           });
         }
       } finally {
@@ -161,8 +195,10 @@ class LoanApplications extends Component {
     this.setState({ searchTerm: event.target.value });
   };
 
+  
+
   render() {
-    const { loanApplications, loading, approving, declining, searchTerm } = this.state;
+    const { loanApplications, loading, approving, declining, searchTerm, showClientAgreementInfo, showAgreementPanel, loanDetails } = this.state;
 
     const filteredLoanApplications = loanApplications.filter(loan =>
       loan.applicantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -175,6 +211,16 @@ class LoanApplications extends Component {
           <BeatLoader color="darkblue" loading={loading} size={50} />
         </div>
       );
+    }
+
+    if(showClientAgreementInfo){
+      return (
+        <ClientAgreementInfo payload={this.state.agreementInfoPayload} onClose={this.toggleClientAgreementInfo}/>
+      )
+    }
+
+    if(showAgreementPanel){
+      return <AgreementInfo loanDetails={loanDetails} ok={this.handleApprove} onClose={this.toggleAdminAgreementInfo}/>
     }
 
     return (
@@ -198,7 +244,7 @@ class LoanApplications extends Component {
                   <div className="card-body">
                     <div className="card-title h5 border-bottom pb-2">
                       <i className="bi bi-person-fill me-2"></i>
-                      <strong>Applicant:</strong> {loan.applicantName}
+                      <strong>Applicant:</strong> {loan.applicantName} {loan.discount ? <i className='bi bi-stars'></i> : null}
                     </div>
                     <p className="card-text mb-2">
                       <i className="bi bi-briefcase-fill me-2"></i>
@@ -213,12 +259,11 @@ class LoanApplications extends Component {
                       <strong>Durations: </strong> {loan.numWeeks} {loan.numWeeks > 1 ? 'weeks' : 'week'}
                     </p>
                     <p className="card-text mb-2">
-                      <i className="bi bi-percent me-2"></i>
-                      <strong>Interest Rate: </strong> {loan.interestRate}%
+                      <strong><i className="bi bi-percent me-2"></i>Interest Rate: </strong> {loan.interestRate - loan.discount}%  {loan.discount ? '[ ' + loan.discount + '% discount from ' + loan.interestRate + '% 🎁 ]' :  ''}
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-arrow-up-right-square me-2"></i>
-                      <strong>Return Amount: </strong> <span className="h6 text-success">{formatCurrency(this.calculateReturnAmount(loan.loanAmount, loan.interestRate))}</span>
+                      <strong>Return Amount: </strong> <span className="h6 text-success">{formatCurrency(this.calculateReturnAmount(loan.loanAmount, loan.interestRate - loan.discount))}</span>
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-shield-fill me-2"></i>
@@ -232,7 +277,10 @@ class LoanApplications extends Component {
                       <i className="bi bi-arrow-repeat me-2"></i>
                       <strong>Past Loans: </strong> {loan.pastLoans > 0 ? loan.pastLoans : 'None'}
                     </p>
-                    <div className="bb-thin pb-2 h5 mt-4">
+
+                    <div className='btn btn-primary' onClick={() => this.toggleClientAgreementInfo(loan.id, loan.userId)}> <i className='bi bi-file-earmark-check'></i> Agreement Document</div>
+
+                    <div className="bb-thin pb-2 h5 mt-4" >
                       <i className="bi bi-info-circle me-2"></i>
                       Additional applicant details:
                     </div>
@@ -268,17 +316,19 @@ class LoanApplications extends Component {
                   <div className="card-footer border-0 d-flex justify-content-between">
                     <button
                       className="btn btn-primary"
-                      onClick={() =>
-                        this.handleApprove(loan.id, loan.loanAmount, loan.collateral, loan.numWeeks)
+                      onClick={() => {
+                        this.setApprovePayload(loan.id, loan.loanAmount, loan.collateral, loan.numWeeks);
+                        this.setLoanDetails({loanAmount: loan.loanAmount, clientName: loan.applicantName, interestRate: loan.interestRate - loan.discount, duration: loan.numWeeks});
                       }
+                     }
                       disabled={approving[loan.id]}
                     ><i className='bi bi-check-circle-fill mr-2'></i>
                       {approving[loan.id] ? 'Approving...' : 'Approve'}
                     </button>
                     <button
-                      className="btn btn-danger"
+                      className={`btn btn-danger `}
                       onClick={() => this.handleDecline(loan.id)}
-                      disabled={declining[loan.id]}
+                      disabled={declining[loan.id] || loan.discount}
                     > <i className='bi bi-x-circle-fill mr-2'></i>
                       {declining[loan.id] ? 'Declining...' : 'Decline'}
                     </button>

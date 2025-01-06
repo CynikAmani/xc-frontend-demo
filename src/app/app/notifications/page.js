@@ -4,6 +4,7 @@ import { BeatLoader } from 'react-spinners';
 import { formatDate } from '@/util/formatDate';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { handleRedirect } from '@/util/redirect';
 
 class Notifications extends Component {
   constructor(props) {
@@ -50,9 +51,14 @@ class Notifications extends Component {
         loading: false 
       });
     } catch (error) {
+      const statusCode = error.response.status;
+      if (statusCode === 401) {
+        handleRedirect('/auth/login');
+      }else{
       console.error('Error fetching notifications:', error.message);
       Swal.fire('Error!', 'Failed to fetch notifications. Please try again.', 'error');
       this.setState({ loading: false });
+      }
     }
   };
   

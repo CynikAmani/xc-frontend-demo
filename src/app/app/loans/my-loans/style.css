@@ -29,8 +29,11 @@
   }
 
   .text-purple {
-    color: rgb(71, 0, 119);
+    background: linear-gradient(90deg, rgb(88, 44, 119), rgb(126, 30, 134), rgb(146, 1, 57));
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
+  
   
   .--dot {
     display: inline-block;

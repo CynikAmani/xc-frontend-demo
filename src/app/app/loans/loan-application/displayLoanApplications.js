@@ -80,10 +80,10 @@ class DisplayLoanApplications extends Component {
                     <strong><i className="bi bi-credit-card me-2"></i>Loan Type:</strong> {application.loanType}
                   </p>
                   <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-percent me-2"></i>Interest Rate:</strong> {application.interestRate}%
+                    <strong><i className="bi bi-percent me-2"></i>Interest Rate:</strong> {application.interestRate - application.discount}%  {application.discount ? '[ ' + application.discount + '% discount from ' + application.interestRate + '% 🎉🥂 ]' :  ''} 
                   </p>
                   <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-cash-stack me-2"></i>Return Amount:</strong> {formatCurrency(this.calculateReturnAmount(application.loanAmount, application.interestRate))}
+                    <strong><i className="bi bi-cash-stack me-2"></i>Return Amount:</strong> {formatCurrency(this.calculateReturnAmount(application.loanAmount, application.interestRate - application.discount))}
                   </p>
                   <p className="--card-text mb-2 ml-2">
                     <strong><i className="bi bi-house me-2"></i>Collateral:</strong> {application.collateral}

@@ -18,7 +18,7 @@ class InterestRatesForm extends Component {
       },
       numWeeks: '',
       normalInterestRate: '',
-      overdueInterestRate: '',
+      standardInterestRate: '',
       interestRateId: ''
     };
   }
@@ -61,12 +61,12 @@ class InterestRatesForm extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
-    const { loanTypes, normalInterestRate, overdueInterestRate, numWeeks, interestRateId } = this.state;
+    const { loanTypes, normalInterestRate, standardInterestRate, numWeeks, interestRateId } = this.state;
 
     const payload = {
       loanTypeId: loanTypes.value,
       normalInterestRate,
-      overdueInterestRate,
+      standardInterestRate,
       numWeeks, 
     };
 
@@ -108,7 +108,7 @@ class InterestRatesForm extends Component {
         loanTypes: { ...this.state.loanTypes, value: selectedLoanType ? selectedLoanType.id : null },
         numWeeks: editPayload.numWeeks,
         normalInterestRate: editPayload.normalRate,
-        overdueInterestRate: editPayload.overdueRate,
+        standardInterestRate: editPayload.overdueRate,
         interestRateId: editPayload.loadId // Store the id for updating
     });
 };
@@ -118,13 +118,13 @@ class InterestRatesForm extends Component {
     this.setState({
       numWeeks: '',
       normalInterestRate: '',
-      overdueInterestRate: '',
+      standardInterestRate: '',
       interestRateId: '' // Clear the id to ensure the form is in "add" mode
     });
   };
 
   render() {
-    const { loanTypes, normalInterestRate, overdueInterestRate, numWeeks } = this.state;
+    const { loanTypes, normalInterestRate, standardInterestRate, numWeeks } = this.state;
 
     return (
       <div className='container mb-4'>
@@ -151,7 +151,7 @@ class InterestRatesForm extends Component {
             </div>
             <div className='col-md-6'>
               <InputField
-                label='Normal Interest Rate(%)'
+                label='Active Interest Rate(%)'
                 type='number'
                 val={normalInterestRate}
                 name='normalInterestRate'
@@ -161,10 +161,10 @@ class InterestRatesForm extends Component {
             </div>
             <div className='col-md-6'>
               <InputField
-                label='Overdue Interest Rate(%)'
+                label='Standard Interest Rate(%)'
                 type='number'
-                val={overdueInterestRate}
-                name='overdueInterestRate'
+                val={standardInterestRate}
+                name='standardInterestRate'
                 changeCallback={this.handleInputChange}
                 placeholder='Overdue interest rate'
               />

@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 import { isPayloadAllSet } from '@/util/checkPayload';
 import { formatCurrency } from '@/util/formatedCurrency';
 import sendEmail from '@/util/emailService/email';
+import AgreementInfo from './agreementInfo';
+
 
 class LoanApplicationForm extends Component {
   constructor(props) {
@@ -24,6 +26,7 @@ class LoanApplicationForm extends Component {
       returnAmount: '',
       isLoading: false, // New loading state
       loading: true,
+      showAgreementPanel: false
     };
   }
 
@@ -75,6 +78,17 @@ class LoanApplicationForm extends Component {
     }
   }
 
+
+  resetLoanApplicationId = () => {
+    this.setState({loanApplicationId: ''});
+  }
+
+
+  toggleAgreementInfo = () => {
+    this.setState({showAgreementPanel: !this.state.showAgreementPanel});
+  }
+  
+
   calculateReturnAmount = () => {
     const { numWeeks, loanAmount } = this.state;
     if (!loanAmount || !numWeeks.value) return;
@@ -94,16 +108,24 @@ class LoanApplicationForm extends Component {
     const { loanApplicationId, loanAmount, collateral, location, numWeeks } = this.state;
 
     if (parseFloat(loanAmount) < 20000) {
-        Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
+        Swal.fire('Policy Violation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
         this.setState({ isLoading: false });
         return;
     }
+
+    if (parseFloat(loanAmount) > 1000000) {
+      Swal.fire('Policy Violation Error', 'Loan amount must be at most MWK 1,000,000.00, only eligible customers can borrow more', 'error');
+      this.setState({ isLoading: false });
+      return;
+  }
+
+  const {offerId, discount} = this.props;
 
     const payload = {
         loanAmount,
         collateral,
         location,
-        numWeeks: numWeeks.value
+        numWeeks: numWeeks.value,
     };
 
     if (!isPayloadAllSet(payload)) {
@@ -112,11 +134,18 @@ class LoanApplicationForm extends Component {
         return;
     }
 
+    if(this.props.discount){
+      payload.offerId = offerId;
+      payload.discount = discount;
+    }
+
     payload.loanApplicationId = loanApplicationId;
 
     try {
         const response = await axios.post('/api/saveLoanApplication', payload);
 
+        this.setState({loanApplicationId: response.data.loanApplicationId});
+        
         const feedbackMsg = this.props.editMode
             ? 'Loan application details updated successfully!'
             : 'Loan application successful! You will be notified when your application is processed.';
@@ -125,6 +154,10 @@ class LoanApplicationForm extends Component {
 
         // Immediately reset loading state
         this.setState({ isLoading: false });
+
+        if(this.props.discount){
+          this.props.onClose();
+        }
 
         // Prepare data for customer email
         const customerEmailData = {
@@ -145,10 +178,12 @@ class LoanApplicationForm extends Component {
             `
         };
 
+
         if (this.props.editMode) {
             this.props.refreshCallback();
             this.props.onClose();
         }
+
 
         if (!this.props.editMode) {
             const adminEmailData = {
@@ -174,6 +209,9 @@ class LoanApplicationForm extends Component {
         // Send customer email asynchronously
         sendEmail(customerEmailData).catch(console.error);
 
+
+        this.toggleAgreementInfo();
+
     } catch (error) {
         if (error.response) {
             const statusCode = error.response.status;
@@ -192,11 +230,14 @@ class LoanApplicationForm extends Component {
 
 
   render() {
-    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading } = this.state;
+    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel } = this.state;
 
     // Check if loan amount is valid
     const isValidAmount = parseFloat(loanAmount) >= 20000;
     const { loading } = this.state;
+
+    
+   
 
   if (loading) {
     return (
@@ -210,8 +251,21 @@ class LoanApplicationForm extends Component {
    }
 
 
+   if (showAgreementPanel) {
     return (
+      <AgreementInfo 
+        onReset={this.resetLoanApplicationId} 
+        loanApplicationId={this.state.loanApplicationId} 
+        toggleAgreementInfo={this.toggleAgreementInfo} 
+      />
+    );
+  }  
+   
+
+    return (
+
       <div className='container'>
+    
         <div className='text-center my-4 h5 p-2 --bg-themed'>
           {this.props.editMode ? (
             <>
@@ -229,7 +283,7 @@ class LoanApplicationForm extends Component {
           <div className='mb-3'>
             <div className='mb-2'>
               <i className="bi bi-calendar-week me-2"></i>
-              Choose Number of weeks:
+              Choose Number of weeks: <b><i>{this.props.discount && `[ ${this.props.discount}% discount will apply ]`}</i></b>
             </div>
             <DropdownMenu
               options={numWeeks.options}
@@ -314,8 +368,8 @@ class LoanApplicationForm extends Component {
               onClick={this.props.onClose}
               disabled={isLoading} 
             >
-              <i className="bi bi-info-circle me-2"></i>
-              My Applied Loan
+              <i className={`bi ${this.props.discount ? 'bi-x-circle-fill' : 'bi-info-circle'}  me-2`}></i>
+              {this.props.discount ? 'Close' : 'My Applied Loan'}
             </div>
           </div>
         </form>

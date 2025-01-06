@@ -20,12 +20,20 @@ class Links extends Component {
               My Loans
             </Link>
           </li>
-          <li className={`nav-option --bg-themed border ${pathname === '/app/loans/loan-application' ? 'active' : ''}`}>
+          <li className={`nav-option --bg-themed mr-2 border ${pathname === '/app/loans/loan-application' ? 'active' : ''}`}>
             <div className=' d-flex justify-content-center align-items-center'>
               <i className="bi bi-file-earmark-plus mr-2 fs-4"></i> 
             </div>
             <Link className={`link pl-std ${pathname === '/app/loans/loan-application' ? 'active' : ''}`} href="/app/loans/loan-application">
               Loan Application
+            </Link>
+          </li>
+          <li className={`nav-option --bg-themed border ${pathname === '/app/loans/special-offers' ? 'active' : ''}`}>
+            <div className=' d-flex justify-content-center align-items-center'>
+              <i className="bi bi-gift mr-2 fs-4"></i> 
+            </div>
+            <Link className={`link pl-std ${pathname === '/app/loans/special-offers' ? 'active' : ''}`} href="/app/loans/special-offers">
+              Special Offers
             </Link>
           </li>
         </ul>

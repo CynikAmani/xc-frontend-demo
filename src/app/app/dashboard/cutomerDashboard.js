@@ -6,9 +6,12 @@ import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
 import Link from 'next/link';
 import './style.css';
-import Image from 'next/image';
 import { BeatLoader } from 'react-spinners';
 import checkImageAvailability from '@/util/checkImageAvailability';
+import CustomerQuickActions from './customerQuickActions';
+import FeedbackForm from './customerFeedbackForm';
+
+
 
 
 class CustomerDashboard extends Component {
@@ -25,6 +28,7 @@ class CustomerDashboard extends Component {
       systemAttributes: {},
       totalUsers: 0,
       numNewNotifications: 0,
+      feedbackFormActive: false,
       user: {
         fullname: '',
         phone: '',
@@ -81,6 +85,9 @@ class CustomerDashboard extends Component {
     }
   }
   
+  toggleFeedbackForm = () => {
+    this.setState({feedbackFormActive: !this.state.feedbackFormActive});
+  }
 
   componentWillUnmount() {
     clearInterval(this.textSwitchInterval);
@@ -231,7 +238,8 @@ class CustomerDashboard extends Component {
       displayText,
       loading,
       numNewNotifications,
-      about
+      about,
+      feedbackFormActive
     } = this.state;
   
     // const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
@@ -240,6 +248,10 @@ class CustomerDashboard extends Component {
       return <div className="loading-spinner">
               <BeatLoader color="#123abc" loading={loading} size={50} />
              </div>
+    }
+
+    if(feedbackFormActive){
+      return <FeedbackForm onClose={this.toggleFeedbackForm}/>
     }
   
     return (
@@ -255,80 +267,10 @@ class CustomerDashboard extends Component {
   
         <div className='row mt-1'>
 
-           <div className="col-md-12 mb-4">
-            <div className="card --bg-themed">
-             <div className="card-body">
-               <div className="row row-cols-2 row-cols-md-6 g-3">
-               {/* Apply Now */}
-               <div className="col text-center">
-                 <Link className="btn btn-outline-primary w-100" href={'/app/loans/loan-application'}>
-                   <i className="bi bi-pencil-square fs-3 d-block"></i>
-                   <div>Apply Now</div>
-                 </Link>
-               </div>
-       
-               {/* Pay Back */}
-               <div className="col text-center">
-                 <Link className="btn btn-outline-success w-100" href={'/app/payments/payment-details'}>
-                   <i className="bi bi-cash-coin fs-3 d-block"></i>
-                   <div>Pay Back</div>
-                 </Link>
-               </div>
-       
-              
-       
-             {/* Notifications */}
-               <div className="col text-center">
-                 <Link className="btn btn-outline-secondary w-100" href={'/app/notifications'}>
-                 <div className='d-flex justify-content-center align-items-center'>
-                 <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
-                 <span className="--badge bg-danger">{numNewNotifications}</span>
-                 </div>
-    
-               
-                   <div>Notifications</div>
-                 </Link>
-               </div>
-
-
-       
-               {/* Profile */}
-               <div className="col text-center">
-                 <Link className="btn btn-outline-info w-100" href={'/app/my-profile'}>
-                   <i className="bi bi-person-circle fs-3 d-block"></i>
-                   <div>My Profile</div>
-                 </Link>
-               </div>
-                {/* WhatsApp */}
-                <div className="col text-center">
-                 <a 
-                   className="btn btn-outline-success w-100" 
-                   href={`https://wa.me/${about.whatsappNumber}`} 
-                   target="_blank" 
-                   rel="noopener noreferrer"
-                 >
-                   <i className="bi bi-whatsapp fs-3 d-block"></i>
-                   <div>WhatsApp</div>
-                 </a>
-               </div>
-       
-               {/* Send Email */}
-               <div className="col text-center">
-                 <a 
-                   className="btn btn-outline-secondary w-100" 
-                   href={`mailto:${about.email}`}
-                 >
-                   <i className="bi bi-envelope fs-3 d-block"></i>
-                   <div>Send Email</div>
-                 </a>
-               </div>
-              </div>
-            </div>
-           </div>
-          </div>
+           <CustomerQuickActions numNewNotifications={numNewNotifications} about={about} feedbackHandler={this.toggleFeedbackForm}/>
 
           <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-white bg-primary'>
+            <div className='card alert alert-primary'>
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-people fs-4 me-2'></i>
@@ -339,28 +281,9 @@ class CustomerDashboard extends Component {
             </div>
           </div>
           
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-white bg-primary'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-wallet2 fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Total Balance ({numActiveLoans} {numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'})</div>
-                </div>
-                <p className='card-text h6 m-0'>{formatCurrency(totalBalance)}</p>
-                <div className="d-flex justify-content-end">
-                  <Link className='btn btn-outline-light btn-sm'
-                    href={'/app/loans/my-loans'}
-                    >
-                    <i className="bi bi-eye-fill mr-2"></i>
-                     View Loans
-                   </Link>
-                </div>
-              </div>
-            </div>
-          </div>
   
           <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-bg-warning'>
+            <div className='card alert alert-warning'>
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-calendar-check fs-4 me-2'></i>
@@ -374,18 +297,39 @@ class CustomerDashboard extends Component {
           </div>
   
           <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-white bg-success'>
+            <div className='card alert alert-success'>
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-calendar fs-4 me-2'></i>
                   <div className='card-title h5 m-0'>Last Payment Date</div>
                 </div>
-                <p className='card-text h6 m-0'>
+                <p className='card-text h5 m-0'>
                   <strong>{!latestPaymentDate.includes('N/A') ? formatDate(latestPaymentDate) : latestPaymentDate}</strong>
                 </p>
               </div>
             </div>
           </div>
+          
+          <div className='col-md-6 col-lg-4 mb-4'>
+            <div className='card alert alert-primary pb-3'>
+              <div className='card-body'>
+                <div className='d-flex align-items-center'>
+                  <i className='bi bi-wallet2 fs-4 me-2'></i>
+                  <div className='card-title h5 m-0'>Total Balance ({numActiveLoans} {numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'})</div>
+                </div>
+                <p className='card-text h5 m-0'>{formatCurrency(totalBalance)}</p>
+                <div className="d-flex justify-content-end">
+                  <Link className='btn btn-outline-dark btn-sm'
+                    href={'/app/loans/my-loans'}
+                    >
+                    <i className="bi bi-eye-fill mr-2"></i>
+                     View Loans
+                   </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
   
           <div className='col-md-6 col-lg-4 mb-4'>
             <div className='card --bg-themed'>
@@ -427,14 +371,14 @@ class CustomerDashboard extends Component {
             </div>
           </div>
   
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card text-bg-info'>
+          <div className='col-md-12 col-lg-12 mb-4'>
+            <div className='card alert alert-info'>
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-percent fs-4 me-2'></i>
                   <div className='card-title h5 m-0'>Interest Rates</div>
                 </div>
-                <div className='card-text border border-light p-2'>
+                <div className='card-text border border-black p-2'>
                   {
                     interestRates.length > 0
                       ? interestRates.map(rate => <div className='h6' key={rate.id}>{rate.label}</div>)

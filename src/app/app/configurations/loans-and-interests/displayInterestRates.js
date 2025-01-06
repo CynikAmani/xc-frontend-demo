@@ -57,9 +57,9 @@ class DisplayInterestRates extends React.Component {
                 <th scope='col' className='text-no-wrap'>#</th>
                 <th scope='col' className='text-no-wrap'><i className="bi bi-briefcase-fill"></i> Loan Type</th>
                 <th scope='col' className='text-no-wrap'><i className="bi bi-calendar3 me-2"></i> Weeks</th>
-                <th scope='col' className='text-no-wrap'><i className="bi bi-percent"></i> Normal Rate</th>
-                <th scope='col' className='text-no-wrap'><i className="bi bi-exclamation-triangle-fill"></i> Overdue Rate</th>
-                <th scope='col' className='text-no-wrap'><i className="bi bi-tools"></i> Action</th>
+                <th scope='col' className='text-no-wrap'><i className="bi bi-percent"></i> Active Rate</th>
+                <th scope='col' className='text-no-wrap'><i className="bi bi-exclamation-triangle-fill"></i> Standard Rate</th>
+                {!this.props.foreignMode && <th scope='col' className='text-no-wrap'><i className="bi bi-tools"></i> Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -69,8 +69,8 @@ class DisplayInterestRates extends React.Component {
                   <td className='text-no-wrap'>{rate.loanType}</td>
                   <td className='text-no-wrap'>{rate.numWeeks}</td>
                   <td className='text-no-wrap'>{rate.normalRate}%</td>
-                  <td className='text-no-wrap'>{rate.overdueRate}%</td>
-                  <td className='text-no-wrap'>
+                  <td className='text-no-wrap'>{rate.standardRate}%</td>
+                  {!this.props.foreignMode && <td className='text-no-wrap'>
                     <button 
                       className='btn btn-sm btn-danger' 
                       onClick={() => this.deleteInterestRate(rate.id)}
@@ -83,7 +83,7 @@ class DisplayInterestRates extends React.Component {
                     >
                       <i className="bi bi-pencil-square"></i>
                     </button>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

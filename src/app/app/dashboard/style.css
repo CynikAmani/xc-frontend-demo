@@ -24,6 +24,21 @@
   border-radius: 6px;
 }
 
+.wap-green {
+  color: #25D366;
+}
+
+.advert-bg {
+  background: linear-gradient(to right, #8000a0, #5d359c, #8201cc, #a00043, #ff4b2b);
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-dope {
+  background: linear-gradient(to right, #e247f0, #9d60ff, #a407ff, #01df82, #310cff);
+  background-clip: text;
+  color: transparent;
+}
 
 .customer-dashboard .dashboard-content {
   position: relative;
