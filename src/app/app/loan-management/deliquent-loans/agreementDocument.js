@@ -244,7 +244,7 @@ class AgreementInfo extends Component {
                   style={{
                     width: '100%',
                     maxWidth: '400px',
-                    height: 'auto',
+                    height: 'auto', 
                   }}
                 />
               ) : (
