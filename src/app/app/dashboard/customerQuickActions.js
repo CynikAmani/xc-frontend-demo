@@ -19,7 +19,7 @@ class CustomerQuickActions extends Component {
        
                {/* Pay Back */}
                <div className="col text-center">
-                 <Link className="btn btn-outline-success w-100" href={'/app/payments/payment-details'}>
+                 <Link className="btn btn-outline-primary w-100" href={'/app/payments/payment-details'}>
                    <i className="bi bi-cash-coin fs-3 d-block"></i>
                    <div>Pay Back</div>
                  </Link>
@@ -40,7 +40,7 @@ class CustomerQuickActions extends Component {
               
 
                <div className="col text-center">
-                 <Link className="btn btn-outline-primary w-100" href={'/app/loans/special-offers'}>
+                 <Link className="btn btn-outline-info w-100" href={'/app/loans/special-offers'}>
                    <i className="bi bi-gift fs-3 d-block"></i>
                    <div>Special Offers</div>
                  </Link>
