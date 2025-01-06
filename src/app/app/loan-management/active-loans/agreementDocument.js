@@ -268,7 +268,7 @@ class AgreementInfo extends Component {
                 />
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer's National ID Photo is missing or expired</p>
+                  <p>Customer National ID Photo is missing or expired</p>
                 </div>
               )}
             </div>
