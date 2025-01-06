@@ -315,7 +315,7 @@ class CustomerDashboard extends Component {
               <div className='card-body'>
                 <div className='d-flex align-items-center'>
                   <i className='bi bi-wallet2 fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Total Balance ({numActiveLoans} {numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'})</div>
+                  <div className='card-title h5 m-0'>Total Balance | <span className='text-sm'>{numActiveLoans} {numActiveLoans === 1 ? 'Uncleared Loan' : 'Uncleared Loans'}</span></div>
                 </div>
                 <p className='card-text h5 m-0'>{formatCurrency(totalBalance)}</p>
                 <div className="d-flex justify-content-end">

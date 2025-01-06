@@ -32,7 +32,7 @@ class CustomerQuickActions extends Component {
                  <Link className="btn btn-outline-info w-100" href={'/app/notifications'}>
                  <div className='d-flex justify-content-center align-items-center'>
                  <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
-                 <span className="--badge text-bg-info border border-light">{this.props.numNewNotifications}</span>
+                 <span className="--badge text-bg-info border border-dark">{this.props.numNewNotifications}</span>
                  </div>
                    <div>Notifications</div>
                  </Link>
@@ -80,7 +80,7 @@ class CustomerQuickActions extends Component {
 
                <div className="col text-center" onClick={this.props.feedbackHandler}>
                  <a 
-                   className="btn btn-outline-info w-100" 
+                   className="btn btn-outline-primary w-100" 
                  >
                    <i className="bi bi-chat-left-text fs-3 d-block"></i>
                    <div>Give Feedback</div>
