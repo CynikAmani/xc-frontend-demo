@@ -286,7 +286,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-4 bb-thin pb-2 mb-2'>{totalUsers}</p>
 
                 <div className="d-flex justify-content-end">
-                  <Link className="btn btn-outline-secondary btn-sm" 
+                  <Link className="btn btn-outline-primary btn-sm" 
                     href={'/app/users'}
                     >
                     <i className="bi bi-eye mr-2"></i>
@@ -307,7 +307,7 @@ class AdminDashboard extends Component {
                 <p className='card-text display-6 bb-thin '>{numDelinquentLoans}</p>
 
                 <div className="d-flex justify-content-end">
-                  <Link className='btn btn-light btn-sm'
+                  <Link className='btn btn-primary btn-sm'
                     href={'/app/loan-management/deliquent-loans'}
                     >
                     <i className="bi bi-eye mr-2"></i>
