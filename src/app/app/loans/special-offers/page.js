@@ -85,7 +85,7 @@ class CustomerSpecialOffers extends Component {
                   <div className="row g-4 mb-4">
                     <h4 className="text-center h5">
                       {pendingOffers.length} Active{' '}
-                      {pendingOffers.length === 1 ? 'Offer' : 'Offers'}
+                      {pendingOffers.length === 1 ? 'Offer' : '&apos;Offers&apos;'}
                     </h4>
                     {pendingOffers.map((offer, index) => (
                       <div key={index} className="col-md-4 bb-thin pb-4">
