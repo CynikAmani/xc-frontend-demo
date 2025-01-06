@@ -211,7 +211,7 @@ class FeedbackCategoryManager extends Component {
                   <strong>No categories added yet.</strong>
                 </p>
                 <p className="text-secondary">
-                  You haven't created any feedback categories yet. Once you
+                  You have not created any feedback categories yet. Once you
                   create them, they will be displayed here for management.
                 </p>
               </div>
