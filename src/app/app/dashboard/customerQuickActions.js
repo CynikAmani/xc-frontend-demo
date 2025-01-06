@@ -32,7 +32,7 @@ class CustomerQuickActions extends Component {
                  <Link className="btn btn-outline-info w-100" href={'/app/notifications'}>
                  <div className='d-flex justify-content-center align-items-center'>
                  <i className="bi bi-bell-fill fs-3 d-inline mr-0"></i>
-                 <span className="--badge text-bg-info border border-primary">{this.props.numNewNotifications}</span>
+                 <span className="--badge text-bg-info border border-light">{this.props.numNewNotifications}</span>
                  </div>
                    <div>Notifications</div>
                  </Link>
