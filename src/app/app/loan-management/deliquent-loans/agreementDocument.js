@@ -206,7 +206,7 @@ class AgreementInfo extends Component {
 
     return (
       <div className="container my-4 p-0">
-        <div className='container d-flex justify-content-end mb-2'>
+        <div className='container d-flex justify-content-end'>
             <span className='btn btn-sm btn-outline-primary mr-5' onClick={this.handlePrint}>
               <i className='bi bi-printer-fill'></i> Print
             </span>
@@ -235,7 +235,7 @@ class AgreementInfo extends Component {
         <div className="mt-4">
           <div className="row justify-content-center">
             <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>{userDetails.fullname}'s National ID Photo:</h6>
+              <h6 className='h6 mb-2'>Admin National ID Photo:</h6>
               {adminImgExists ? (
                 <img
                   src={`${BASEURL}/var/data/uploads/${adminAgreementRefs.nationalIdImgName}`}
@@ -254,7 +254,7 @@ class AgreementInfo extends Component {
               )}
             </div>
             <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>{loanDetails.clientName}'s National' ID Photo:</h6>
+              <h6 className='h6 mb-2'>{userDetails.fullname} National ID Photo:</h6>
               {clientImgExists ? (
                 <img
                   src={`${BASEURL}/var/data/uploads/${userAgreementRefs.nationalIdImgName}`}
@@ -268,12 +268,12 @@ class AgreementInfo extends Component {
                 />
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>{loanDetails.clientName}'s National ID Photo is missing or expired</p>
+                  <p>Customer's National ID Photo is missing or expired</p>
                 </div>
               )}
             </div>
             <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>{userDetails.fullname}'s' Digital Signature:</h6>
+              <h6 className='h6 mb-2'>{userDetails.fullname} - Digital Signature:</h6>
               {adminAgreementRefs.signatureData ? (
                 <img
                   src={adminAgreementRefs.signatureData}
@@ -291,7 +291,7 @@ class AgreementInfo extends Component {
               )}
             </div>
             <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>{loanDetails.clientName}'s Digital Signature:</h6>
+              <h6 className='h6 mb-2'>{loanDetails.clientName} - Digital Signature:</h6>
               {userAgreementRefs.signatureData ? (
                 <img
                   src={userAgreementRefs.signatureData}

@@ -115,7 +115,7 @@ class ClientAgreementInfo extends Component {
         <div className="mt-4">
           <div className="row justify-content-center">
             <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>Customer's National ID Photo:</h6>
+              <h6 className='h6 mb-2'>Customer National ID Photo:</h6>
               {idImageExists ? (
                 <>
                 <img
@@ -132,12 +132,12 @@ class ClientAgreementInfo extends Component {
                 </>
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer's National ID Photo is missing</p>
+                  <p>Customer National ID Photo is missing</p>
                 </div>
               )}
             </div>
             <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>Customer's Digital Signature:</h6>
+              <h6 className='h6 mb-2'>Customer Digital Signature:</h6>
               {agreementInfo.signatureData ? (
                 <img
                   src={agreementInfo.signatureData}

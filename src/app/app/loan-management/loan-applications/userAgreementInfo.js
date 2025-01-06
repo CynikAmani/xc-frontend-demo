@@ -123,7 +123,7 @@ class AgreementInfo extends Component {
                 />
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer's National ID should be uploaded</p>
+                  <p>Customer National ID should be uploaded</p>
                 </div>
               )}
             </div>

@@ -254,7 +254,7 @@ class AgreementInfo extends Component {
               )}
             </div>
             <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>Your National ID Photo:</h6>
+              <h6 className='h6 mb-2'>{userDetails.fullname} National ID Photo:</h6>
               {clientImgExists ? (
                 <img
                   src={`${BASEURL}/var/data/uploads/${userAgreementRefs.nationalIdImgName}`}
@@ -273,7 +273,7 @@ class AgreementInfo extends Component {
               )}
             </div>
             <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>Admin Digital Signature:</h6>
+              <h6 className='h6 mb-2'>{userDetails.fullname} - Digital Signature:</h6>
               {adminAgreementRefs.signatureData ? (
                 <img
                   src={adminAgreementRefs.signatureData}
@@ -291,7 +291,7 @@ class AgreementInfo extends Component {
               )}
             </div>
             <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>Customer's Digital Signature:</h6>
+              <h6 className='h6 mb-2'>{loanDetails.clientName} - Digital Signature:</h6>
               {userAgreementRefs.signatureData ? (
                 <img
                   src={userAgreementRefs.signatureData}
