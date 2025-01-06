@@ -85,7 +85,7 @@ class CustomerSpecialOffers extends Component {
                   <div className="row g-4 mb-4">
                     <h4 className="text-center h5">
                       {pendingOffers.length} Active{' '}
-                      {pendingOffers.length === 1 ? 'Offer' : '&apos;Offers&apos;'}
+                      {pendingOffers.length === 1 ? 'Offer' : 'Offers'}
                     </h4>
                     {pendingOffers.map((offer, index) => (
                       <div key={index} className="col-md-4 bb-thin pb-4">
@@ -117,7 +117,7 @@ class CustomerSpecialOffers extends Component {
                             <p className="card-text mb-0" style={{ fontSize: '1rem' }}>
                               <i className="bi bi-trophy"></i> Congratulations,{' '}
                               {offer.customerName}! You have been awarded a special loan discount.
-                              Click the button to redeem it whenever you're ready.
+                              Click the button to redeem it whenever you are ready.
                             </p>
                           </div>
                         </div>
