@@ -116,7 +116,7 @@ class CustomerSpecialOffers extends Component {
 
                             <p className="card-text mb-0" style={{ fontSize: '1rem' }}>
                               <i className="bi bi-trophy"></i> Congratulations,{' '}
-                              {offer.customerName}! You've been awarded a special loan discount.
+                              {offer.customerName}! You have been awarded a special loan discount.
                               Click the button to redeem it whenever you're ready.
                             </p>
                           </div>
