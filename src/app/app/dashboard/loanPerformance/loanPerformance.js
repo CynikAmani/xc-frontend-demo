@@ -223,7 +223,7 @@ const BarCharts = () => {
       </div>
       
       <div style={{ marginBottom: '40px' }}>
-        <h2 className='h6'>Monthly Loan Performance - {onFocusMonth.slice(0, 3) + ', ' + onFocusYear}</h2>
+        <h2 className='h5'>Monthly Loan Performance - {onFocusMonth.slice(0, 3) + ', ' + onFocusYear}</h2>
 
         <div>
           <DropdownMenu
