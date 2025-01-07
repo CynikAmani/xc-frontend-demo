@@ -109,7 +109,7 @@ class AccountDetails extends React.Component {
                   <i className="bi bi-pencil-square me-2"></i>Edit Profile
                 </button>
 
-                <button className="btn btn-primary" 
+                <button className="btn btn-primary mb-2 mb-md-0" 
                 onClick={this.props.onEditCredentials}
                 >
                   <i className="bi bi-key me-2"></i>Update Login Credentials
