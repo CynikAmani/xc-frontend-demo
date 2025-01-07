@@ -12,7 +12,9 @@ class Promotions extends Component {
       discount: '',  
       endDate: '',  
       interestRates: [],  
-      loading: false  
+      loading: false, // Initial loading state
+      submitting: false, // New state to handle submission loading
+      resetting: false, // New state to handle resetting loading
     };   
   }  
 
@@ -22,8 +24,8 @@ class Promotions extends Component {
   }  
 
   handleChange = (event) => {
-    const {value} = event.target;
-    if(value < 0) return;  
+    const { value } = event.target;
+    if (value < 0) return;  
     this.setState({ discount: value });  
   }  
 
@@ -44,6 +46,7 @@ class Promotions extends Component {
   } 
 
   fetchInterestRates = async () => {  
+    this.setState({ loading: true }); // Set loading to true before fetching
     try {  
       const response = await axios.get('/api/getInterestRates');  
       this.setState({ interestRates: response.data, loading: false }); 
@@ -59,57 +62,67 @@ class Promotions extends Component {
         }  
       } else {  
         console.error('Network Error:', error.message);  
-      }  
+      }
+      this.setState({ loading: false }); // Reset loading on error
     }  
   };
 
   applyDiscount = async (event) => {  
     event.preventDefault();  
-    const {discount, endDate} = this.state;
-    const payload = {discount, endDate};
-    await axios.post('/api/setDiscountRate', payload);
+    const { discount, endDate } = this.state;
+    const payload = { discount, endDate };
 
-    Swal.fire({
-      icon: 'success',
-      title: 'Success',
-      text: 'Discount rate has been set successfully'
-    });
+    // Set submitting to true to show loading state during submission
+    this.setState({ submitting: true });
 
-    this.fetchInterestRates();
     try {
-      
+      await axios.post('/api/setDiscountRate', payload);
+      Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: 'Discount rate has been set successfully'
+      });
+
+      this.fetchInterestRates(); // Refresh the interest rates after success
     } catch (error) {
       console.log(error);
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'An error occured while setting discount rate, please try again later or contact system administrator if the problem persists'
+        text: 'An error occurred while setting the discount rate. Please try again later.'
       });
+    } finally {
+      this.setState({ submitting: false }); // Reset submitting state after try-catch block
     }
   }  
 
   resetRates = async () => {  
-    try {
-     await axios.post('/api/resetInterestRates');
-     Swal.fire({
-      icon: 'success',
-      title: 'Success',
-      text: 'Interets rates have been reset successfully'
-     });
+    // Set resetting to true to show loading state during reset
+    this.setState({ resetting: true });
 
-     this.fetchInterestRates();
+    try {
+      await axios.post('/api/resetInterestRates');
+      Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: 'Interest rates have been reset successfully'
+      });
+
+      this.fetchInterestRates(); // Refresh the interest rates after reset
     } catch (error) {
       console.log(error);
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'An error occured while atempting to reset loan interests, if the problem persists, contact system administrator'
-       });
+        text: 'An error occurred while resetting the interest rates. Please try again later.'
+      });
+    } finally {
+      this.setState({ resetting: false }); // Reset resetting state after try-catch block
     }
   }  
 
   checkPromotionEndDate = () => {  
-    const { endDate, normalInterestRate } = this.state;  
+    const { endDate } = this.state;  
     if (endDate) {  
       const today = new Date();  
       const promotionEnd = new Date(endDate);  
@@ -121,7 +134,8 @@ class Promotions extends Component {
   }  
 
   render() {  
-    const { loading, interestRates, endDate } = this.state;  
+    const { loading, interestRates, endDate, submitting, resetting } = this.state;  
+
     return (  
       <div className="container my-5 --bg-themed">  
         <h2 className="text-center my-4 h4 mt-2">Promotions</h2>  
@@ -154,14 +168,37 @@ class Promotions extends Component {
                 </div>  
               </div>  
               <div className="d-flex flex-column flex-md-row justify-content-md-between my-3">  
-              <button type="submit" className="btn btn-success mb-2 mb-md-0">Apply Discount</button>  
-              <button type="button" className="btn btn-warning" onClick={this.resetRates}>Reset Interest Rates</button>  
-            </div>  
+                <button type="submit" className="btn btn-success mb-2 mb-md-0" disabled={submitting}>
+                  {submitting ? (
+                    <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  ) : (
+                    'Apply Discount'
+                  )}
+                </button>  
+                <button 
+                  type="button" 
+                  className="btn btn-warning" 
+                  onClick={this.resetRates} 
+                  disabled={resetting || submitting} // Disable if resetting or submitting
+                >
+                  {resetting ? (
+                    <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  ) : (
+                    'Reset Interest Rates'
+                  )}
+                </button>
+              </div>  
             </form>   
           </div>  
         </div>  
 
-        <DisplayInterestRates loading={loading} interestRates={interestRates} refreshCallback={this.fetchInterestRates} onEdit={this.handleEditLoan} foreignMode={true}/>  
+        <DisplayInterestRates 
+          loading={loading} 
+          interestRates={interestRates} 
+          refreshCallback={this.fetchInterestRates} 
+          onEdit={this.handleEditLoan} 
+          foreignMode={true}
+        />  
       </div>  
     );  
   }  

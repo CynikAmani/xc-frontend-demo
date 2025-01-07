@@ -46,7 +46,18 @@ class SpecialOffersReview extends Component {
     const { offers } = this.state;
 
     if (offers.length === 0) {
-      return <p className="text-center h4 mt-5">No special offers available for review.</p>;
+      return <div class="d-flex justify-content-center align-items-center --bg-themed mt-5">
+      <div class="card text-center shadow-sm" style="max-width: 24rem;">
+        <div class="card-body">
+          <i class="bi bi-folder-x" style="font-size: 4rem; color: #6c757d;"></i>
+          <h5 class="card-title mt-3">No Special Offers Yet</h5>
+          <p class="card-text  text-secondary">
+            Currently, there are no special offers available for review. When special offers are added, they will appear here.
+          </p>
+        </div>
+      </div>
+    </div>
+    
     }
 
     return (

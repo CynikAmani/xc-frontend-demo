@@ -66,7 +66,7 @@ class AgreementRefs extends React.Component {
     const { signatureError, isLoading } = this.state;
 
     return (
-      <div className="container mt-2">
+      <div className="container mt-2 pb-5">
         <div className="card shadow-lg p-4 --bg-themed border border-secondary">
           <h3 className="text-center h5 mb-4">
             <i className="bi bi-file-earmark-text me-2"></i>

@@ -7,6 +7,7 @@ import RegistrationForm from '@/app/auth/register/registrationForm';
 import { BeatLoader } from 'react-spinners';
 import LoginCredentialsForm from './loginCredentials';
 import checkImageAvailability from '@/util/checkImageAvailability';
+import UpdateUserRefs from './agreementRefs';
 
 class MyAccount extends Component {
   state = {
@@ -15,7 +16,8 @@ class MyAccount extends Component {
     error: null,
     showForm: false,
     formPayload: null,
-    showLoginCredentialsForm: false
+    showLoginCredentialsForm: false,
+    showUserRefs: false
   };
 
    componentDidMount() {
@@ -32,6 +34,10 @@ class MyAccount extends Component {
 
     closeForm = () => {
       this.setState({showForm: false, showLoginCredentialsForm: false});
+    }
+
+    toggleUserRefs = () => {
+      this.setState({showUserRefs: !this.state.showUserRefs});
     }
 
     
@@ -61,7 +67,7 @@ class MyAccount extends Component {
   }
 
   render() {
-    const { user, loading, error, showForm, showLoginCredentialsForm} = this.state;
+    const { user, loading, error, showForm, showLoginCredentialsForm, showUserRefs} = this.state;
 
     if (loading) {
       return <div className="loading-spinner mt-2 d-flex justify-content-center">
@@ -75,7 +81,7 @@ class MyAccount extends Component {
 
     return (
       <div className='stage  pb-5'>
-        {(!showForm && !showLoginCredentialsForm) && <AccountDetails user={user} onEditProfile={this.triggerRegForm} refreshCallback={this.fetchUserDetails} onEditCredentials={this.triggerCredentialsForm} />}
+        {(!showForm && !showLoginCredentialsForm && !showUserRefs) && <AccountDetails user={user} onEditProfile={this.triggerRegForm} refreshCallback={this.fetchUserDetails} onEditCredentials={this.triggerCredentialsForm} toggleUserRefs={this.toggleUserRefs} />}
 
         {showForm && 
         <RegistrationForm 
@@ -93,6 +99,10 @@ class MyAccount extends Component {
         userName={user.userId}
         refreshCallback={this.fetchUserDetails}
         />}
+
+        {showUserRefs &&
+         <UpdateUserRefs onClose={this.toggleUserRefs}/>
+        }
         
       </div>
     );

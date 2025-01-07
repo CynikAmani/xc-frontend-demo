@@ -136,8 +136,10 @@ class FeedbackCategoryManager extends Component {
 
     if (loading) {
       return (
-        <div className="loading-spinner d-flex justify-content-center mt-5">
-          <BeatLoader color="#123abc" loading={loading} size={50} />
+        <div className="d-flex justify-content-center mt-5">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
         </div>
       );
     }

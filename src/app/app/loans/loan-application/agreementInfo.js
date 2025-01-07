@@ -82,7 +82,7 @@ class AgreementInfo extends Component {
     }
 
     return (
-      <div className="container my-4 p-0">
+      <div className="container my-4 p-0 pb-5">
         <div className="text-center">
           <h3 className='h5'>XANDER CREDITORS</h3>
           <h5>AGREEMENT LETTER</h5>

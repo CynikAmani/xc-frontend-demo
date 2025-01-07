@@ -18,6 +18,7 @@ class SpecialOffers extends Component {
       discount: '',
       loading: true,
       isSettingOffer: true, // Track whether to display 'Set Offer' form or 'Review Offers'
+      submitting: false,    // Track if form is being submitted
     };
   }
 
@@ -66,14 +67,21 @@ class SpecialOffers extends Component {
     const { discount, customerId } = this.state;
     const payload = { discount, customerId };
 
+    // Set submitting to true to show loading state
+    this.setState({ submitting: true });
+
     try {
       await axios.post('/api/setSpecialOffer', payload);
+      this.setState({ submitting: false }); // Reset submitting state after submission
+
       Swal.fire({
         icon: 'success',
         title: 'Success',
         text: `Special Offer successfully set for ${customerId}`,
       });
     } catch (error) {
+      this.setState({ submitting: false }); // Reset submitting state after error
+
       console.log(error);
       Swal.fire({
         icon: 'error',
@@ -88,7 +96,7 @@ class SpecialOffers extends Component {
   };
 
   render() {
-    const { customerId, customerIds, isSettingOffer } = this.state;
+    const { customerId, customerIds, isSettingOffer, submitting } = this.state;
 
     return (
       <div className="container py-5">
@@ -98,13 +106,13 @@ class SpecialOffers extends Component {
             className={`btn btn-${isSettingOffer ? 'primary' : 'secondary'} mx-2`}
             onClick={() => this.toggleView('set')}
           >
-            <i class="bi bi-tag-fill"></i> Set Special Offer
+            <i className="bi bi-tag-fill"></i> Set Special Offer
           </button>
           <button
             className={`btn btn-${!isSettingOffer ? 'primary' : 'secondary'} mx-2`}
             onClick={() => this.toggleView('review')}
           >
-            <i class="bi bi-stars"></i> Review Special Offers
+            <i className="bi bi-stars"></i> Review Special Offers
           </button>
         </div>
 
@@ -128,7 +136,7 @@ class SpecialOffers extends Component {
                 </div>
                 <div className="mb-3">
                   <label htmlFor="discountInput" className="form-label">
-                  <i className='bi bi-percent mr-1'></i> Enter Discount Value:
+                    <i className='bi bi-percent mr-1'></i> Enter Discount Value:
                   </label>
                   <input
                     type="number"
@@ -145,8 +153,14 @@ class SpecialOffers extends Component {
                     type="submit"
                     className="btn btn-success btn-lg"
                     onClick={this.handleSubmit}
+                    disabled={submitting} // Disable the button when submitting
                   >
-                    <i class="bi bi-save mr-1"></i> Apply Discount
+                    {submitting ? (
+                      <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    ) : (
+                      <i className="bi bi-save mr-1"></i>
+                    )}
+                    {submitting ? 'Submitting...' : 'Apply Discount'}
                   </button>
                 </div>
               </div>

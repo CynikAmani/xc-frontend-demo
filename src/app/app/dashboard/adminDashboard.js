@@ -23,7 +23,7 @@ class AdminDashboard extends Component {
       numActiveLoans: 0,
       numNewNotifications: 0,
       loading: true,
-      showInsights: true
+      showInsights: false
     };
   }
 

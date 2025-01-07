@@ -114,6 +114,12 @@ class AccountDetails extends React.Component {
                 >
                   <i className="bi bi-key me-2"></i>Update Login Credentials
                 </button>
+                <button
+                className='btn btn-primary'
+                onClick={this.props.toggleUserRefs}
+                >
+                  <i className='bi bi-person-badge'></i> Update ID and Signature
+                </button>
               </div>
             </div>
           </div>
