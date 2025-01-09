@@ -83,7 +83,7 @@ class ClientAgreementInfo extends Component {
     }
 
     return (
-      <div className="container my-4 p-0">
+      <div className="container my-4 pb-5">
         <div className='container d-flex justify-content-end'>
             <span className='btn btn-sm btn-outline-primary' onClick={this.props.onClose}><i className='bi bi-x-circle-fill'></i> Close</span>
         </div>
