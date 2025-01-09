@@ -234,6 +234,12 @@ class LoanApplications extends Component {
       return <AgreementInfo loanDetails={loanDetails} ok={this.handleApprove} onClose={this.toggleAdminAgreementInfo}/>
     }
 
+    if(showEmailForm) {
+      return <div className={`'container bg-secondary p-1 pt-5 pb-5 float-wrapper ${!showEmailForm && 'd-none'}`}>
+      <EmailForm emailPayload={this.state.emailPayload} onClose={this.toggleEmailForm}/>
+    </div>
+    }
+
     return (
       <div className="container mt-4 pb-5 pos-par">
         <div className="row mb-3">
@@ -368,9 +374,6 @@ class LoanApplications extends Component {
           </div>
         )}
 
-        <div className={`'container bg-secondary p-1 pt-5 pb-5 float-wrapper ${!showEmailForm && 'd-none'}`}>
-          <EmailForm emailPayload={this.state.emailPayload} onClose={this.toggleEmailForm}/>
-        </div>
       </div>
     );
   }
