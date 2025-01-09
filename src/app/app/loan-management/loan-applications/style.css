@@ -3,7 +3,8 @@
 }
  .float-wrapper {
     position: absolute;
+    top: 0;
     right: 0;
+    bottom: 20px;
     left: 0;
-    height: fit-content;
  }
