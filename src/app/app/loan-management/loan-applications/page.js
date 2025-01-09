@@ -9,6 +9,9 @@ import { BeatLoader } from 'react-spinners';
 import sendEmail from '@/util/emailService/email';
 import ClientAgreementInfo from './clientAgreementInfo';
 import AgreementInfo from './userAgreementInfo';
+import './style.css';
+import EmailForm from './sendEmail';
+
 
 class LoanApplications extends Component {
   state = {
@@ -21,7 +24,9 @@ class LoanApplications extends Component {
     agreementInfoPayload: {loanApplicationId: null, userId: null},
     loanDetails: null,
     approvePayload: {},
-    showAgreementPanel: false
+    showAgreementPanel: false,
+    showEmailForm: false,
+    emailPayload: {}
   };
 
 
@@ -29,6 +34,9 @@ class LoanApplications extends Component {
     this.fetchLoanApplications();
   }
 
+  toggleEmailForm = () => {
+    this.setState({showEmailForm: !this.state.showEmailForm});
+  }
 
   toggleClientAgreementInfo = (loanApplicationId=null, userId=null) => {
     this.setState({
@@ -195,10 +203,13 @@ class LoanApplications extends Component {
     this.setState({ searchTerm: event.target.value });
   };
 
+  setEmailPayload = emailPayload => {
+    this.setState({emailPayload}, this.toggleEmailForm);
+  }
   
 
   render() {
-    const { loanApplications, loading, approving, declining, searchTerm, showClientAgreementInfo, showAgreementPanel, loanDetails } = this.state;
+    const { loanApplications, loading, approving, declining, searchTerm, showClientAgreementInfo, showAgreementPanel, loanDetails, showEmailForm } = this.state;
 
     const filteredLoanApplications = loanApplications.filter(loan =>
       loan.applicantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -224,7 +235,7 @@ class LoanApplications extends Component {
     }
 
     return (
-      <div className="container mt-4 pb-5">
+      <div className="container mt-4 pb-5 pos-par">
         <div className="row mb-3">
           <div className="col">
             <input
@@ -242,9 +253,23 @@ class LoanApplications extends Component {
               <div key={loan.id} className="col-lg-4 col-md-6 col-sm-12 mb-4">
                 <div className="card shadow-sm border-0 rounded-lg --bg-themed">
                   <div className="card-body">
-                    <div className="card-title h5 border-bottom pb-2">
+                    <div className="card-title h5 border-bottom pb-2 d-flex justify-content-between">
+                      <span>
                       <i className="bi bi-person-fill me-2"></i>
                       <strong>Applicant:</strong> {loan.applicantName} {loan.discount ? <i className='bi bi-stars'></i> : null}
+                      </span>
+                      <span className="justify-self-end">
+                         {loan.userSignedAgreementForm ? (
+                           <span className="badge badge-success" style={{ backgroundColor: "#28a745", color: "#fff" }}>
+                             <i className="bi bi-check-circle-fill" style={{ color: "#fff" }}></i> Signed
+                           </span>
+                         ) : (                       
+                             <span className="badge badge-danger" style={{ backgroundColor: "#dc3545", color: "#fff" }}>
+                            <i className="bi bi-x-circle-fill" style={{ color: "#fff" }}></i> Not Signed
+                             </span>
+                         )}
+                       </span>
+
                     </div>
                     <p className="card-text mb-2">
                       <i className="bi bi-briefcase-fill me-2"></i>
@@ -271,7 +296,7 @@ class LoanApplications extends Component {
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-calendar3 me-2"></i>
-                      <strong>Date Applied: </strong> {formatDate(loan.dateApplied) + ` [${loan.timeElapsed}]`}
+                      <strong>Date Applied: </strong> {formatDate(loan.dateApplied)} - <span className='text-sm'>{`${loan.timeElapsed}`}</span>
                     </p>
                     <p className="card-text mb-2">
                       <i className="bi bi-arrow-repeat me-2"></i>
@@ -305,8 +330,8 @@ class LoanApplications extends Component {
                       <i className="bi bi-envelope-fill me-2"></i>
                       <strong>Email Address: </strong> {loan.applicantEmail}{' '}
                       <a
-                        href={`mailto:${loan.applicantEmail}`}
                         className="btn btn-outline-primary btn-sm ms-2"
+                        onClick={() =>  this.setEmailPayload({to: loan.applicantEmail, name: loan.applicantName})}
                       > 
                         <i className='bi bi-envelope-fill mr-2'></i>
                         Send Email
@@ -338,10 +363,14 @@ class LoanApplications extends Component {
             ))}
           </div>
         ) : (
-          <div className="alert alert-info mt-4" role="alert">
+          <div className="alert alert-primary mt-4" role="alert">
             No loan applications found.
           </div>
         )}
+
+        <div className={`'container bg-secondary p-5 pt-5 float-wrapper ${!showEmailForm && 'd-none'}`}>
+          <EmailForm emailPayload={this.state.emailPayload} onClose={this.toggleEmailForm}/>
+        </div>
       </div>
     );
   }

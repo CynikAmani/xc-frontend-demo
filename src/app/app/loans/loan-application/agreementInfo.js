@@ -14,6 +14,8 @@ class AgreementInfo extends Component {
       idImageExists: null,  // To track if ID image exists
       loading: true,        // Loading state for user feedback
     };
+
+    this.agreementRefsSection = React.createRef(); // Reference to AgreementRefs section
   }
 
   componentDidMount = () => {
@@ -42,8 +44,16 @@ class AgreementInfo extends Component {
           this.setState({ idImageExists: true });
         })
         .catch(() => {
-          this.setState({ idImageExists: false });
+          this.setState({ idImageExists: false }, this.scrollToRefsSection); // Scroll if ID is missing
         });
+    } else {
+      this.setState({ idImageExists: false }, this.scrollToRefsSection); // Scroll if ID is missing
+    }
+  };
+
+  scrollToRefsSection = () => {
+    if (this.agreementRefsSection.current) {
+      this.agreementRefsSection.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -125,7 +135,7 @@ class AgreementInfo extends Component {
                 />
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Your National ID should be uploaded</p>
+                  <p className='alert alert-danger'>Your National ID should be uploaded for your loan to be processed</p>
                 </div>
               )}
             </div>
@@ -144,7 +154,7 @@ class AgreementInfo extends Component {
                   }}
                 />
               ) : (
-                <p>N/A</p>
+                <p className='text-sm alert alert-danger'>Please provide your signature for your loan to be processed</p>
               )}
             </div>
           </div>
@@ -168,7 +178,10 @@ class AgreementInfo extends Component {
             <p className="text-sm text-secondary">
             <strong>Note:</strong> As part of our policy, you may be requested to provide this information again periodically for verification purposes.
             </p>
-            <AgreementRefs onReload={this.getAgreementInfo} /> 
+            {/* Scrollable AgreementRefs Section */}
+            <div ref={this.agreementRefsSection}>
+              <AgreementRefs onReload={this.getAgreementInfo} /> 
+            </div>
           </>
          ) : null
         }

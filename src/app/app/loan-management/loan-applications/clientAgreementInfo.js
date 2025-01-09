@@ -132,7 +132,7 @@ class ClientAgreementInfo extends Component {
                 </>
               ) : (
                 <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer National ID Photo is missing</p>
+                  <p className='alert alert-primary'>Customer National ID Photo is missing</p>
                 </div>
               )}
             </div>
@@ -151,7 +151,7 @@ class ClientAgreementInfo extends Component {
                   }}
                 />
               ) : (
-                <p className='border border-secondary'
+                <p className='border border-secondary alert alert-primary d-flex align-items-center justify-content-center'
                 style={{
                     width: '250px',
                     height: '70px',

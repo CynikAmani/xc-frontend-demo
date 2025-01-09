@@ -218,7 +218,10 @@ class LoanApplicationForm extends Component {
             if (statusCode === 401 || statusCode === 403) {
                 handleRedirect('/auth/login');
             } else if (statusCode === 423) {
-                Swal.fire('Error!', error.response.data.message, 'error');
+                Swal.fire('Blocked Account', 
+                `
+                Your account is blocked. As a result you cannot apply for a loan. To resolve this, pay back all your overdue loans or consider contacting Xander Creditors staff for further help.
+                `, 'error');
             }
         } else {
             console.error('Network Error:', error.message);
