@@ -368,7 +368,7 @@ class LoanApplications extends Component {
           </div>
         )}
 
-        <div className={`'container bg-secondary p-1 pt-5 float-wrapper ${!showEmailForm && 'd-none'}`}>
+        <div className={`'container bg-secondary p-1 pt-5 pb-5 float-wrapper ${!showEmailForm && 'd-none'}`}>
           <EmailForm emailPayload={this.state.emailPayload} onClose={this.toggleEmailForm}/>
         </div>
       </div>
