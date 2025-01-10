@@ -49,14 +49,17 @@ class LoanApplication extends Component {
     }
   };
 
-  triggerForm = (loanId = null, editMode = false, amountPaid = '', collateral = '') => {
-    this.setState({ showForm: true, formEditMode: editMode, editFormPayload: {loanId, amountPaid, collateral} });
+  triggerForm = (loanId = null, editMode = false, amountPaid = '', collateral = '', location='', duration=null) => {
+    this.setState({ showForm: true, formEditMode: editMode, editFormPayload: {loanId, amountPaid, collateral, location, duration} });
   }
+
 
   closeForm = () => {
     this.setState({ showForm: false, editFormPayload: null, formEditMode: false });
     this.fetchLoanApplications();
   }
+
+
 
   refreshApplications = () => {
     this.setState({ showForm: false });

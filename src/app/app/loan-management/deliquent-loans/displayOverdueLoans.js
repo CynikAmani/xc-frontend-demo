@@ -76,6 +76,41 @@ class DisplayOverdueLoans extends Component {
   };
 
 
+  handleRenew = async (loanId) => {
+    try {
+      // Step 1: Inform the user about the operation consequences
+      const result = await Swal.fire({
+        title: 'Confirm Loan Renewal',
+        text: 'This operation will clear the current loan, and a new loan with identical details will be created. Do you wish to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Renew Loan',
+        cancelButtonText: 'Cancel',
+      });
+  
+      // Step 2: If the user confirms, send the request to renew the loan
+      if (result.isConfirmed) {
+        await axios.post('/api/renewLoan', { loanId });
+  
+        // Step 3: Notify the user of success
+        Swal.fire({
+          icon: 'success',
+          title: 'Loan Renewed',
+          text: 'The loan has been successfully renewed. A new loan with identical details has been created.',
+        });
+      }
+      this.props.fetchActiveLoans();
+    } catch (error) {
+      console.error(error);
+      // Step 4: Notify the user of any errors
+      Swal.fire({
+        icon: 'error',
+        title: 'Operation Failed',
+        text: 'An unknown error occurred while attempting to renew this loan. Please try again later.',
+      });
+    }
+  };
+
   generatePDF = () => {
     const { loans } = this.state;
     const doc = new jsPDF();
@@ -276,10 +311,13 @@ class DisplayOverdueLoans extends Component {
                       <button className="btn btn-success mb-2 mb-md-0 me-md-2" onClick={() => this.props.triggerReminderForm(loan.customerName, loan.customerId)}>
                         <i className="bi bi-envelope me-1"></i> Remind
                       </button>
+                      <button className="btn btn-primary mb-2 mb-md-0 me-md-2" onClick={() => this.handleRenew(loan.loanId)}>
+                        <i className="bi bi-arrow-repeat me-1"></i> Renew
+                      </button>
                       <button className="btn btn-danger mb-2 mb-md-0 me-md-2" onClick={() => this.handleDeleteLoan(loan.loanId)}>
                         <i className="bi bi-trash me-1"></i> Delete
                       </button>
-                      <button className="btn btn-warning mb-2 mb-md-0" onClick={() => this.props.triggerLoansForm(loan.loanId, loan.customerId)}>
+                      <button className="btn btn-warning mb-2 mb-md-0" onClick={() => this.props.triggerLoansForm(loan.loanId, loan.customerId, loan.collateral, loan.customerName, loan.loanAmount, loan.numWeeks)}>
                         <i className="bi bi-pencil me-1"></i> Edit
                       </button>
                     </div>

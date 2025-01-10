@@ -29,8 +29,8 @@ class ActiveLoans extends Component {
     this.fetchActiveLoans();
   }
 
-  triggerLoanForm = (loanId, username) => {
-    this.setState({ showLoanForm: true, loanFormPayload: { loanId, username } });
+  triggerLoanForm = (loanId, username, collateral, customerName, loanAmount, loanDuration) => {
+    this.setState({ showLoanForm: true, loanFormPayload: { loanId, username, collateral, customerName, loanAmount, loanDuration} });
   }
 
   triggerRepaymentForm = loanID => {

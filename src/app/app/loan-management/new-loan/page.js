@@ -24,17 +24,24 @@ class NewLoans extends Component {
         value: '',
         options: []
       },
-      loading: false // New state for loading
+      loading: false, 
+      activeNumWeeks: null
     };
   }
 
-  componentDidMount = () => {
-    this.getCustomerIds();
-    this.fetchNumWeeks();
-
+  componentDidMount = async() => {
+    await this.getCustomerIds();
+    await this.fetchNumWeeks();
+    
     if (this.props.editMode) {
-      const { loanId, username } = this.props.payload;
-      this.setState({ loanId, customerId: username });
+      const { loanId, username, collateral, customerName, loanAmount, loanDuration } = this.props.payload;
+      this.setState({ loanId, customerId: username, collateral, customerName, loanAmount },
+        () => {
+          const duration = this.state.numWeeks.options.find(opt => opt.id == loanDuration);
+          
+          this.setState({activeNumWeeks: duration.label, numWeeks: {...this.state.numWeeks, value: loanDuration}});
+        }
+      );
     }
   };
 
@@ -44,7 +51,7 @@ class NewLoans extends Component {
   };
 
   handleSelectChange = (value, name) => {
-    this.setState({ [name]: { ...this.state[name], value } });
+    this.setState({ [name]: { ...this.state[name], value }, activeNumWeeks: null });
   };
 
   fetchNumWeeks = async () => {
@@ -133,7 +140,7 @@ class NewLoans extends Component {
   };
 
   render() {
-    const { customerId, loanAmount, collateral, numWeeks, customerIds, loading } = this.state;
+    const { customerId, loanAmount, collateral, numWeeks, customerIds, customerName, activeNumWeeks, loading } = this.state;
 
     return (
       <div className='container'>
@@ -144,7 +151,10 @@ class NewLoans extends Component {
         <form onSubmit={this.handleSubmit} className='p-4 border rounded --bg-themed'>
           
           {/* SearchableDropdownMenu component for selecting a customer */}
-          <div className='mb-3'>
+          {
+            !this.props.editMode ?
+            <div>
+              <div className='mb-3'>
             <i className="bi bi-person-circle me-2"></i>
             Select Customer
           </div>
@@ -154,10 +164,19 @@ class NewLoans extends Component {
             onSelect={this.handleCustomerSelect}
             placeholder='Select a customer'
           />
+            </div> : 
+
+            <div className='text-center mb-4 alert alert-primary'><strong>Edit Loan For {customerName}</strong></div>
+          }
 
           <div className='mb-3'>
+            {
+              activeNumWeeks ? <span className='d-block h6 mb-4'><i className='bi-check-square-fill mr-2'></i>{activeNumWeeks}</span> : null
+            }
+            <span>
             <i className="bi bi-calendar-week me-2"></i>
             Choose Number of Weeks
+            </span>
           </div>
           <DropdownMenu
             options={numWeeks.options}

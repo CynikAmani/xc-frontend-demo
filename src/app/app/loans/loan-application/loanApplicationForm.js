@@ -26,7 +26,8 @@ class LoanApplicationForm extends Component {
       returnAmount: '',
       isLoading: false, // New loading state
       loading: true,
-      showAgreementPanel: false
+      showAgreementPanel: false,
+      onEditNumWeeks: null
     };
   }
 
@@ -35,10 +36,22 @@ class LoanApplicationForm extends Component {
     await this.fetchNumWeeks();
   
     if (this.props.editMode) {
-      const { loanId, amountPaid, collateral, location } = this.props.payload;
-      this.setState({ loanApplicationId: loanId, loanAmount: amountPaid, collateral, location });
+      const { loanId, amountPaid, collateral, location, duration } = this.props.payload;
+      this.setState(
+        { loanApplicationId: loanId, loanAmount: amountPaid, collateral, location },
+        () => this.determineNumWeeks(duration) // Ensure options are available before calling this
+      );
     }
-    this.setState({ loading: false }); // Stop loading when data is ready
+  
+    this.setState({ loading: false });
+  };
+  
+
+  determineNumWeeks = (loanDuration) => {
+    const duration = this.state.numWeeks.options.find(opt => opt.id.toString() === loanDuration.toString());
+
+    this.setState({onEditNumWeeks: duration.label, numWeeks: {...this.state.numWeeks, value: duration.id}});
+    
   };
   
 
@@ -52,12 +65,16 @@ class LoanApplicationForm extends Component {
   };
 
   handleSelectChange = (value, name) => {
-    this.setState({ [name]: { ...this.state[name], value } }, () => {
-      if (name === 'numWeeks') {
-        this.calculateReturnAmount();
+    this.setState(
+      { [name]: { ...this.state[name], value }, onEditNumWeeks: null  }, 
+      () => {
+        if (name === 'numWeeks') {
+          this.calculateReturnAmount(); 
+        }
       }
-    });
+    );
   };
+  
 
   fetchNumWeeks = async () => {
     try {
@@ -233,7 +250,7 @@ class LoanApplicationForm extends Component {
 
 
   render() {
-    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel } = this.state;
+    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel, onEditNumWeeks } = this.state;
 
     // Check if loan amount is valid
     const isValidAmount = parseFloat(loanAmount) >= 20000;
@@ -285,13 +302,18 @@ class LoanApplicationForm extends Component {
         <form onSubmit={this.handleSubmit} className='p-4 rounded --bg-themed'>
           <div className='mb-3'>
             <div className='mb-2'>
+            {
+              onEditNumWeeks ? <span className='d-block h6'><i className='bi bi-check-square'></i> {onEditNumWeeks ? onEditNumWeeks : null}</span> : null
+            }
+              <span>
               <i className="bi bi-calendar-week me-2"></i>
               Choose Number of weeks: <b><i>{this.props.discount && `[ ${this.props.discount}% discount will apply ]`}</i></b>
+              </span>
             </div>
             <DropdownMenu
-              options={numWeeks.options}
-              onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
-            />
+               options={numWeeks.options}
+               onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
+             />
           </div>
           <div className='mb-3'>
             <InputField

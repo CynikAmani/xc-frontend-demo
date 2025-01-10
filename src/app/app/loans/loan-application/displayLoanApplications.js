@@ -36,8 +36,8 @@ class DisplayLoanApplications extends Component {
     return loanAmount + (loanAmount * (interestRate / 100));
   };
 
-  handleEdit = (loanId, amount, collateral) => {
-    this.props.onEdit(loanId, true, amount, collateral);
+  handleEdit = (loanId, amount, collateral, location, duration) => {
+    this.props.onEdit(loanId, true, amount, collateral, location, duration);
   };
 
   render() {
@@ -91,10 +91,13 @@ class DisplayLoanApplications extends Component {
                   <p className="--card-text mb-2 ml-2">
                     <strong><i className="bi bi-calendar-date me-2"></i>Date Applied:</strong> {formatDate(application.dateApplied)}
                   </p>
+                  <p className="--card-text mb-2 ml-2">
+                    <strong><i className="bi bi-calendar-date me-2"></i>Location:</strong> {application.location}
+                  </p>
                   <div className="container mb-2 d-flex justify-content-between">
                     <button
                       className="btn btn-warning btn-sm mb-2"
-                      onClick={() => this.handleEdit(application.id, application.loanAmount, application.collateral)}
+                      onClick={() => this.handleEdit(application.id, application.loanAmount, application.collateral, application.location, application.numWeeks)}
                     >
                       <i className="bi bi-pencil me-2"></i>Edit
                     </button>
