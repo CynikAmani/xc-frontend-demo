@@ -6,7 +6,7 @@ class AuthLayout extends Component {
     render() {
          // Inline styles for background image
     const containerStyle = {
-      backgroundImage: `url('/images/bg-1.jpg')`,
+      backgroundImage: `url('/images/bg-6.jpg')`,
       backgroundSize: 'cover',         // Ensures the image covers the entire component
       backgroundPosition: 'center',    // Centers the image
       backgroundRepeat: 'no-repeat',   // Prevents the image from repeating

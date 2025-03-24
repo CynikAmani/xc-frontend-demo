@@ -18,7 +18,6 @@ class RootLayout extends Component {
       },
       isNavVisible: true
     };
-    this.toggleNavVisibility = this.toggleNavVisibility.bind(this);
   }
 
   async componentDidMount() {
@@ -35,7 +34,7 @@ class RootLayout extends Component {
 
   }
 
-  toggleNavVisibility() {
+  toggleNavVisibility = () => {
     this.setState(prevState => ({ isNavVisible: !prevState.isNavVisible }));
   }
 

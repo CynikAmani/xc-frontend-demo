@@ -23,7 +23,7 @@ class ContactSection extends React.Component {
                 <h5 className="card-title">Email Us</h5>
                 <p className="card-text">Reach us anytime via email for inquiries or support.</p>
               </div>
-              <div className="card-footer border-0 bg-transparent">
+              <div className="card-footer p-0 pt-2 pb-2 border-0 bg-transparent">
                 <a href={`mailto:${about.email}`} className="btn btn-primary btn-sm w-100">
                   <i className="bi bi-envelope-fill me-2"></i>Send Email
                 </a>
@@ -39,7 +39,7 @@ class ContactSection extends React.Component {
                 <h5 className="card-title">Call Us</h5>
                 <p className="card-text">Speak directly to one of our agents.</p>
               </div>
-              <div className="card-footer border-0 bg-transparent">
+              <div className="card-footer p-0 pt-2 pb-2 border-0 bg-transparent">
                 <a href={`tel:${about.phoneNumber}`} className="btn btn-primary btn-sm w-100">
                   <i className="bi bi-telephone me-2"></i>Call Now
                 </a>
@@ -49,13 +49,13 @@ class ContactSection extends React.Component {
 
           {/* WhatsApp Card */}
           <div className="col">
-            <div className="card border-0 shadow-sm h-100 text-center contact-card d-flex flex-column justify-content-between --bg-themed">
+            <div className="card border-0  shadow-sm h-100 text-center contact-card d-flex flex-column justify-content-between --bg-themed">
               <div className="card-body">
                 <i className="bi bi-whatsapp display-4 text-success mb-3"></i>
                 <h5 className="card-title">WhatsApp</h5>
                 <p className="card-text">Message us instantly on WhatsApp for quick support.</p>
               </div>
-              <div className="card-footer border-0 bg-transparent">
+              <div className="card-footer p-0 pt-2 pb-2 border-0 bg-transparent">
                 <a
                   href={`https://wa.me/${about.whatsappNumber}`}
                   target="_blank"
