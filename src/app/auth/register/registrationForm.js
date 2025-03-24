@@ -95,7 +95,7 @@ class RegistrationForm extends Component {
     this.setState({
       [field]: {
         ...this.state[field],
-        value: value
+        value
       },
       alert: {
         visible: false,
@@ -144,7 +144,7 @@ class RegistrationForm extends Component {
       return 'Invalid Email Address: Your email address is not correctly formatted.';
     }
 
-    if (!validator.matches(phone.value, /^265[89]\d{8}$/)) {
+    if (!validator.matches(phone.value.trim(), /^265[89]\d{8}$/)) {
       return 'Phone number must start with 265 followed by 8 or 9 and be exactly 12 digits long (Ex: 265xxxxxxxxx).';
     }
 
@@ -159,10 +159,10 @@ class RegistrationForm extends Component {
       fullname: fullname.value,
       genderId: gender.value,
       nationalIdNumber: nationalId.value,
-      phone: phone.value,
-      email: email.value,
-      username: username.value,
-      password: password.value,
+      phone: phone.value.trim(),
+      email: email.value.trim(),
+      username: username.value.trim(),
+      password: password.value.trim(),
       userType: 'customer'
     };
 
