@@ -5,6 +5,7 @@ import { handleRedirect } from "@/util/redirect";
 import axios from "axios";
 import './style.css';
 import Image from 'next/image';
+import Link from 'next/link';
 
 class RootLayout extends Component {
 
@@ -54,14 +55,14 @@ class RootLayout extends Component {
           >
             <i className="bi bi-list fs-4"></i>
           </button>
-          <div className="logo-wrapper">
+          <Link className="logo-wrapper cursor-ptr" href={'/app/dashboard'}>
             <Image
               src={'/icons/logo.png'}
               alt="System Logo"
               className="logo-img"
               width={300} height={300}
             />
-          </div>
+          </Link>
           <div className="system-details">
             <div className="mb-0 h5 system-name">{systemAttributes.systemName}</div>
           </div>

@@ -176,6 +176,10 @@ body {
   flex-shrink: 0; /* Ensure nav-panel doesn't shrink */
 }
 
+.cursor-ptr {
+  cursor: pointer;
+}
+
 .link {
   flex-grow: 1;
   height: 100%;
