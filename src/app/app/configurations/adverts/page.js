@@ -2,7 +2,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import DollarWaveLoader from '@/util/loaders/loader'; // Importing the loader
+import DollarWaveLoader from '../../../../util/loaders/loader'; // Importing the loader
 
 const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
 
