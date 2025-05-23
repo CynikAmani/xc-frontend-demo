@@ -1,11 +1,11 @@
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import InputField from '../../../../util/inputField';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import validator from 'validator';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class About extends Component {
   constructor(props) {

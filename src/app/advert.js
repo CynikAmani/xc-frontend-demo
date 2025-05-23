@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import './advert.css';
-import checkImageAvailability from '@/util/checkImageAvailability';
+import checkImageAvailability from '../util/checkImageAvailability';
 
 
 class Advert extends Component {
