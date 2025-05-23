@@ -1,5 +1,5 @@
 'use client';
-import SearchableDropdownMenu from '@/util/searchableDropDown';
+import SearchableDropdownMenu from '../../../../util/searchableDropDown';
 import axios from 'axios';
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';

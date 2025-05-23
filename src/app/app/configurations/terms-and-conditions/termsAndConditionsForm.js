@@ -1,8 +1,8 @@
 // components/TermsAndConditionsForm.js
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
-import ContentField from '@/util/textField';
+import InputField from '../../../../util/inputField';
+import ContentField from '../../../../util/textField';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 
