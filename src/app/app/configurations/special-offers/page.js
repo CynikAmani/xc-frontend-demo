@@ -94,7 +94,8 @@ class SpecialOffers extends Component {
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: `There was an error when placing the offer for ${customerId}. Please try again later.`,
+        text: `There was an error when placing the offer for ${customerId}. Please try again later.`.replace("'", "&apos;"),
+
       });
     } finally {
       this.setState({ submitting: false });
