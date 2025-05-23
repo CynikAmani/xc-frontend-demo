@@ -3,7 +3,7 @@
 import React from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 import { BeatLoader } from 'react-spinners';
 import './displayRates.css';
 

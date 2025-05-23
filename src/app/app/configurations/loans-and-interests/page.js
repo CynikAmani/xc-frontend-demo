@@ -5,7 +5,7 @@ import DisplayLoanTypes from './displayLoanType';
 import InterestRatesForm from './interestRatesForm';
 import DisplayInterestRates from './displayInterestRates';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 
 class LoansAndInterests extends Component {
   constructor(props) {

@@ -1,9 +1,8 @@
-import { isPayloadAllSet } from "@/util/checkPayload";
-import { handleRedirect } from "@/util/redirect";
+import { isPayloadAllSet } from "../../../../util/checkPayload";
+import { handleRedirect } from "../../../../util/redirect";
 import axios from "axios";
 import React, { Component } from "react";
 import Swal from "sweetalert2";
-import { BeatLoader } from "react-spinners";
 
 class FeedbackCategoryManager extends Component {
   constructor(props) {
