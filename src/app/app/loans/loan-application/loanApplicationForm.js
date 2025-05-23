@@ -9,6 +9,8 @@ import { isPayloadAllSet } from '@/util/checkPayload';
 import { formatCurrency } from '@/util/formatedCurrency';
 import sendEmail from '@/util/emailService/email';
 import AgreementInfo from './agreementInfo';
+import FeedbackForm from '../../dashboard/util/customerFeedbackForm';
+import './loanFormStyles.css';
 
 
 class LoanApplicationForm extends Component {
@@ -24,10 +26,11 @@ class LoanApplicationForm extends Component {
         options: []
       },
       returnAmount: '',
-      isLoading: false, // New loading state
+      isLoading: false,
       loading: true,
       showAgreementPanel: false,
-      onEditNumWeeks: null
+      onEditNumWeeks: null,
+      showFeedbackPopUp: false
     };
   }
 
@@ -100,9 +103,21 @@ class LoanApplicationForm extends Component {
     this.setState({loanApplicationId: ''});
   }
 
+  closeFeedbackPopUp = () => {
+    this.setState({showFeedbackPopUp: false});
+  }
 
   toggleAgreementInfo = () => {
-    this.setState({showAgreementPanel: !this.state.showAgreementPanel});
+    this.setState({showAgreementPanel: !this.state.showAgreementPanel},
+      () => {
+        if (!this.state.showAgreementPanel) {
+          const randomNumber = Math.floor(Math.random() * 7);
+          if (randomNumber === 3) {
+            this.setState({showFeedbackPopUp: true});
+          }
+        }
+      }
+    );
   }
   
 
@@ -249,153 +264,157 @@ class LoanApplicationForm extends Component {
    };
 
 
-  render() {
-    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel, onEditNumWeeks } = this.state;
-
-    // Check if loan amount is valid
+   render() {
+    const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel, onEditNumWeeks, showFeedbackPopUp } = this.state;
     const isValidAmount = parseFloat(loanAmount) >= 20000;
     const { loading } = this.state;
 
-    
-   
+    if (loading) {
+      return null;
+    }
 
-  if (loading) {
-    return (
-      <div className="text-center my-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-        <p className='h5'>Preparing application form...</p>
-      </div>
-    );
-   }
+    if (showAgreementPanel) {
+      return (
+        <AgreementInfo 
+          onReset={this.resetLoanApplicationId} 
+          loanApplicationId={this.state.loanApplicationId} 
+          toggleAgreementInfo={this.toggleAgreementInfo} 
+        />
+      );
+    }  
 
-
-   if (showAgreementPanel) {
-    return (
-      <AgreementInfo 
-        onReset={this.resetLoanApplicationId} 
-        loanApplicationId={this.state.loanApplicationId} 
-        toggleAgreementInfo={this.toggleAgreementInfo} 
-      />
-    );
-  }  
-   
+    if (showFeedbackPopUp) {
+      return (
+        <FeedbackForm 
+         onClose={this.closeFeedbackPopUp}
+        />
+      );
+    } 
 
     return (
-
-      <div className='container'>
-    
-        <div className='text-center my-4 h5 p-2 --bg-themed'>
+      <div className='loan-form-container'>
+        <div className='loan-form-header'>
           {this.props.editMode ? (
-            <>
-              <i className="bi bi-pencil-square me-2 "></i>
-              Editing your loan application details
-            </>
+            <h2 className='loan-form-title'>
+              <i className="bi bi-pencil-square me-2"></i>
+              Edit Loan Application
+            </h2>
           ) : (
-            <>
-              <i className="bi bi-file-earmark-plus me-2 "></i>
-              Apply for a Loan
-            </>
+            <h2 className='loan-form-title'>
+              <i className="bi bi-file-earmark-plus me-2"></i>
+              New Loan Application
+            </h2>
+          )}
+          {this.props.discount && (
+            <div className='loan-discount-badge'>
+              <i className="bi bi-lightning me-1"></i>
+              {this.props.discount}% Discount will be Applied
+            </div>
           )}
         </div>
-        <form onSubmit={this.handleSubmit} className='p-4 rounded --bg-themed'>
-          <div className='mb-3'>
-            <div className='mb-2'>
-            {
-              onEditNumWeeks ? <span className='d-block h6'><i className='bi bi-check-square'></i> {onEditNumWeeks ? onEditNumWeeks : null}</span> : null
-            }
-              <span>
-              <i className="bi bi-calendar-week me-2"></i>
-              Choose Number of weeks: <b><i>{this.props.discount && `[ ${this.props.discount}% discount will apply ]`}</i></b>
-              </span>
+
+        <form onSubmit={this.handleSubmit} className='loan-form-body'>
+          <div className='form-section '>
+            <div className='form-group'>
+              <label className='form-label'>
+                <i className="bi bi-calendar-week me-2"></i>
+                Loan Duration
+              </label>
+              {onEditNumWeeks && (
+                <div className='current-duration-display'>
+                  <i className='bi bi-check-circle-fill text-success me-2'></i>
+                  {onEditNumWeeks}
+                </div>
+              )}
+              <DropdownMenu
+                options={numWeeks.options}
+                onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
+                className='loan-duration-dropdown'
+              />
             </div>
-            <DropdownMenu
-               options={numWeeks.options}
-               onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
-             />
-          </div>
-          <div className='mb-3'>
-            <InputField
-              label={
-                <>
-                  <i className="bi bi-cash me-2"></i>
-                  Loan Amount:
-                  {returnAmount && loanAmount && (
-                    <span className="ms-2">
-                      (Return Amount: {returnAmount})
-                    </span> 
-                  )}
-                  <br/>
 
-                  {loanAmount && (
-                     <div className={`badge ${isValidAmount ? 'bg-success' : 'bg-danger'} mt-2`}>
-                       {isValidAmount ? (
-                         <>
-                           <i className="bi bi-check-circle me-2"></i> Valid Amount
-                         </>
-                       ) : (
-                         <>
-                                              <i className="bi bi-exclamation-triangle me-2"></i> Invalid Amount
-                         </>
-                       )}
-                     </div>
-                   )}
+            <div className='form-group'>
+               {loanAmount && (
+                <div className={`amount-validation ${isValidAmount ? 'valid' : 'invalid'}`}>
+                  <i className={`bi ${isValidAmount ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2`}></i>
+                  {isValidAmount ? 'Valid amount' : 'Minimum MWK 20,000'}
+                </div>
+              )}
+              {returnAmount && loanAmount && (
+                <div className='return-amount-display mb-3'>
+                  <span>Total Repayment: </span>
+                  <span className='return-amount-value'>{returnAmount}</span>
+                </div>
+              )}
+              <label className='form-label'>
+                <i className="bi bi-cash-stack me-2"></i>
+                Loan Amount
+              </label>
+              <InputField
+                name='loanAmount'
+                type="number"
+                val={loanAmount}
+                changeCallback={this.handleInputChange}
+                placeholder='Enter amount (MWK)'
+                className='loan-amount-input'
+              />
+            </div>
 
-                </>
-              }
-              name='loanAmount'
-              type="number"
-              val={loanAmount}
-              changeCallback={this.handleInputChange}
-              placeholder='Enter loan amount'
-            />
+            <div className='form-group'>
+              <label className='form-label'>
+                <i className="bi bi-shield-lock me-2"></i>
+                Collateral
+              </label>
+              <InputField
+                name='collateral'
+                val={collateral}
+                changeCallback={this.handleInputChange}
+                placeholder='Item being used as collateral'
+              />
+            </div>
+
+            <div className='form-group'>
+              <label className='form-label'>
+                <i className="bi bi-geo-alt-fill me-2"></i>
+                Location
+              </label>
+              <InputField
+                name='location'
+                val={location}
+                changeCallback={this.handleInputChange}
+                placeholder='Your current location'
+              />
+            </div>
           </div>
-          <div className='mb-3'>
-            <InputField
-              label={<><i className="bi bi-house me-2"></i>Collateral:</>}
-              name='collateral'
-              val={collateral}
-              changeCallback={this.handleInputChange}
-              placeholder='What is your collateral'
-            />
-          </div>
-          <div className='mb-3'>
-            <InputField
-              label={<><i className="bi bi-geo-alt me-2"></i>Location:</>}
-              name='location'
-              val={location}
-              changeCallback={this.handleInputChange}
-              placeholder='Enter your location'
-            />
-          </div>
-          <div className='d-flex flex-column flex-sm-row justify-content-between'>
+
+          <div className='form-actions'>
             <button 
               type='submit' 
-              className='btn btn-primary btn-lg mb-2 mb-sm-0' 
+              className='btn-submit'
               disabled={isLoading || !numWeeks.value || !collateral || !loanAmount || !location}
             >
               {isLoading ? (
                 <>
-                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                  {this.props.editMode ? 'Saving Changes...' : 'Applying...'}
+                  <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Processing...
                 </>
               ) : (
                 <>
-                  <i className="bi bi-send me-2"></i>
-                  {this.props.editMode ? 'Save Changes' : 'Apply'}
+                  <i className="bi bi-send-check me-2"></i>
+                  {this.props.editMode ? 'Save Changes' : 'Submit Application'}
                 </>
               )}
             </button>
 
-            <div 
-              className='btn btn-info btn-lg d-flex align-items-center justify-content-center'
+            <button
+              type='button'
+              className='btn-secondary'
               onClick={this.props.onClose}
               disabled={isLoading} 
             >
-              <i className={`bi ${this.props.discount ? 'bi-x-circle-fill' : 'bi-info-circle'}  me-2`}></i>
-              {this.props.discount ? 'Close' : 'My Applied Loan'}
-            </div>
+              <i className={`bi ${this.props.discount ? 'bi-x-lg' : 'bi-clipboard-check'} me-2`}></i>
+              {this.props.discount ? 'Cancel' : 'View Applications'}
+            </button>
           </div>
         </form>
       </div>

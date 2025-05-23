@@ -5,17 +5,23 @@ import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import jsPDF from 'jspdf';
 import AgreementInfo from './agreementDocument';
-
+import { 
+  FiDollarSign, FiClock, FiCalendar, FiUser, FiFileText, 
+  FiDownload, FiSearch, FiTrash2, FiEdit2, FiRepeat, 
+  FiMail, FiCreditCard, FiAlertCircle
+} from 'react-icons/fi';
+import './displayLoans.css';
 
 class DisplayUnclearedLoans extends Component {
   constructor(props) {
     super(props);
-
     this.state = {
       loans: this.props.loans,
       searchTerm: '',
-      loadDetails: {},
-      showAgreementDoc: false
+      loanDetails: {},
+      showAgreementDoc: false,
+      expandedLoanId: null,
+      sortConfig: { key: 'endDate', direction: 'asc' }
     };
   }
 
@@ -25,17 +31,32 @@ class DisplayUnclearedLoans extends Component {
     }
   }
 
-  setLoanDetails = (loanDetails={}) => {
-    this.setState({loanDetails}, this.toggleAgreementDoc);
+  setLoanDetails = (loanDetails = {}) => {
+    this.setState({ loanDetails }, this.toggleAgreementDoc);
   }
 
   toggleAgreementDoc = () => {
-    this.setState({showAgreementDoc: !this.state.showAgreementDoc});
+    this.setState({ showAgreementDoc: !this.state.showAgreementDoc });
   }
 
   handleSearch = (event) => {
-    const { value } = event.target;
-    this.setState({ searchTerm: value });
+    this.setState({ searchTerm: event.target.value });
+  };
+
+  toggleExpandLoan = (loanId) => {
+    this.setState(prevState => ({
+      expandedLoanId: prevState.expandedLoanId === loanId ? null : loanId
+    }));
+  };
+
+  handleSort = (key) => {
+    this.setState(prevState => {
+      let direction = 'asc';
+      if (prevState.sortConfig.key === key && prevState.sortConfig.direction === 'asc') {
+        direction = 'desc';
+      }
+      return { sortConfig: { key, direction } };
+    });
   };
 
   handleDeleteLoan = async (loanId) => {
@@ -46,284 +67,488 @@ class DisplayUnclearedLoans extends Component {
       showCancelButton: true,
       confirmButtonText: 'Yes, delete it!',
       cancelButtonText: 'Cancel',
-      reverseButtons: true
+      reverseButtons: true,
+      background: 'var(--card-bg)',
+      color: 'var(--text)'
     });
 
     if (result.isConfirmed) {
       try {
         const response = await axios.delete('/api/deleteLoan', { data: { loanId } });
-        Swal.fire('Deleted!', response.data.message, 'success');
+        Swal.fire({
+          title: 'Deleted!',
+          text: response.data.message,
+          icon: 'success',
+          background: 'var(--card-bg)',
+          color: 'var(--text)'
+        });
         this.props.fetchActiveLoans();
       } catch (error) {
         console.error('Error deleting loan:', error);
-        Swal.fire('Error!', 'Failed to delete the loan. Please try again later', 'error');
+        Swal.fire({
+          title: 'Error!',
+          text: 'Failed to delete the loan. Please try again later',
+          icon: 'error',
+          background: 'var(--card-bg)',
+          color: 'var(--text)'
+        });
       }
-    }
-  };
-
-  handlerReminder = async (loanId) => {
-    try {
-      await axios.post('/api/sendSMS', { data: loanId });
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-
-  renderTimeDetails = (loan) => {
-    if (loan.timeRemaining.days || loan.timeRemaining.hours || loan.timeRemaining.minutes) {
-      return `${loan.timeRemaining.days} ${loan.timeRemaining.days > 1 ? 'Days' : 'Day'}, ${loan.timeRemaining.hours} ${loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'}, ${loan.timeRemaining.minutes} ${loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}`;
     }
   };
 
   handleRenew = async (loanId) => {
     try {
-      // Step 1: Inform the user about the operation consequences
       const result = await Swal.fire({
         title: 'Confirm Loan Renewal',
-        text: 'This operation will clear the current loan, and a new loan with identical details will be created. Do you wish to proceed?',
+        text: 'This operation will clear the current loan and create a new identical loan.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Yes, Renew Loan',
         cancelButtonText: 'Cancel',
+        background: 'var(--card-bg)',
+        color: 'var(--text)'
       });
-  
-      // Step 2: If the user confirms, send the request to renew the loan
+
       if (result.isConfirmed) {
         await axios.post('/api/renewLoan', { loanId });
-  
-        // Step 3: Notify the user of success
         Swal.fire({
           icon: 'success',
           title: 'Loan Renewed',
-          text: 'The loan has been successfully renewed. A new loan with identical details has been created.',
+          text: 'The loan has been successfully renewed.',
+          background: 'var(--card-bg)',
+          color: 'var(--text)'
         });
+        this.props.fetchActiveLoans();
       }
-      this.props.fetchActiveLoans();
     } catch (error) {
       console.error(error);
-      // Step 4: Notify the user of any errors
       Swal.fire({
         icon: 'error',
         title: 'Operation Failed',
-        text: 'An unknown error occurred while attempting to renew this loan. Please try again later.',
+        text: 'An error occurred while renewing this loan.',
+        background: 'var(--card-bg)',
+        color: 'var(--text)'
       });
     }
   };
-  
 
   generatePDF = () => {
     const { loans } = this.state;
     const doc = new jsPDF();
+    
+    // Set document properties
+    doc.setProperties({
+      title: 'Active Loans Report',
+      subject: 'Loan Management System Report',
+      author: 'Loan Management System',
+      keywords: 'loans, report, financial',
+      creator: 'Loan Management System'
+    });
   
-    // Set title
-    doc.setFontSize(18);
-    doc.text('Active Loans Report', 14, 22);
-  
-    // Add generation date
-    doc.setFontSize(12);
+    // Add header with logo and title
+    doc.setFontSize(20);
+    doc.setTextColor(40, 53, 147); // Dark blue
+    doc.setFont(undefined, 'bold');
+    doc.text('ACTIVE LOANS REPORT', 105, 20, { align: 'center' });
+    
+    // Add generation info
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100); // Gray
     doc.text(`Generated on: ${formatDate(new Date().toLocaleString())}`, 14, 30);
+    doc.text(`Total Loans: ${loans.length}`, 180, 30, { align: 'right' });
   
-    // Define initial position
+    // Set initial position
     let yOffset = 40;
     const pageWidth = doc.internal.pageSize.width;
     const pageHeight = doc.internal.pageSize.height;
-  
-    // Define card dimensions and padding
     const cardWidth = pageWidth - 28;
-    const cardHeight = (pageHeight - 60) / 2; // Two cards per page
-    const cardPadding = 10; // Padding at the bottom of each card
-    const padding = 10; // Padding inside the card
+    const cardHeight = 50; // More compact cards
+    const cardPadding = 8;
   
+    // Add summary statistics
+    const totalAmount = loans.reduce((sum, loan) => sum + loan.loanAmount, 0);
+    const totalBalance = loans.reduce((sum, loan) => sum + loan.balance, 0);
+    
+    doc.setFontSize(11);
+    doc.setTextColor(40, 53, 147);
+    doc.text('Summary Statistics:', 14, yOffset);
+    yOffset += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Total Loan Amount: ${formatCurrency(totalAmount)}`, 20, yOffset);
+    doc.text(`Total Outstanding: ${formatCurrency(totalBalance)}`, 100, yOffset);
+    yOffset += 15;
+  
+    // Loan cards
     loans.forEach((loan, index) => {
-        if (yOffset + cardHeight > pageHeight) { // Check if the card fits on the current page
-            doc.addPage();
-            yOffset = 20;
-        }
-  
-        // Draw card container
-        doc.setDrawColor(0, 0, 0);
-        doc.setLineWidth(0.5);
-        doc.roundedRect(14, yOffset, cardWidth, cardHeight, 5, 5);
-  
-        // Add customer details with padding
-        doc.setFontSize(14);
-        doc.text(`Customer: ${loan.customerName}`, 20, yOffset + padding + 0);
-        doc.text(`Loan ID: ${loan.loanId}`, 20, yOffset + padding + 10);
-  
-        // Add other loan details with keys in bold
-        doc.setFontSize(10);
-        doc.setFont(undefined, 'bold'); // Set font to bold for keys
-        doc.text('Username: ', 20, yOffset + padding + 20);
-        doc.setFont(undefined, 'normal'); // Set font back to normal for values
-        doc.text(loan.customerId, 60, yOffset + padding + 20);
-
-        doc.setFont(undefined, 'bold');
-        doc.text('Loan Amount: ', 20, yOffset + padding + 30);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatCurrency(loan.loanAmount), 60, yOffset + padding + 30);
-        // Combine Loan Amount, Loan Type, and Duration on one line
-        doc.setFont(undefined, 'bold');
-        doc.text('Loan Type: ', 20, yOffset + padding + 40);
-        doc.setFont(undefined, 'normal');
-        doc.text(loan.loanTypeName, 60, yOffset + padding + 40);
-  
-        doc.setFont(undefined, 'bold');
-        doc.text(' |  Duration: ', 80, yOffset + padding + 40);
-        doc.setFont(undefined, 'normal');
-        doc.text(`${loan.numWeeks} weeks`, 101, yOffset + padding + 40);
-
-        doc.setFont(undefined, 'bold');
-        doc.text('  |  Interest Rate: ', 120, yOffset + padding + 40);
-        doc.setFont(undefined, 'normal');
-        doc.text(`${loan.interestRate}%`, 149, yOffset + padding + 40);
+      // Add new page if needed
+      if (yOffset + cardHeight > pageHeight - 20) {
+        doc.addPage();
+        yOffset = 20;
         
+        // Add header on new pages
+        doc.setFontSize(12);
+        doc.setTextColor(100, 100, 100);
+        doc.text('Active Loans Report (continued)', 105, 15, { align: 'center' });
+        doc.text(`Page ${doc.internal.getNumberOfPages()}`, 195, 15, { align: 'right' });
+        yOffset = 25;
+      }
   
-        doc.setFont(undefined, 'bold');
-        doc.text('Return Amount: ', 20, yOffset + padding + 50);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatCurrency(loan.returnAmount), 60, yOffset + padding + 50);
-  
-        doc.setFont(undefined, 'bold');
-        doc.text('Amount Paid: ', 20, yOffset + padding + 60);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatCurrency(loan.amountPaid), 60, yOffset + padding + 60);
-  
-        // Balance and Collateral
-        doc.setFont(undefined, 'bold');
-        doc.text('Balance: ', 20, yOffset + padding + 70);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatCurrency(loan.balance), 60, yOffset + padding + 70);
-  
-        doc.setFont(undefined, 'bold');
-        doc.text('Collateral: ', 20, yOffset + padding + 80);
-        doc.setFont(undefined, 'normal');
-        doc.text(loan.collateral, 60, yOffset + padding + 80);
-  
-        // Add Start and End Dates
-        doc.setFont(undefined, 'bold');
-        doc.text('Start Date: ', 20, yOffset + padding + 90);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatDate(loan.startDate), 60, yOffset + padding + 90);
-  
-        doc.setFont(undefined, 'bold');
-        doc.text('End Date: ', 20, yOffset + padding + 100);
-        doc.setFont(undefined, 'normal');
-        doc.text(formatDate(loan.endDate), 60, yOffset + padding + 100);
-  
-        doc.setFont(undefined, 'bold');
-        doc.text('Issued By: ', 20, yOffset + padding + 107);
-        doc.setFont(undefined, 'normal');
-        doc.text(loan.handlerName, 60, yOffset + padding + 107);
-  
-        // Adjust yOffset for the next card
-        yOffset += cardHeight + cardPadding;
+      // Card styling
+      doc.setDrawColor(200, 200, 200); // Light gray border
+      doc.setFillColor(245, 245, 245); // Light gray background
+      doc.roundedRect(14, yOffset, cardWidth, cardHeight, 3, 3, 'FD'); // Filled rounded rectangle
+      
+      // Set text styles for headers
+      doc.setFontSize(11);
+      doc.setTextColor(40, 53, 147); // Dark blue
+      doc.setFont(undefined, 'bold');
+      
+      // Customer name and loan ID (top row)
+      doc.text(loan.customerName, 20, yOffset + 8);
+      doc.text(`ID: ${loan.loanId}`, 180, yOffset + 8, { align: 'right' });
+      
+      // Main content (2 columns)
+      const col1 = 20;
+      const col2 = 100;
+      const lineHeight = 7;
+      let contentY = yOffset + 18;
+      
+      // Reset text style for content
+      doc.setFontSize(9);
+      doc.setTextColor(0, 0, 0);
+      doc.setFont(undefined, 'normal');
+      
+      // Column 1
+      doc.text(`Username: ${loan.customerId}`, col1, contentY);
+      doc.text(`Amount: ${formatCurrency(loan.loanAmount)}`, col1, contentY + lineHeight);
+      doc.text(`Paid: ${formatCurrency(loan.amountPaid)}`, col1, contentY + lineHeight * 2);
+      
+      // Column 2
+      doc.text(`Type: ${loan.loanTypeName}`, col2, contentY);
+      doc.text(`Duration: ${loan.numWeeks} weeks`, col2, contentY + lineHeight);
+      doc.text(`Interest: ${loan.interestRate}%`, col2, contentY + lineHeight * 2);
+      
+      // Bottom row (full width)
+      contentY = yOffset + cardHeight - 8;
+      doc.text(`Start: ${formatDate(loan.startDate)}`, col1, contentY);
+      doc.text(`End: ${formatDate(loan.endDate)}`, col1 + 60, contentY);
+      
+      // Status indicator
+      const statusColor = loan.status.toLowerCase() === 'active' ? [198, 40, 40] : [46, 125, 50];
+      doc.setTextColor(...statusColor);
+      doc.text(`Status: ${loan.status}`, 180, contentY, { align: 'right' });
+      
+      // Reset color for next card
+      doc.setTextColor(0, 0, 0);
+      
+      yOffset += cardHeight + cardPadding;
     });
   
-    // Save the PDF
-    doc.save('Active_Loans_Report.pdf');
-};
-
-
-  
-
-  render() {
-    const { searchTerm, loans, showAgreementDoc, loanDetails } = this.state;
-    const filteredLoans = loans.filter((loan) => {
-      const customerName = loan.customerName || '';
-      const customerId = loan.customerId || '';
-      const loanId = loan.loanId.toString();
-      return customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        customerId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        loanId.includes(searchTerm);
-    });
-
-    if(showAgreementDoc){
-      return <AgreementInfo loanDetails={loanDetails} onClose={this.toggleAgreementDoc}/>
+    // Add footer to each page
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Confidential - Xander Creditors', 105, 287, { align: 'center' });
+      doc.text(`Page ${i} of ${pageCount}`, 195, 287, { align: 'right' });
     }
   
+    // Save the PDF
+    doc.save(`Active_Loans_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+  };
+
+  render() {
+    const { searchTerm, loans, showAgreementDoc, loanDetails, expandedLoanId, sortConfig } = this.state;
+
+    const filteredLoans = loans
+      .filter(loan => {
+        const searchLower = searchTerm.toLowerCase();
+        return (
+          loan.customerName.toLowerCase().includes(searchLower) ||
+          loan.customerId.toLowerCase().includes(searchLower) ||
+          loan.loanId.toString().includes(searchLower)
+        );
+      })
+      .sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
+          return sortConfig.direction === 'asc' ? -1 : 1;
+        }
+        if (a[sortConfig.key] > b[sortConfig.key]) {
+          return sortConfig.direction === 'asc' ? 1 : -1;
+        }
+        return 0;
+      });
+
+    if (showAgreementDoc) {
+      return <AgreementInfo loanDetails={loanDetails} onClose={this.toggleAgreementDoc} />;
+    }
+
     return (
-      <div className="container mt-4">
-        <h2 className="text-center mb-4 --bg-themed p-2"> {loans.length} Active Loan(s)</h2>
-        <div className="d-flex justify-content-end mb-3">
-          <button className="btn btn-primary" onClick={this.generatePDF}>
-            <i className="bi bi-file-earmark-pdf me-1"></i> Download PDF
-          </button>
+      <div className="loan-dashboard">
+        {/* Header */}
+        <header className="dashboard-header">
+          <div className="header-content">
+            <h1>
+              <FiDollarSign className="header-icon text-white border rounded-1 p-1" />
+              Loan Management
+            </h1>
+            <p className='text-white'>Track and manage all active loans</p>
+          </div>
+          <div className="header-accent"></div>
+        </header>
+
+        {/* Control Panel */}
+        <div className="control-panel glass-card">
+          <div className="search-container">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Search loans..."
+              value={searchTerm}
+              onChange={this.handleSearch}
+            />
+          </div>
+
+          <div className="action-buttons">
+            <button className="action-btn primary" onClick={this.generatePDF}>
+              <FiDownload /> Export PDF
+            </button>
+          </div>
+
+          <div className="sort-options">
+            <span>Sort by:</span>
+            <button 
+              className={`sort-btn ${sortConfig.key === 'endDate' ? 'active' : ''}`}
+              onClick={() => this.handleSort('endDate')}
+            >
+              Due Date {sortConfig.key === 'endDate' && (
+                sortConfig.direction === 'asc' ? '↑' : '↓'
+              )}
+            </button>
+            <button 
+              className={`sort-btn ${sortConfig.key === 'balance' ? 'active' : ''}`}
+              onClick={() => this.handleSort('balance')}
+            >
+              Balance {sortConfig.key === 'balance' && (
+                sortConfig.direction === 'desc' ? '↑' : '↓'
+              )}
+            </button>
+          </div>
         </div>
-  
-        <div className="mb-4">
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search by customer name, username, or loan ID..."
-            value={searchTerm}
-            onChange={this.handleSearch}
-          />
+
+        {/* Stats Summary */}
+        <div className="stats-summary">
+          <div className="stat-card">
+            <div className="stat-value">{loans.length}</div>
+            <div className="stat-label">Active Loans</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{formatCurrency(loans.reduce((sum, loan) => sum + loan.loanAmount, 0))}</div>
+            <div className="stat-label">Total Lent</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{formatCurrency(loans.reduce((sum, loan) => sum + loan.balance, 0))}</div>
+            <div className="stat-label">Outstanding</div>
+          </div>
         </div>
-  
-        <div className="row">
+
+        {/* Loans Grid */}
+        <div className="loans-grid">
           {filteredLoans.length === 0 ? (
-            <div className="col-12 text-center --bg-themed p-2">
-              <p>No active loans available.</p>
+            <div className="empty-state glass-card">
+              <div className="empty-content">
+                <FiDollarSign className="empty-icon" />
+                <h3>No active loans found</h3>
+                <p>Try adjusting your search criteria</p>
+              </div>
             </div>
           ) : (
-            filteredLoans.map((loan) => (
-              <div key={loan.loanId} className="col-md-12 mb-4 p-0">
-                <div className="card --bg-themed">
-                  <div className="card-body">
-                    <div className='container p-0 d-flex justify-content-between align-items-center  bb-thin mb-2'>
-                      <div className="card-title text-primary h5">{loan.customerName}</div>
-                      <span className='btn btn-primary mb-2'
-                      onClick={() => this.setLoanDetails({
-                        clientName: loan.customerName,
-                        clientUsername: loan.customerId,
-                        loanAmount: loan.loanAmount,
-                        returnAmount: loan.returnAmount,
-                        interestRate: loan.interestRate,
-                        loanGrantDate: loan.startDate,
-                        duration: loan.numWeeks,
-                        returnDate: loan.endDate
-                      })}
-                      ><i className='bi bi-file-earmark-text'></i></span>
-                    </div>
-                    <p className="card-text mb-2"><strong>Username: </strong> {loan.customerId}</p>
-                    <p className="card-text mb-2"><strong>Loan Amount: </strong> {formatCurrency(loan.loanAmount)}</p>
-                    <p className="card-text mb-2"><strong>Loan Type: </strong> {loan.loanTypeName}</p>
-                    <p className="card-text mb-2"><strong>Duration: </strong> {loan.numWeeks} weeks</p>
-                    <p className="card-text mb-2"><strong>Interest Rate: </strong> {loan.interestRate}%</p>
-                    <p className="card-text mb-2"><strong>Return Amount: </strong> {formatCurrency(loan.returnAmount)}</p>
-                    <p className="card-text mb-2"><strong>Amount Paid: </strong> {formatCurrency(loan.amountPaid)}</p>
-                    <p className="card-text mb-2"><strong>Balance: </strong> {formatCurrency(loan.balance)}</p>
-                    <p className="card-text mb-4"><strong>Collateral: </strong> {loan.collateral}</p>
-                    <p className="card-text mb-2"><strong>Start Date: </strong> {formatDate(loan.startDate)}</p>
-                    <p className="card-text mb-2"><strong>End Date: </strong> {formatDate(loan.endDate)}</p>
-                    <p className="card-text mb-2"><strong>Time Remaining: </strong> 
-                      <span className={`${loan.timeRemaining.days > 4 ? 'text-success' : 'text-danger'}`}>
-                        {loan.timeRemaining.days} {loan.timeRemaining.days > 1 ? 'Days' : 'Day'} : {loan.timeRemaining.hours} {loan.timeRemaining.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeRemaining.minutes} {loan.timeRemaining.minutes > 1 ? 'Mins' : 'Min'}
+            filteredLoans.map(loan => (
+              <div 
+                key={loan.loanId} 
+                className={`loan-card ${expandedLoanId === loan.loanId ? 'expanded' : ''}`}
+              >
+                <div className="card-gradient"></div>
+                
+                {/* Loan Header */}
+                <div 
+                  className="loan-header"
+                  onClick={() => this.toggleExpandLoan(loan.loanId)}
+                >
+                  <div className="loan-meta">
+                    <h3>{loan.customerName}</h3>
+                    <div className="loan-tags">
+                      <span className={`loan-tag ${loan.status.toLowerCase()}`}>
+                        {loan.status}
                       </span>
-                    </p>
-                    <p className="card-text mb-2"><strong>Status: </strong> <span className={`badge ${loan.status.toLowerCase() === 'pending' || loan.status.toLowerCase() === 'active' ? 'text-bg-success' : 'text-bg-danger'}`}>{loan.status}</span></p>
-                    <p className="card-text mb-2"><strong>Issued By: </strong> {loan.handlerName}</p>
-                    <p className="card-text mb-2"><strong>Loan_ID: </strong> {loan.loanId}</p>
-                    <div className="d-flex flex-column flex-md-row justify-content-end">
-                      <button className="btn btn-success mb-2 mb-md-0 me-md-2" onClick={() => this.props.triggerRepaymentForm(loan.loanId)}>
-                        <i className="bi bi-cash-stack me-1"></i> Repayment
+                      <span className="loan-id">#{loan.loanId}</span>
+                    </div>
+                  </div>
+
+                  <div className="loan-amounts">
+                    <div className="amount-display">
+                      <span className="amount-label">Loan</span>
+                      <span className="amount-value">{formatCurrency(loan.loanAmount)}</span>
+                    </div>
+                    <div className="amount-display">
+                      <span className="amount-label">Balance</span>
+                      <span className="amount-value">{formatCurrency(loan.balance)}</span>
+                    </div>
+                  </div>
+
+                  <button 
+                    className={`expand-btn ${expandedLoanId === loan.loanId ? 'expanded' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      this.toggleExpandLoan(loan.loanId);
+                    }}
+                  >
+                    {expandedLoanId === loan.loanId ? '▲' : '▼'}
+                  </button>
+                </div>
+
+                {/* Expanded Details */}
+                {expandedLoanId === loan.loanId && (
+                  <div className="loan-details">
+                    <div className="detail-grid">
+                      {/* Column 1 */}
+                      <div className="detail-item">
+                        <FiUser className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Username</span>
+                          <p className="detail-value">{loan.customerId}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiFileText className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Loan Type</span>
+                          <p className="detail-value">{loan.loanTypeName}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiClock className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Duration</span>
+                          <p className="detail-value">{loan.numWeeks} weeks</p>
+                        </div>
+                      </div>
+
+                      {/* Column 2 */}
+                      <div className="detail-item">
+                        <FiDollarSign className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Return Amount</span>
+                          <p className="detail-value">{formatCurrency(loan.returnAmount)}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiCreditCard className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Amount Paid</span>
+                          <p className="detail-value">{formatCurrency(loan.amountPaid)}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiAlertCircle className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Collateral</span>
+                          <p className="detail-value">{loan.collateral}</p>
+                        </div>
+                      </div>
+
+                      {/* Column 3 */}
+                      <div className="detail-item">
+                        <FiCalendar className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Start Date</span>
+                          <p className="detail-value">{formatDate(loan.startDate)}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiCalendar className="detail-icon" />
+                        <div>
+                          <span className="detail-label">End Date</span>
+                          <p className="detail-value">{formatDate(loan.endDate)}</p>
+                        </div>
+                      </div>
+
+                      <div className="detail-item">
+                        <FiClock className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Time Remaining</span>
+                          <p className={`detail-value ${loan.timeRemaining.days > 4 ? 'text-success' : 'text-danger'}`}>
+                            {loan.timeRemaining.days}d {loan.timeRemaining.hours}h {loan.timeRemaining.minutes}m
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="action-buttons">
+                      <button 
+                        className="action-btn primary"
+                        onClick={() => this.props.triggerRepaymentForm(loan.loanId)}
+                      >
+                        <FiDollarSign /> Repayment
                       </button>
-                      <button className="btn btn-success mb-2 mb-md-0 me-md-2" onClick={() => this.props.triggerReminderForm(loan.customerName, loan.customerId)}>
-                        <i className="bi bi-envelope me-1"></i> Remind
+                      <button 
+                        className="action-btn secondary"
+                        onClick={() => this.props.triggerReminderForm(loan.customerName, loan.customerId)}
+                      >
+                        <FiMail /> Remind
                       </button>
-                      <button className="btn btn-primary mb-2 mb-md-0 me-md-2" onClick={() => this.handleRenew(loan.loanId)}>
-                        <i className="bi bi-arrow-repeat me-1"></i> Renew
+                      <button 
+                        className="action-btn success"
+                        onClick={() => this.handleRenew(loan.loanId)}
+                      >
+                        <FiRepeat /> Renew
                       </button>
-                      <button className="btn btn-danger mb-2 mb-md-0 me-md-2" onClick={() => this.handleDeleteLoan(loan.loanId)}>
-                        <i className="bi bi-trash me-1"></i> Delete
+                      <button 
+                        className="action-btn warning"
+                        onClick={() => this.props.triggerLoansForm(
+                          loan.loanId, 
+                          loan.customerId, 
+                          loan.collateral, 
+                          loan.customerName, 
+                          loan.loanAmount, 
+                          loan.numWeeks
+                        )}
+                      >
+                        <FiEdit2 /> Edit
                       </button>
-                      <button className="btn btn-warning mb-2 mb-md-0" onClick={() => this.props.triggerLoansForm(loan.loanId, loan.customerId, loan.collateral, loan.customerName, loan.loanAmount, loan.numWeeks)}>
-                        <i className="bi bi-pencil me-1"></i> Edit
+                      <button 
+                        className="action-btn danger"
+                        onClick={() => this.handleDeleteLoan(loan.loanId)}
+                      >
+                        <FiTrash2 /> Delete
+                      </button>
+                      <button 
+                        className="action-btn info"
+                        onClick={() => this.setLoanDetails({
+                          clientName: loan.customerName,
+                          clientUsername: loan.customerId,
+                          loanAmount: loan.loanAmount,
+                          returnAmount: loan.returnAmount,
+                          interestRate: loan.interestRate,
+                          loanGrantDate: loan.startDate,
+                          duration: loan.numWeeks,
+                          returnDate: loan.endDate
+                        })}
+                      >
+                        <FiFileText /> Agreement
                       </button>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             ))
           )}
@@ -331,7 +556,6 @@ class DisplayUnclearedLoans extends Component {
       </div>
     );
   }
-  
 }
 
 export default DisplayUnclearedLoans;

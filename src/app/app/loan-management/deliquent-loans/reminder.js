@@ -1,5 +1,5 @@
 'use client';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
 import axios from 'axios';
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';

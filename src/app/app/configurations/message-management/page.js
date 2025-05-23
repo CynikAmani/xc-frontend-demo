@@ -4,6 +4,7 @@ import MessageForm from './messageForm'; // Ensure this file is correctly import
 import DisplayMessages from './displayMessages';
 import axios from 'axios';
 import { BeatLoader } from 'react-spinners';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class MessageManagement extends Component {
   constructor(props) {
@@ -66,9 +67,7 @@ class MessageManagement extends Component {
 
     if (loading) {
       return (
-            <div className="loading-spinner mt-5 d-flex justify-content-center">
-              <BeatLoader color="darkblue" loading={loading} size={50} />
-            </div>
+            <DollarWaveLoader />
       )
     }
     

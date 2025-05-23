@@ -1,9 +1,9 @@
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
+import InputField from '../../../../util/inputField';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 
 class RepaymentForm extends Component {
   constructor(props) {

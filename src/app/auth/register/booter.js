@@ -1,15 +1,20 @@
-// ServerBootingAnimation.js
-import React from 'react';
+import React, { Component } from 'react';
+import './ServerBootingAnimation.css';
 
-const ServerBootingAnimation = () => {
-  return (
-    <div className="server-booting-animation d-flex flex-column align-items-center mt-4">
-      <div className="spinner-border text-primary" role="status">
-        <span className="visually-hidden">Booting...</span>
+class ServerBootingAnimation extends Component {
+  render() {
+    return (
+      <div className="server-booting-animation d-flex flex-column align-items-center sys-name">
+        <div className="dollar-wave-loader">
+          {'$$$$$$'.split('').map((char, i) => (
+            <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>
+              {char}
+            </span>
+          ))}
+        </div>
       </div>
-      <p className="mt-3 text-center --bg-themed">Initializing application...</p>
-    </div>
-  );
-};
+    );
+  }
+}
 
 export default ServerBootingAnimation;

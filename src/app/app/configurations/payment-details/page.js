@@ -4,7 +4,7 @@ import PaymentDetailsForm from './paymentDetailsForm';
 import DisplayPaymentDetails from './displayPaymentDetails';
 import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
-import { BeatLoader } from 'react-spinners';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class PaymentDetails extends Component {
   constructor(props) {
@@ -72,9 +72,7 @@ class PaymentDetails extends Component {
 
     if (loading) {
       return (
-            <div className="loading-spinner mt-5 d-flex justify-content-center">
-              <BeatLoader color="darkblue" loading={loading} size={50} />
-            </div>
+            <DollarWaveLoader />
       )
     }
 

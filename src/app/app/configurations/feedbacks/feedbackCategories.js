@@ -145,7 +145,7 @@ class FeedbackCategoryManager extends Component {
     }
 
     return (
-      <div className="container mt-2">
+      <div className="container mt-4">
         <div className="container d-flex justify-content-end mb-2">
           <span
             className="btn btn-sm btn-outline-primary"
@@ -290,6 +290,16 @@ class FeedbackCategoryManager extends Component {
               </div>
             )}
           </div>
+
+          <div className="container d-flex justify-content-end mb-2">
+          <span
+            className="btn btn-sm w-100 btn-outline-danger"
+            onClick={this.props.onClose}
+          >
+            <i className="bi bi-x-circle-fill"></i> Close
+          </span>
+        </div>
+          
         </div>
       </div>
     );

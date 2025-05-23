@@ -5,6 +5,7 @@ import axios from 'axios';
 import './init.css';
 import ContactSection from './contactSection';
 import Advert from './advert';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
 
@@ -30,7 +31,9 @@ class LandingPage extends Component {
       currentImageIndex: 0,
       transitionStyle: { opacity: 1 }, // Transition state for fade effect
       images: [],
-      advertUrl: null
+      advertUrl: null,
+
+      isLoading: true
     };
     this.images = [
       '/icons/logo.png',
@@ -38,12 +41,20 @@ class LandingPage extends Component {
     this.sliderInterval = null;
   }
 
-  componentDidMount() {
-    this.getSystemAttributes();
-    this.fetchInterestRates();
-    this.getAboutInfo(); // Fetch brand and contact info
-    this.getBrandImages();
+
+  async componentDidMount() {
+    try {
+      await Promise.all([
+        this.getSystemAttributes(),
+        this.fetchInterestRates(),
+        this.getAboutInfo(),
+        this.getBrandImages()
+      ]);
+    } finally {
+      this.setState({ isLoading: false });
+    }
   }
+  
 
   componentWillUnmount() {
     clearInterval(this.sliderInterval);
@@ -155,6 +166,10 @@ class LandingPage extends Component {
         width: '100%',                   // Ensures the container takes the full width
         height: '100vh',                 // Ensures the container takes the full height of the viewport
       };
+
+      if (this.state.isLoading) {
+        return <DollarWaveLoader />
+      }      
 
       
     return (

@@ -5,8 +5,8 @@ import axios from 'axios';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
 import './style.css'; 
-import { BeatLoader } from 'react-spinners'; 
 import NoLoanRecords from './noLoanRecords';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class DisplayLoanApplications extends Component {
 
@@ -44,11 +44,7 @@ class DisplayLoanApplications extends Component {
     const { loanApplications, showForm, loading } = this.props;
 
     if (loading) {
-      return (
-        <div className="d-flex justify-content-center mt-5" style={{ height: '100vh' }}>
-          <BeatLoader color="#123abc" loading={loading} size={50} />
-        </div>
-      );
+      return <DollarWaveLoader />;
     }
 
     if (showForm) {
@@ -60,55 +56,121 @@ class DisplayLoanApplications extends Component {
     }
 
     return (
-      <div className="container mb-5 pb-5">
-        <div className="row">
+      <div className="loan-applications-container">
+        <div className="loan-applications-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+  <h2 className="loan-applications-title d-flex align-items-center mb-2 mb-md-0">
+    <i className="bi bi-file-earmark-text-fill me-2"></i>
+    My Loan Applications
+  </h2>
+  <div className="loan-applications-count">
+    {loanApplications.length} {loanApplications.length === 1 ? 'Application' : 'Applications'}
+  </div>
+</div>
+
+
+        <div className="loan-applications-grid">
           {loanApplications.map((application, index) => (
-            <div key={application.id} className="col-lg-4 col-md-6 col-sm-12 my-3">
-              <div className="--card shadow-lg loan-application-card --bg-themed">
-                <div className="--card-body">
-                  <div className="--card-title h5 bb-thin pt-2 pb-2">
-                    <i className="bi bi-file-earmark-text me-2"></i>
-                    Loan Application: {index + 1}/{loanApplications.length}
-                  </div>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-cash me-2"></i>Amount:</strong> {formatCurrency(application.loanAmount)}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-calendar me-2"></i>Duration:</strong> {application.numWeeks} {application.numWeeks > 1 ? 'weeks' : 'week'}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-credit-card me-2"></i>Loan Type:</strong> {application.loanType}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-percent me-2"></i>Interest Rate:</strong> {application.interestRate - application.discount}%  {application.discount ? '[ ' + application.discount + '% discount from ' + application.interestRate + '% 🎉🥂 ]' :  ''} 
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-cash-stack me-2"></i>Return Amount:</strong> {formatCurrency(this.calculateReturnAmount(application.loanAmount, application.interestRate - application.discount))}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-house me-2"></i>Collateral:</strong> {application.collateral}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-calendar-date me-2"></i>Date Applied:</strong> {formatDate(application.dateApplied)}
-                  </p>
-                  <p className="--card-text mb-2 ml-2">
-                    <strong><i className="bi bi-calendar-date me-2"></i>Location:</strong> {application.location}
-                  </p>
-                  <div className="container mb-2 d-flex justify-content-between">
-                    <button
-                      className="btn btn-warning btn-sm mb-2"
-                      onClick={() => this.handleEdit(application.id, application.loanAmount, application.collateral, application.location, application.numWeeks)}
-                    >
-                      <i className="bi bi-pencil me-2"></i>Edit
-                    </button>
-                    <button
-                      className="btn btn-danger btn-sm mb-2"
-                      onClick={() => this.handleDelete(application.id)}
-                    >
-                      <i className="bi bi-trash me-2"></i>Delete
-                    </button>
+            <div key={application.id} className="loan-application-card">
+              <div className="loan-application-header">
+                <div className="loan-application-number">
+                  Application #{index + 1}
+                </div>
+                <div className="loan-application-date">
+                  <i className="bi bi-calendar-check me-1"></i>
+                  {formatDate(application.dateApplied)}
+                </div>
+              </div>
+
+              <div className="loan-application-body">
+                <div className="loan-application-amount">
+                  <div className="loan-amount-label">Loan Amount</div>
+                  <div className="loan-amount-value">
+                    {formatCurrency(application.loanAmount)}
                   </div>
                 </div>
+
+                <div className="loan-application-details">
+                  <div className="loan-detail-item">
+                    <i className="bi bi-clock-history loan-detail-icon"></i>
+                    <div>
+                      <div className="loan-detail-label">Duration</div>
+                      <div className="loan-detail-value">
+                        {application.numWeeks} {application.numWeeks > 1 ? 'weeks' : 'week'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="loan-detail-item">
+                    <i className="bi bi-percent loan-detail-icon"></i>
+                    <div>
+                      <div className="loan-detail-label">Interest Rate</div>
+                      <div className="loan-detail-value">
+                        {application.interestRate - application.discount}%
+                        {application.discount && (
+                          <span className="loan-discount-badge">
+                            {application.discount}% discount
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="loan-detail-item">
+                    <i className="bi bi-cash-stack loan-detail-icon"></i>
+                    <div>
+                      <div className="loan-detail-label">Return Amount</div>
+                      <div className="loan-detail-value">
+                        {formatCurrency(this.calculateReturnAmount(
+                          application.loanAmount, 
+                          application.interestRate - application.discount
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="loan-detail-item">
+                    <i className="bi bi-shield-check loan-detail-icon"></i>
+                    <div>
+                      <div className="loan-detail-label">Collateral</div>
+                      <div className="loan-detail-value">
+                        {application.collateral}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="loan-detail-item">
+                    <i className="bi bi-geo-alt loan-detail-icon"></i>
+                    <div>
+                      <div className="loan-detail-label">Location</div>
+                      <div className="loan-detail-value">
+                        {application.location}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="loan-application-footer">
+                <button
+                  className="loan-application-btn loan-application-edit"
+                  onClick={() => this.handleEdit(
+                    application.id, 
+                    application.loanAmount, 
+                    application.collateral, 
+                    application.location, 
+                    application.numWeeks
+                  )}
+                >
+                  <i className="bi bi-pencil-square me-2"></i>
+                  Edit
+                </button>
+                <button
+                  className="loan-application-btn loan-application-delete"
+                  onClick={() => this.handleDelete(application.id)}
+                >
+                  <i className="bi bi-trash me-2"></i>
+                  Delete
+                </button>
               </div>
             </div>
           ))}

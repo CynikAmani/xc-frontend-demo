@@ -2,6 +2,8 @@ import axios from 'axios';
 import React, { createRef } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import Swal from 'sweetalert2';
+import { BeatLoader } from 'react-spinners';
+import './agreementRefs.css';
 
 class AgreementRefs extends React.Component {
   constructor(props) {
@@ -10,16 +12,25 @@ class AgreementRefs extends React.Component {
       nationalIdFile: null,
       signatureError: '',
       isLoading: false,
+      previewUrl: null
     };
     this.sigPad = createRef();
+    this.fileInputRef = createRef();
   }
 
   handleFileChange = (event) => {
-    this.setState({ nationalIdFile: event.target.files[0] });
+    const file = event.target.files[0];
+    if (file) {
+      this.setState({ 
+        nationalIdFile: file,
+        previewUrl: URL.createObjectURL(file)
+      });
+    }
   };
 
   handleClearSignature = () => {
     this.sigPad.current.clear();
+    this.setState({ signatureError: '' });
   };
 
   handleSubmit = async (event) => {
@@ -27,102 +38,156 @@ class AgreementRefs extends React.Component {
     const { nationalIdFile } = this.state;
 
     if (!this.sigPad.current.isEmpty()) {
-      this.setState({ isLoading: true });
-      const signatureData = this.sigPad.current.getTrimmedCanvas().toDataURL('image/png');
-
-      const formData = new FormData();
-      formData.append('national_id_img', nationalIdFile);
-      formData.append('signature', signatureData);
-
+      this.setState({ 
+        isLoading: true,
+        signatureError: '' 
+      });
+      
       try {
+        const signatureData = this.sigPad.current.getTrimmedCanvas().toDataURL('image/png');
+        const formData = new FormData();
+        formData.append('national_id_img', nationalIdFile);
+        formData.append('signature', signatureData);
+
         const response = await axios.post('/api/setAgreementRefs', formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
 
-        Swal.fire({
+        await Swal.fire({
           icon: 'success',
-          title: 'Success',
+          title: 'Success!',
           text: response.data.message,
+          showConfirmButton: false,
+          timer: 1500
         });
+        
         this.props.onReload();
+        this.resetForm();
       } catch (error) {
         console.error('Error uploading agreement references:', error);
         Swal.fire({
           icon: 'error',
-          title: 'Error',
-          text: error.response?.data?.message || 'Failed to upload agreement references.',
+          title: 'Upload Failed',
+          text: error.response?.data?.message || 'Failed to upload documents. Please try again.',
         });
       } finally {
         this.setState({ isLoading: false });
       }
     } else {
-      this.setState({ signatureError: 'Signature is required' });
+      this.setState({ signatureError: 'Please provide your signature' });
+    }
+  };
+
+  resetForm = () => {
+    this.sigPad.current.clear();
+    this.setState({ 
+      nationalIdFile: null,
+      previewUrl: null
+    });
+    if (this.fileInputRef.current) {
+      this.fileInputRef.current.value = '';
     }
   };
 
   render() {
-    const { signatureError, isLoading } = this.state;
+    const { signatureError, isLoading, previewUrl } = this.state;
 
     return (
-      <div className="container mt-2 pb-5">
-        <div className="card shadow-lg p-4 --bg-themed border border-secondary">
-          <h3 className="text-center h5 mb-4">
-            <i className="bi bi-file-earmark-text me-2"></i>
-            Agreement References
-          </h3>
-          <form onSubmit={this.handleSubmit}>
-            <div className="mb-3">
-              <label htmlFor="nationalIdFile" className="form-label">
-                <i className="bi bi-card-image me-2"></i>National ID Image
-              </label>
-              <input
-                type="file"
-                className="form-control"
-                id="nationalIdFile"
-                accept="image/*"
-                onChange={this.handleFileChange}
-                required
-              />
-            </div>
-            <div className="mb-3">
+      <div className="agreement-refs-container w-100">
+        <div className="agreement-refs-card">
+          <div className="card-header">
+            <i className="bi bi-file-earmark-text"></i>
+            <h3>Upload Required Documents</h3>
+          </div>
+          
+          <form onSubmit={this.handleSubmit} className="agreement-form">
+            <div className="form-section">
               <label className="form-label">
-                <i className="bi bi-pencil me-2"></i>Draw Your Digital Signature
+                <i className="bi bi-card-image"></i> National ID Photo
               </label>
-              <div className="border bg-light border border-secondary rounded p-3">
+              
+              <div className="file-upload-area">
+                {previewUrl ? (
+                  <div className="image-preview">
+                    <img src={previewUrl} alt="National ID Preview" />
+                    <button 
+                      type="button" 
+                      className="preview-remove-btn"
+                      onClick={() => {
+                        this.setState({ previewUrl: null, nationalIdFile: null });
+                        this.fileInputRef.current.value = '';
+                      }}
+                    >
+                      <i className="bi bi-x"></i>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="upload-prompt">
+                    <i className="bi bi-cloud-arrow-up"></i>
+                    <p>Click to upload National ID photo</p>
+                    <input
+                      type="file"
+                      ref={this.fileInputRef}
+                      accept="image/*"
+                      onChange={this.handleFileChange}
+                      required
+                    />
+                  </div>
+                )}
+              </div>
+              
+              <p className="file-requirements">
+                <i className="bi bi-info-circle"></i> Upload a clear photo of your National ID
+              </p>
+            </div>
+
+            <div className="form-section">
+              <label className="form-label">
+                <i className="bi bi-pen"></i> Digital Signature
+              </label>
+              
+              <div className="signature-area">
                 <SignatureCanvas
                   ref={this.sigPad}
-                  penColor="black"
                   canvasProps={{
-                    className: 'w-100 border rounded',
-                    style: { height: '150px' },
+                    className: 'signature-canvas',
+                    style: { background: 'whitesmoke' }
                   }}
                 />
+                
+                <div className="signature-controls">
+                  <button
+                    type="button"
+                    className="clear-signature-btn"
+                    onClick={this.handleClearSignature}
+                  >
+                    <i className="bi bi-eraser"></i> Clear
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                className="btn btn-secondary mt-2"
-                onClick={this.handleClearSignature}
-              >
-                <i className="bi bi-eraser me-1"></i>Clear Signature
-              </button>
-              {signatureError && <small className="alert alert-danger mt-1 ml-2">{signatureError}</small>}
+              
+              {signatureError && (
+                <div className="error-message">
+                  <i className="bi bi-exclamation-circle"></i> {signatureError}
+                </div>
+              )}
             </div>
-            <div className="text-center">
+
+            <div className="form-actions">
               <button
                 type="submit"
-                className="btn btn-primary w-100"
+                className="submit-btn"
                 disabled={isLoading}
               >
                 {isLoading ? (
                   <>
-                    <span className="spinner-border spinner-border-sm me-2"></span>
-                    Submitting...
+                    <BeatLoader color="#fff" size={8} />
+                    <span>Uploading...</span>
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-cloud-arrow-up me-1"></i>Submit
+                    <i className="bi bi-cloud-arrow-up"></i>
+                    <span>Submit Documents</span>
                   </>
                 )}
               </button>

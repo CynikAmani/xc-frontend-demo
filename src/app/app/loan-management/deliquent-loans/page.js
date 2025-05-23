@@ -3,11 +3,11 @@ import React, { Component } from 'react';
 import NewLoans from '../new-loan/page';
 import DisplayOverdueLoans from './displayOverdueLoans';
 import RepaymentForm from './repaymentForm';
-import Reminder from './reminder';  // Import Reminder component
+import Reminder from './reminder';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import { BeatLoader } from 'react-spinners';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class ActiveLoans extends Component {
   constructor(props) {
@@ -88,9 +88,7 @@ class ActiveLoans extends Component {
 
     if (loading) {
       return (
-        <div className="loading-spinner mt-5 d-flex justify-content-center">
-          <BeatLoader color="darkblue" loading={loading} size={50} />
-        </div>
+        <DollarWaveLoader />
       );
     }
 

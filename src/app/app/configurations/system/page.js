@@ -1,9 +1,9 @@
-// components/SystemConfig.js
 'use client';
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class SystemConfig extends Component {
   constructor(props) {
@@ -12,7 +12,8 @@ class SystemConfig extends Component {
       systemName: '',
       slogan: '',
       logo: null,
-      loading: false, // New state for loading
+      initialLoading: true, // true by default to show loader
+      submitting: false,    // form submission state
     };
   }
 
@@ -20,12 +21,17 @@ class SystemConfig extends Component {
     try {
       const response = await axios.get('/api/getSystemAttributes');
       const data = response.data;
-      this.setState({ systemName: data.systemName || '', slogan: data.slogan || '' });
+      this.setState({
+        systemName: data.systemName || '',
+        slogan: data.slogan || '',
+      });
     } catch (error) {
       if (error.response && (error.response.status === 401 || error.response.status === 403)) {
         handleRedirect('/auth/login');
       }
       console.error("Error fetching system attributes:", error);
+    } finally {
+      this.setState({ initialLoading: false });
     }
   }
 
@@ -39,7 +45,8 @@ class SystemConfig extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
-    this.setState({ loading: true }); // Set loading state to true
+    this.setState({ submitting: true });
+
     const formData = new FormData();
     formData.append('systemName', this.state.systemName);
     formData.append('slogan', this.state.slogan);
@@ -54,15 +61,15 @@ class SystemConfig extends Component {
         },
       });
 
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-
       Swal.fire({
         icon: 'success',
         title: 'Success',
         text: 'System attributes updated successfully!',
       });
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
     } catch (error) {
       Swal.fire({
         icon: 'error',
@@ -70,18 +77,28 @@ class SystemConfig extends Component {
         text: 'Something went wrong! Please try again.',
       });
     } finally {
-      this.setState({ loading: false }); // Reset loading state
+      this.setState({ submitting: false });
     }
   };
 
   render() {
-    const { loading } = this.state; // Destructure loading state
+    const { initialLoading, submitting, systemName, slogan } = this.state;
+
+    if (initialLoading) {
+      return (
+        <div className="d-flex justify-content-center align-items-center vh-100">
+          <DollarWaveLoader />
+        </div>
+      );
+    }
 
     return (
       <div className="container mt-5 pb-5">
         <div className="card shadow-lg --bg-themed">
           <div className="card-header bg-secondary text-white text-center">
-            <div className="mb-0 h6"><i className="bi bi-gear"></i> Configure System Attributes</div>
+            <div className="mb-0 h6">
+              <i className="bi bi-gear"></i> Configure System Attributes
+            </div>
           </div>
           <div className="card-body">
             <form onSubmit={this.handleSubmit}>
@@ -94,11 +111,11 @@ class SystemConfig extends Component {
                   className="form-control"
                   id="systemName"
                   name="systemName"
-                  value={this.state.systemName}
+                  value={systemName}
                   onChange={this.handleChange}
                   placeholder="Enter system name"
                   required
-                  disabled={loading} // Disable input while loading
+                  disabled={submitting}
                 />
               </div>
               <div className="mb-3">
@@ -109,12 +126,12 @@ class SystemConfig extends Component {
                   className="form-control"
                   id="slogan"
                   name="slogan"
-                  value={this.state.slogan}
+                  value={slogan}
                   onChange={this.handleChange}
                   placeholder="Enter system slogan"
                   rows="3"
                   required
-                  disabled={loading} // Disable input while loading
+                  disabled={submitting}
                 ></textarea>
               </div>
               <div className="mb-3">
@@ -127,12 +144,12 @@ class SystemConfig extends Component {
                   id="logo"
                   name="logo"
                   onChange={this.handleFileChange}
-                  disabled={loading} // Disable file input while loading
+                  disabled={submitting}
                 />
               </div>
-              <div className="">
-                <button type="submit" className="btn btn-success w-50" disabled={loading}>
-                  {loading ? (
+              <div>
+                <button type="submit" className="btn btn-success w-50" disabled={submitting}>
+                  {submitting ? (
                     <>
                       <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                       Saving...

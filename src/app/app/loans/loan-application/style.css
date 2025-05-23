@@ -27,3 +27,221 @@
     }
   }
   
+
+  /* Loan Applications Container */
+.loan-applications-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Header */
+.loan-applications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.loan-applications-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #054e97;
+  margin: 0;
+}
+
+.loan-applications-count {
+  background-color: #f3f4f6;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+/* Grid Layout */
+.loan-applications-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Loan Application Card */
+.loan-application-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.loan-application-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Card Header */
+.loan-application-header {
+  background-color: #f9fafb;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.loan-application-number {
+  font-weight: 600;
+  color: #374151;
+}
+
+.loan-application-date {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+/* Card Body */
+.loan-application-body {
+  padding: 1.5rem;
+}
+
+.loan-application-amount {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.loan-amount-label {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.loan-amount-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+/* Details */
+.loan-application-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.loan-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loan-detail-icon {
+  font-size: 1.25rem;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.loan-detail-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.1rem;
+}
+
+.loan-detail-value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Discount Badge */
+.loan-discount-badge {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #0fffbb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Card Footer */
+.loan-application-footer {
+  padding: 1rem 1.5rem;
+  background-color: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.loan-application-btn {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.loan-application-edit {
+  background-color: rgba(234, 179, 8, 0.1);
+  color: #ff6200;
+  border: none;
+}
+
+.loan-application-edit:hover {
+  background-color: rgba(234, 179, 8, 0.2);
+}
+
+.loan-application-delete {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ff0000;
+  border: none;
+}
+
+.loan-application-delete:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .loan-application-card {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  .loan-application-header,
+  .loan-application-footer {
+    background-color: #1e293b;
+    border-color: #334155;
+  }
+
+  .loan-application-title,
+  .loan-application-number,
+  .loan-amount-value,
+  .loan-detail-value {
+    color: #f8fafc;
+  }
+
+  .loan-application-date,
+  .loan-amount-label,
+  .loan-detail-label {
+    color: #94a3b8;
+  }
+
+  .loan-detail-icon {
+    color: #64748b;
+  }
+
+  .loan-applications-count {
+    background-color: #1e293b;
+    color: #94a3b8;
+  }
+}

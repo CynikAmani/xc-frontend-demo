@@ -4,8 +4,7 @@ import React, { Component } from 'react';
 import CustomerDashboard from './cutomerDashboard';
 import AdminDashboard from './adminDashboard';
 import axios from 'axios';
-import { BeatLoader } from 'react-spinners';
-
+import DollarWaveLoader from '@/util/loaders/loader';
 class Dashboard extends Component {
 
   constructor(props) {
@@ -40,9 +39,7 @@ class Dashboard extends Component {
       <div className='container d-flex justify-content-center mt-3 pb-5'>
         {
           loading ? (
-            <div className="loading-spinner">
-              <BeatLoader color="#123abc" loading={loading} size={50} />
-            </div>
+            <DollarWaveLoader />
           ) : (
             userType.includes('admin') ? <AdminDashboard /> : <CustomerDashboard />
           )

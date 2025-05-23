@@ -112,14 +112,16 @@ class FeedbackForm extends Component {
     return (
       <div className="container mt-5">
         <div className='container d-flex justify-content-end'>
-          <span className='btn btn-sm btn-outline-primary' onClick={this.props.onClose}> <i className='bi bi-arrow-left'></i> Back</span>
+          <span className='btn btn-sm btn-outline-danger' onClick={this.props.onClose}> <i className='bi bi-x-circle'></i> Close</span>
         </div>
         
-        <h2 className="mb-4 text-center h5">Give Us Your Feedback</h2>
+        
 
-        <div className="card shadow-sm mb-4 --bg-themed">
+        <div className="card shadow-sm mb-4 --bg-themed mt-4">
           <div className="card-header bg-secondary">
-            <h5 className="mb-0 h-std"></h5>
+            <h5 className="mb-0 h-std d-flex align-items-center justify-content-center">
+            <h2 className="text-center h5">Help Us Improve – Share Your Thoughts</h2>
+            </h5>
           </div>
           <div className="card-body">
             {/* Check if categories exist */}
@@ -138,7 +140,7 @@ class FeedbackForm extends Component {
               <form onSubmit={this.handleSubmit}>
                 {/* Category Selection */}
                 <div className="mb-3">
-                  <label className="form-label h6"> <i className="bi bi-caret-down"></i> Select Category</label>
+                  <label className="form-label h5">Select Feedback Topic</label>
                   <DropdownMenu
                     options={categories}
                     onSelect={this.handleCategorySelect}

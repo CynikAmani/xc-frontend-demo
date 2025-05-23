@@ -1,65 +1,187 @@
-import React, { Component } from 'react';
+'use client';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { handleRedirect } from '@/util/redirect';
 import { formatDate } from '@/util/formatDate';
 import Link from 'next/link';
-import './style.css';
-import { BeatLoader } from 'react-spinners';
 import checkImageAvailability from '@/util/checkImageAvailability';
-import CustomerQuickActions from './customerQuickActions';
-import FeedbackForm from './customerFeedbackForm';
+import CustomerQuickActions from './util/customerQuickActions';
+import FeedbackForm from './util/customerFeedbackForm';
+import GetDistrict from './util/setDistrictForm';
+import DollarWaveLoader from '@/util/loaders/loader';
+import {
+  FiUser, FiCalendar, FiDollarSign, FiFileText,
+  FiCheckCircle, FiPercent, FiHome, FiPhone,
+  FiMail, FiClock
+} from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
+import './customerDashboard.css';
 
+const CustomerDashboard = () => {
+  const [state, setState] = useState({
+    totalBalance: 0,
+    numActiveLoans: 0,
+    closestEndDate: 'N/A',
+    latestPaymentDate: 'N/A',
+    numApplications: 0,
+    numCompletedLoans: 0,
+    interestRates: [],
+    systemAttributes: {},
+    totalUsers: 0,
+    numNewNotifications: 0,
+    feedbackFormActive: false,
+    districtSet: false,
+    user: {
+      fullname: '',
+      phone: '',
+      email: '',
+      isBlocked: false,
+      dp: '/icons/default-avatar.png',
+      districtId: null,
+      districtName: ''
+    },
+    currentText: 'systemName',
+    displayText: ' ',
+    loading: true,
+    about: {
+      mission: '',
+      vision: '',
+      phoneNumber: '',
+      email: '',
+      whatsappNumber: '',
+      coreValues: []
+    },
+    dataLoaded: false
+  });
 
+  let textSwitchInterval;
+  const typingTimeouts = [];
 
+  const clearTypingTimeouts = () => {
+    typingTimeouts.forEach(timeout => clearTimeout(timeout));
+    typingTimeouts.length = 0;
+  };
 
-class CustomerDashboard extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      totalBalance: 0,
-      numActiveLoans: 0,
-      closestEndDate: 'N/A',
-      latestPaymentDate: 'N/A',
-      numApplications: 0,
-      numCompletedLoans: 0,
-      interestRates: [],
-      systemAttributes: {},
-      totalUsers: 0,
-      numNewNotifications: 0,
-      feedbackFormActive: false,
-      user: {
-        fullname: '',
-        phone: '',
-        email: '',
-        isBlocked: false,
-        dp: '/icons/default-avatar.png'
-      },
-      currentText: 'systemName',
-      displayText: ' ',
-      loading: true,
-      about: {}
+  const typeText = (text) => {
+    let typedText = '';
+    setState(prev => ({ ...prev, displayText: '' }));
+
+    for (let i = 0; i < text.length; i++) {
+      typingTimeouts.push(setTimeout(() => {
+        typedText += text[i];
+        setState(prev => ({ ...prev, displayText: typedText }));
+      }, i * 30));
+    }
+  };
+
+  const startTextAnimation = () => {
+    textSwitchInterval = setInterval(() => {
+      clearTypingTimeouts();
+      const nextText = state.currentText === 'systemName' ? 'slogan' : 'systemName';
+      setState(prev => ({ ...prev, currentText: nextText }));
+    }, 5000);
+  };
+
+  useEffect(() => {
+    if (state.systemAttributes && state.currentText) {
+      typeText(state.systemAttributes[state.currentText] || ' ');
+    }
+  }, [state.systemAttributes, state.currentText]);
+
+  useEffect(() => {
+    const fetchAllData = async () => {
+      try {
+        await Promise.all([
+          fetchLoanStats(),
+          fetchInterestRates(),
+          fetchUserDetails(),
+          fetchSystemAttributes(),
+          getAboutInfo(),
+          getNumNewNotifications()
+        ]);
+        
+        setState(prev => ({ ...prev, dataLoaded: true, loading: false }));
+        startTextAnimation();
+      } catch (error) {
+        handleApiError(error);
+      }
     };
-    this.typingTimeouts = [];
-  }
 
-  componentDidMount() {
-    this.fetchLoanStats();
-    this.fetchInterestRates();
-    this.fetchUserDetails();
-    this.fetchSystemAttributes();
-    this.startTextAnimation();
-    this.getAboutInfo();
-    this.getNumNewNotifications();
-  }
+    fetchAllData();
 
+    return () => {
+      clearInterval(textSwitchInterval);
+      clearTypingTimeouts();
+    };
+  }, []);
 
-  getAboutInfo = async () => {
+  const fetchLoanStats = async () => {
+    try {
+      const response = await axios.get('/api/getCustomerLoansStats');
+      const { totalBalance, numActiveLoans, closestEndDate, latestPaymentDate, numApplications, numCompletedLoans } = response.data;
+      setState(prev => ({
+        ...prev,
+        totalBalance,
+        closestEndDate: closestEndDate || 'N/A',
+        latestPaymentDate: latestPaymentDate || 'N/A',
+        numApplications,
+        numCompletedLoans,
+        numActiveLoans
+      }));
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const fetchInterestRates = async () => {
+    try {
+      const response = await axios.get('/api/getNumWeeks');
+      setState(prev => ({ ...prev, interestRates: response.data }));
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const fetchUserDetails = async () => {
+    try {
+      const response = await axios.get('/api/getUserDetails');
+      const userData = response.data;
+      setState(prev => ({ ...prev, user: { ...userData } }));
+      
+      // Check image availability after setting user data
+      if (userData.dp) {
+        const dpURL = `https://xandercreditors-backend.onrender.com/var/data/uploads/${userData.dp}`;
+        checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
+          setState(prev => ({ ...prev, user: { ...prev.user, dp: availableUrl } }));
+        });
+      }
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const fetchSystemAttributes = async () => {
+    try {
+      const response = await axios.get('/api/getSystemAttributes');
+      const { systemName, slogan, totalUsers } = response.data;
+      setState(prev => ({
+        ...prev,
+        systemAttributes: { systemName, slogan },
+        totalUsers
+      }));
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const getAboutInfo = async () => {
     try {
       const response = await axios.get('/api/getAboutInfo');
       const { mission, vision, phoneNumber, email, whatsappNumber, coreValues } = response.data;
-      this.setState({
+      setState(prev => ({
+        ...prev,
         about: {
           mission,
           vision,
@@ -68,369 +190,254 @@ class CustomerDashboard extends Component {
           whatsappNumber,
           coreValues: coreValues ? coreValues.split(', ') : [],
         }
-      });
+      }));
     } catch (error) {
       console.error('Error fetching about info:', error);
+      throw error;
     }
   };
 
-  getNumNewNotifications = async () => {
+  const getNumNewNotifications = async () => {
     try {
       const response = await axios.get('/api/getNumNewNotifications');
-      this.setState({numNewNotifications: response.data.numNewNotifications});
-
+      setState(prev => ({ ...prev, numNewNotifications: response.data.numNewNotifications }));
     } catch (error) {
-      console.log(error);
-      
+      console.error('Error fetching notifications:', error);
+      throw error;
     }
-  }
-  
-  toggleFeedbackForm = () => {
-    this.setState({feedbackFormActive: !this.state.feedbackFormActive});
-  }
+  };
 
-  componentWillUnmount() {
-    clearInterval(this.textSwitchInterval);
-    this.clearTypingTimeouts(); // Ensure all timeouts are cleared on unmount
-  }
-
-  async fetchSystemAttributes() {
-    try {
-      const response = await axios.get('/api/getSystemAttributes');
-      const { systemName, slogan, totalUsers } = response.data;
-      this.setState({
-        systemAttributes: { systemName, slogan },
-        totalUsers,
-      }, () => {
-        this.typeText(this.state.systemAttributes[this.state.currentText] || '');
-      });
-    } catch (error) {
-      if (error.response && error.response.status === 401) {
+  const handleApiError = (error) => {
+    if (error.response) {
+      const statusCode = error.response.status;
+      if (statusCode === 401 || statusCode === 403) {
         handleRedirect('/auth/login');
-        return;
-      }
-      console.error("Error fetching system attributes:", error);
-    }
-  }
-  
-
-  fetchLoanStats = async () => {
-    try {
-      const response = await axios.get('/api/getCustomerLoansStats');
-      const { totalBalance, numActiveLoans, closestEndDate, latestPaymentDate, numApplications, numCompletedLoans } = response.data;
-      this.setState({
-        totalBalance,
-        closestEndDate: closestEndDate || 'N/A',
-        latestPaymentDate: latestPaymentDate || 'N/A',
-        numApplications,
-        numCompletedLoans,
-        numActiveLoans,
-        loading: false
-      });
-    } catch (error) {
-      if (error.response) {
-        const statusCode = error.response.status;
-        if (statusCode === 401) {
-          handleRedirect('/auth/login');
-        } else {
-          console.log(error);
-        }
       } else {
-        console.error('Network Error:', error.message);
-        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
-      }
-    }
-  }
-
-  fetchInterestRates = async () => {
-    try {
-      const response = await axios.get('/api/getNumWeeks');
-      this.setState({ interestRates: response.data });
-    } catch (error) {
-      if (error.response) {
-        const statusCode = error.response.status;
-        if (statusCode === 401) {
-          handleRedirect('/auth/login');
-        } else {
-          console.log(error);
-        }
-      } else {
-        console.error('Network Error:', error.message);
-        Swal.fire('Error!', 'Network error occurred. Please try again.', 'error');
-      }
-    }
-  }
-
-  fetchUserDetails = async () => {
-    try {
-      const response = await axios.get('/api/getUserDetails');
-      this.setState({ user: {...response.data}}, () => {
-        const dpURL =  `https://xandercreditors-backend.onrender.com/var/data/uploads/${this.state.user.dp}`;
-  
-        checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
-          this.setState({ user: {...this.state.user, dp: availableUrl} });
+        Swal.fire({
+          title: 'Error!',
+          text: error.response.data.message || 'An error occurred',
+          icon: 'error',
+          background: 'var(--card-bg)',
+          color: 'var(--text)'
         });
-      });
-    } catch (error) {
-      if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-        handleRedirect('/auth/login');
-      } else {
-        this.setState({ error: error.message });
       }
+    } else {
+      Swal.fire({
+        title: 'Network Error',
+        text: 'Please check your connection and try again',
+        icon: 'error',
+        background: 'var(--card-bg)',
+        color: 'var(--text)'
+      });
     }
+    setState(prev => ({ ...prev, loading: false }));
+  };
+
+  const toggleFeedbackForm = () => {
+    setState(prev => ({ ...prev, feedbackFormActive: !prev.feedbackFormActive }));
+  };
+
+  const isDistrictSet = (districtSet) => {
+    setState(prev => ({ ...prev, districtSet }));
+  };
+
+  const formatUserCount = (count) => {
+    if (count < 1000) return `${Math.floor(count / 50) * 50}+`;
+    return `${Math.floor(count / 500) * 500}+ users`;
+  };
+
+  if (state.loading) {
+    return <DollarWaveLoader />;
   }
 
-  clearTypingTimeouts = () => {
-    this.typingTimeouts.forEach(timeout => clearTimeout(timeout));
-    this.typingTimeouts = [];
-  };
+  // Only check for district after all data is loaded
+  if (state.dataLoaded && !state.user.districtId && !state.districtSet) {
+    return <GetDistrict onSuccess={isDistrictSet} />;
+  }
 
-  startTextAnimation = () => {
-    this.textSwitchInterval = setInterval(() => {
-      this.clearTypingTimeouts();
-      const nextText = this.state.currentText === 'systemName' ? 'slogan' : 'systemName';
-      this.setState({ currentText: nextText }, () => {
-        this.typeText(this.state.systemAttributes[nextText] || ' ');
-      });
-    }, 5000); // Adjusted text switch interval if needed
-  };
+  if (state.feedbackFormActive) {
+    return <FeedbackForm onClose={toggleFeedbackForm} />;
+  }
 
-  typeText = (text) => {
-    const typingSpeed = 30; 
-    let typedText = '';
-  
-    this.setState({ displayText: '' });
-  
-    for (let i = 0; i < text.length; i++) {
-      this.typingTimeouts.push(setTimeout(() => {
-        typedText += text[i];
-        this.setState({ displayText: typedText });
-      }, i * typingSpeed));
-    }
-  };
-
-  formatUserCount(totalUsers) {
-    if (totalUsers < 1000) {
-        // Round down to the nearest 50 and display as 'X+ users'
-        const roundedCount = Math.floor(totalUsers / 50) * 50;
-        return `${roundedCount}+`;
-    } else {
-        // Round down to the nearest 500 and display as 'X+ users'
-        const roundedCount = Math.floor(totalUsers / 500) * 500;
-        return `${roundedCount}+ users`;
-    }
-}
-
-  
-
-  render() {
-    const {
-      totalBalance,
-      closestEndDate,
-      latestPaymentDate,
-      numApplications,
-      numCompletedLoans,
-      interestRates,
-      numActiveLoans,
-      user,
-      totalUsers,
-      currentText,
-      displayText,
-      loading,
-      numNewNotifications,
-      about,
-      feedbackFormActive
-    } = this.state;
-  
-    // const dpURL = user.dp ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}` : '/icons/default-avatar.png';
-
-    if(loading){
-      return <div className="loading-spinner">
-              <BeatLoader color="#123abc" loading={loading} size={50} />
-             </div>
-    }
-
-    if(feedbackFormActive){
-      return <FeedbackForm onClose={this.toggleFeedbackForm}/>
-    }
-  
-    return (
-      <div className='customer-dashboard container pb-0'>
-  
-        <div className='col-md-12 mb-1 mt-0'>
-          <div className='dashboard-content'>
-            <div className={`text-transition h-std d-flex ${currentText === 'systemName' ? 'show fade-in' : 'fade-out'}`}>
-              <h1 className=''>{displayText}</h1>
-            </div>
-          </div>
+  return (
+    <div className="modern-dashboard w-100 rounded-4">
+      {/* Header Section */}
+      <header className="dashboard-header with-bg-image">
+        <div className="header-overlay"></div>
+        <div className="header-content">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="header-text"
+          >
+            <p className="header-subtitle">Welcome, {state.user.fullname.split(' ')[0] || 'Customer'}</p>
+          </motion.div>
         </div>
-  
-        <div className='row mt-1'>
+      </header>
 
-           <CustomerQuickActions numNewNotifications={numNewNotifications} about={about} feedbackHandler={this.toggleFeedbackForm}/>
+      {/* Quick Actions */}
+      <CustomerQuickActions
+        numNewNotifications={state.numNewNotifications}
+        about={state.about}
+        feedbackHandler={toggleFeedbackForm}
+      />
 
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card alert alert-primary'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-people fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Total Users</div>
-                </div>
-                <p className='card-text h6 m-0'>{this.formatUserCount(totalUsers)}</p>
-              </div>
-            </div>
+      {/* Stats Grid */}
+      <div className="stats-grid">
+        {/* Balance Card */}
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="stat-card balance-card"
+        >
+          <div className="stat-icon">
+            <FiDollarSign />
           </div>
-          
-  
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card alert alert-warning'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-calendar-check fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Closest End Date</div>
-                </div>
-                <div className='card-text h6 m-0'>
-                  <strong>{!closestEndDate.includes('N/A') ? formatDate(closestEndDate) : closestEndDate}</strong>
-                </div>
-              </div>
-            </div>
+          <div className="stat-content">
+            <h3>Total Balance</h3>
+            <p className="stat-value">{formatCurrency(state.totalBalance)}</p>
+            <p className="stat-meta">{state.numActiveLoans} {state.numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'}</p>
+            <Link href="/app/loans/my-loans" className="stat-action">
+              View Loans →
+            </Link>
           </div>
-  
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card alert alert-success'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-calendar fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Last Payment Date</div>
-                </div>
-                <p className='card-text h5 m-0'>
-                  <strong>{!latestPaymentDate.includes('N/A') ? formatDate(latestPaymentDate) : latestPaymentDate}</strong>
+        </motion.div>
+
+        {/* Applied Loans Card */}
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="stat-card applied-card"
+        >
+          <div className="stat-icon">
+            <FiFileText />
+          </div>
+          <div className="stat-content">
+            <h3>Applied Loans</h3>
+            <p className="stat-value">{state.numApplications}</p>
+            <Link href="/app/loans/loan-application" className="stat-action">
+              Apply Now →
+            </Link>
+          </div>
+        </motion.div>
+
+        {/* Completed Loans Card */}
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="stat-card completed-card"
+        >
+          <div className="stat-icon">
+            <FiCheckCircle />
+          </div>
+          <div className="stat-content">
+            <h3>Completed Loans</h3>
+            <p className="stat-value">{state.numCompletedLoans}</p>
+            <Link href="/app/loans/my-loans" className="stat-action">
+              View History →
+            </Link>
+          </div>
+        </motion.div>
+
+        {/* Dates Card */}
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="stat-card dates-card"
+        >
+          <div className="stat-icon">
+            <FiCalendar />
+          </div>
+          <div className="stat-content">
+            <h3>Important Dates</h3>
+            <div className="dates-grid">
+              <div>
+                <p className="date-label">Closest End Date</p>
+                <p className="date-value">
+                  {!state.closestEndDate.includes('N/A') ? formatDate(state.closestEndDate) : state.closestEndDate}
+                </p>
+              </div>
+              <div>
+                <p className="date-label">Last Payment</p>
+                <p className="date-value">
+                  {!state.latestPaymentDate.includes('N/A') ? formatDate(state.latestPaymentDate) : state.latestPaymentDate}
                 </p>
               </div>
             </div>
           </div>
-          
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card alert alert-primary pb-3'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-wallet2 fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Total Balance | <span className='text-sm'>{numActiveLoans} {numActiveLoans === 1 ? 'Uncleared Loan' : 'Uncleared Loans'}</span></div>
+        </motion.div>
+      </div>
+
+      {/* Bottom Section */}
+      <div className="dashboard-bottom">
+        {/* Interest Rates */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="interest-card"
+        >
+          <div className="card-header">
+            <FiPercent className="header-icon" />
+            <h3>Current Interest Rates</h3>
+          </div>
+          <div className="rates-grid">
+            {state.interestRates.length > 0 ? (
+              state.interestRates.map(rate => (
+                <div key={rate.id} className="rate-item">
+                  <span className="rate-label">{rate.label}</span>
                 </div>
-                <p className='card-text h5 m-0'>{formatCurrency(totalBalance)}</p>
-                <div className="d-flex justify-content-end">
-                  <Link className='btn btn-outline-dark btn-sm'
-                    href={'/app/loans/my-loans'}
-                    >
-                    <i className="bi bi-eye-fill mr-2"></i>
-                     View Loans
-                   </Link>
-                </div>
+              ))
+            ) : (
+              <p className="no-rates">No interest rates available</p>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Profile Card */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="profile-card"
+        >
+          <div className="profile-header">
+            <div className="avatar-container">
+              <img
+                src={state.user.dp}
+                className="profile-avatar"
+                alt={state.user.fullname}
+              />
+              <div className="status-badge">
+                <div className={`status-dot ${state.user.isBlocked ? 'blocked' : 'active'}`} />
+                {state.user.isBlocked ? '' : ''}
               </div>
             </div>
+            <div className="profile-info">
+              <h3>{state.user.fullname}</h3>
+              {state.user.districtName && (
+                <p className="location">
+                  <FiHome /> {state.user.districtName}
+                </p>
+              )}
+            </div>
+            <Link href="/app/my-profile" className="edit-profile">
+              Edit Profile
+            </Link>
           </div>
 
-  
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card --bg-themed'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-file-earmark-text fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Applied Loans</div>
-                </div>
-                <p className='card-text display-6 m-0'>{numApplications}</p>
-                <div className="d-flex justify-content-end">
-                  <Link className='btn btn-outline-primary btn-sm'
-                    href={'/app/loans/loan-application'}
-                    >
-                    <i className="bi bi-pencil mr-2"></i>
-                     Apply
-                   </Link>
-                </div>
-              </div>
+          <div className="contact-info">
+            <h4>Contact Information</h4>
+            <div className="contact-item">
+              <FiPhone />
+              <span>{state.user.phone}</span>
+            </div>
+            <div className="contact-item">
+              <FiMail />
+              <span>{state.user.email}</span>
             </div>
           </div>
-  
-          <div className='col-md-6 col-lg-4 mb-4'>
-            <div className='card --bg-themed'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-file-earmark-check fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Completed Loans</div>
-                </div>
-                <p className='card-text display-6 m-0'>{numCompletedLoans}</p>
-                <div className="d-flex justify-content-end">
-                  <Link className='btn btn-outline-primary btn-sm'
-                    href={'/app/loans/my-loans'}
-                    >
-                    <i className="bi bi-eye-fill mr-2"></i>
-                     View 
-                   </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-  
-          <div className='col-md-12 col-lg-12 mb-4'>
-            <div className='card alert alert-info'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center'>
-                  <i className='bi bi-percent fs-4 me-2'></i>
-                  <div className='card-title h5 m-0'>Interest Rates</div>
-                </div>
-                <div className='card-text border border-black p-2'>
-                  {
-                    interestRates.length > 0
-                      ? interestRates.map(rate => <div className='h6' key={rate.id}>{rate.label}</div>)
-                      : <p>No interest rates available</p>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-  
-          <div className='col-md-12 mb-4'>
-            <div className='card --bg-themed'>
-              <div className='card-body'>
-                <div className='d-flex align-items-center mb-3'>
-                  <img 
-                    src={user.dp} 
-                    className={`--profile-img mr-3`}
-                    alt={user.name} 
-                  />
-                  <h5 className='card-title mb-0 h5'>Profile Summary</h5>
-                </div>
-                <div className="d-flex justify-content-start mb-2">
-                  <Link className='btn btn-outline-primary btn-sm'
-                    href={'/app/my-profile'}
-                    >
-                    <i className="bi bi-gear-fill mr-2"></i>
-                     Manage
-                   </Link>
-                </div>
-                <div className='card-text'>
-                  <strong> <i className='bi bi-person-fill me-2'></i> Account Holder: </strong> {user.fullname}<br />
-                  <strong>Contact Information: </strong>
-                  <div className='d-flex align-items-center'>
-                    <i className='bi bi-telephone-fill me-2'></i>{user.phone}
-                  </div>
-                  <div className='d-flex align-items-center'>
-                    <i className='bi bi-envelope-fill me-2'></i>{user.email}
-                  </div>
-                  <strong>Account Status: </strong>
-                  <div className={`badge ${user.isBlocked ? 'bg-danger' : 'bg-success'}`}>
-                    <i className={`bi ${user.isBlocked ? 'bi-x-circle' : 'bi-check-circle'} me-1`}></i>
-                    {user.isBlocked ? 'Blocked' : 'Active'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        </motion.div>
       </div>
-    );
-  }
-  
-}
+    </div>
+  );
+};
 
 export default CustomerDashboard;

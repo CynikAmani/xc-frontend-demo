@@ -4,6 +4,7 @@ import DisplayInterestRates from '../loans-and-interests/displayInterestRates';
 import axios from 'axios';  
 import Swal from 'sweetalert2';
 import { handleRedirect } from '@/util/redirect';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class Promotions extends Component {  
   constructor(props) {  
@@ -12,15 +13,15 @@ class Promotions extends Component {
       discount: '',  
       endDate: '',  
       interestRates: [],  
-      loading: false, // Initial loading state
-      submitting: false, // New state to handle submission loading
-      resetting: false, // New state to handle resetting loading
+      loading: true, // Set true so loader shows on first mount
+      submitting: false,
+      resetting: false,
     };   
   }  
 
   componentDidMount = () => {  
     this.fetchInterestRates();  
-    this.checkPromotionEndDate(); // Check for promotion expiration on mount  
+    this.checkPromotionEndDate();  
   }  
 
   handleChange = (event) => {
@@ -32,7 +33,7 @@ class Promotions extends Component {
   handleDateChange = (event) => {  
     const selectedDate = new Date(event.target.value);  
     const today = new Date();  
-    today.setHours(0, 0, 0, 0); // Set time to midnight for comparison  
+    today.setHours(0, 0, 0, 0);  
   
     if (selectedDate < today) {  
       Swal.fire({  
@@ -46,7 +47,7 @@ class Promotions extends Component {
   } 
 
   fetchInterestRates = async () => {  
-    this.setState({ loading: true }); // Set loading to true before fetching
+    this.setState({ loading: true }); 
     try {  
       const response = await axios.get('/api/getInterestRates');  
       this.setState({ interestRates: response.data, loading: false }); 
@@ -54,7 +55,6 @@ class Promotions extends Component {
     } catch (error) {  
       if (error.response) {  
         const statusCode = error.response.status;  
-
         if (statusCode === 401 || statusCode === 403) {  
           handleRedirect('/auth/login');  
         } else {  
@@ -63,7 +63,7 @@ class Promotions extends Component {
       } else {  
         console.error('Network Error:', error.message);  
       }
-      this.setState({ loading: false }); // Reset loading on error
+      this.setState({ loading: false }); 
     }  
   };
 
@@ -72,7 +72,6 @@ class Promotions extends Component {
     const { discount, endDate } = this.state;
     const payload = { discount, endDate };
 
-    // Set submitting to true to show loading state during submission
     this.setState({ submitting: true });
 
     try {
@@ -83,7 +82,7 @@ class Promotions extends Component {
         text: 'Discount rate has been set successfully'
       });
 
-      this.fetchInterestRates(); // Refresh the interest rates after success
+      this.fetchInterestRates(); 
     } catch (error) {
       console.log(error);
       Swal.fire({
@@ -92,12 +91,11 @@ class Promotions extends Component {
         text: 'An error occurred while setting the discount rate. Please try again later.'
       });
     } finally {
-      this.setState({ submitting: false }); // Reset submitting state after try-catch block
+      this.setState({ submitting: false });
     }
   }  
 
   resetRates = async () => {  
-    // Set resetting to true to show loading state during reset
     this.setState({ resetting: true });
 
     try {
@@ -108,7 +106,7 @@ class Promotions extends Component {
         text: 'Interest rates have been reset successfully'
       });
 
-      this.fetchInterestRates(); // Refresh the interest rates after reset
+      this.fetchInterestRates(); 
     } catch (error) {
       console.log(error);
       Swal.fire({
@@ -117,7 +115,7 @@ class Promotions extends Component {
         text: 'An error occurred while resetting the interest rates. Please try again later.'
       });
     } finally {
-      this.setState({ resetting: false }); // Reset resetting state after try-catch block
+      this.setState({ resetting: false });
     }
   }  
 
@@ -128,13 +126,17 @@ class Promotions extends Component {
       const promotionEnd = new Date(endDate);  
 
       if (promotionEnd <= today) {  
-        this.resetRates(); // Reset rates if the promotion has ended  
+        this.resetRates();  
       }  
     }  
   }  
 
   render() {  
     const { loading, interestRates, endDate, submitting, resetting } = this.state;  
+
+    if (loading) {
+      return <DollarWaveLoader />;
+    }
 
     return (  
       <div className="container my-5 --bg-themed">  
@@ -179,7 +181,7 @@ class Promotions extends Component {
                   type="button" 
                   className="btn btn-warning" 
                   onClick={this.resetRates} 
-                  disabled={resetting || submitting} // Disable if resetting or submitting
+                  disabled={resetting || submitting}
                 >
                   {resetting ? (
                     <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>

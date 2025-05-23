@@ -1,29 +1,37 @@
 'use client';
 import React, { Component } from 'react';
-import AgreementRefs from '../../loans/loan-application/agreementRefs';
 import axios from 'axios';
-import moment from 'moment'; // Import Moment.js
+import { BeatLoader } from 'react-spinners';
+import AgreementRefs from '../../loans/loan-application/agreementRefs';
 import { formatCurrency } from '@/util/formatedCurrency';
 import { formatDate } from '@/util/formatDate';
+import './agreementInfo.css';
 
 const BASEURL = 'https://xandercreditors-backend.onrender.com';
 
 class AgreementInfo extends Component {
   constructor(props) {
     super(props);
-
     this.state = {
       agreementRefs: {},
-      idImageExists: null, // To track if ID image exists
-      loading: true,       // Loading state for the whole component
-      userDetails: {}
+      idImageExists: null,
+      loading: true,
+      userDetails: {},
+      error: null
     };
   }
 
   componentDidMount = async () => {
-    await this.fetchUserDetails();
-    await this.getAgreementRefs();
-    this.setState({loading: false})
+    try {
+      await this.fetchUserDetails();
+      await this.getAgreementRefs();
+      this.setState({ loading: false });
+    } catch (error) {
+      this.setState({ 
+        loading: false,
+        error: 'Failed to load agreement information. Please try again.'
+      });
+    }
   };
 
   fetchUserDetails = async () => {
@@ -32,17 +40,17 @@ class AgreementInfo extends Component {
       this.setState({ userDetails: response.data });
     } catch (error) {
       console.error('Error fetching user details:', error);
+      throw error;
     }
   };
 
   getAgreementRefs = async () => {
     try {
       const response = await axios.post('/api/getAgreementRefs');
-      this.setState({ agreementRefs: response.data }, () => {
-        this.checkIdImageExists();
-      });
+      this.setState({ agreementRefs: response.data }, this.checkIdImageExists);
     } catch (error) {
       console.error('Error fetching agreement info:', error);
+      throw error;
     }
   };
 
@@ -51,122 +59,155 @@ class AgreementInfo extends Component {
     if (nationalIdImgName) {
       const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImgName}`;
       axios.head(imageUrl)
-        .then(() => {
-          this.setState({ idImageExists: true });
-        })
-        .catch(() => {
-          this.setState({ idImageExists: false });
-        });
+        .then(() => this.setState({ idImageExists: true }))
+        .catch(() => this.setState({ idImageExists: false }));
     }
   };
 
   calculateReturnDate = (weeks) => {
-    if (!weeks || isNaN(weeks)) {
-      return 'Invalid Date'; // Handle invalid inputs gracefully
-    }
-    const returnDate = moment().add(weeks, 'weeks'); // Add weeks using Moment.js
-    return returnDate.format('D MMM, YYYY'); // Format the date as desired
+    if (!weeks || isNaN(weeks)) return 'Invalid Date';
+    const date = new Date();
+    date.setDate(date.getDate() + weeks * 7);
+    return formatDate(date);
+  };
+
+  handleConfirm = () => {
+    this.props.ok();
+    this.props.onClose();
   };
 
   render() {
-    const { agreementRefs, idImageExists, loading, userDetails } = this.state;
-    const { loanDetails } = this.props;
+    const { agreementRefs, idImageExists, loading, userDetails, error } = this.state;
+    const { loanDetails, onClose } = this.props;
+    const returnDate = this.calculateReturnDate(loanDetails?.duration);
 
-    // Calculate return date based on loan details
-    const returnDate = loanDetails.duration
-      ? this.calculateReturnDate(parseInt(loanDetails.duration, 10))
-      : 'Invalid Date';
-
-    // Show loading spinner until all data is loaded
     if (loading) {
       return (
-        <div className="container my-4 p-0 text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+        <div className="agreement-loading">
+          <BeatLoader color="#6366f1" size={15} />
+          <p>Loading agreement details...</p>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="agreement-error">
+          <i className="bi bi-exclamation-triangle-fill"></i>
+          <p>{error}</p>
+          <button 
+            className="retry-btn"
+            onClick={this.componentDidMount}
+          >
+            <i className="bi bi-arrow-clockwise"></i> Retry
+          </button>
         </div>
       );
     }
 
     return (
-      <div className="container my-4 pb-5">
-        <div className='container d-flex justify-content-end'>
-            <span className='btn btn-sm btn-outline-danger' onClick={this.props.onClose}><i className='bi bi-x-circle-fill'></i> Close</span>
-        </div>
-        <div className="text-center">
-          <h3 className='h5'>XANDER CREDITORS</h3>
-          <h5>AGREEMENT LETTER</h5>
-        </div>
-        <div className="mt-4">
-          <p className='mb-2 text-justified'>
-            On behalf of Xander Creditors, I, <strong>{userDetails.fullname}</strong>, on <strong>{formatDate(new Date())}</strong>, 
-            hereby approve and authorize the payment of <strong>{formatCurrency(loanDetails.loanAmount)}</strong> to <strong>{loanDetails.clientName}</strong>, 
-            which is to be paid back in full including interest (of <strong>{loanDetails.interestRate}%</strong>) no later than <strong>{returnDate}</strong>.
-          </p>
+      <div className="agreement-container mt-2">
+        <div className="agreement-header">
+          <div className="header-content">
+            <div className="company-logo">
+              <i className="bi bi-file-earmark-text"></i>
+            </div>
+            <div className="header-text">
+              <h2>XANDER CREDITORS</h2>
+              <h3>LOAN APPROVAL AGREEMENT</h3>
+            </div>
+          </div>
+          <button 
+            className="close-btn"
+            onClick={onClose}
+          >
+            <i className="bi bi-x-lg"></i>
+          </button>
         </div>
 
-        {/* ID Image and Signature Section */}
-        <div className="mt-4">
-          <div className="row justify-content-center">
-            <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>Your National ID Photo:</h6>
-              {idImageExists ? (
-                <img
-                  src={`${BASEURL}/var/data/uploads/${agreementRefs.nationalIdImgName}`}
-                  alt="National ID"
-                  className="img-fluid rounded"
-                  style={{
-                    width: '100%',
-                    maxWidth: '400px',
-                    height: 'auto',
-                  }}
-                />
-              ) : (
-                <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer National ID should be uploaded</p>
+        <div className="agreement-body">
+          <div className="agreement-content">
+            <div className="agreement-section">
+              <p>
+                On behalf of Xander Creditors, I, <strong>{userDetails.fullname}</strong>, on <strong>{formatDate(new Date())}</strong>, 
+                hereby approve and authorize the payment of <strong>{formatCurrency(loanDetails.loanAmount)}</strong> to <strong>{loanDetails.clientName}</strong>, 
+                which is to be paid back in full including interest (of <strong>{loanDetails.interestRate}%</strong>) no later than <strong>{returnDate}</strong>.
+              </p>
+            </div>
+
+            <div className="document-section">
+              <div className="document-card">
+                <h4 className="document-title">
+                  <i className="bi bi-person-badge"></i> Your National ID
+                </h4>
+                {idImageExists ? (
+                  <div className="document-content">
+                    <img
+                      src={`${BASEURL}/var/data/uploads/${agreementRefs.nationalIdImgName}`}
+                      alt="National ID"
+                      className="document-image"
+                    />
+                  </div>
+                ) : (
+                  <div className="document-missing">
+                    <i className="bi bi-image-alt"></i>
+                    <p>National ID photo is required</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="document-card">
+                <h4 className="document-title">
+                  <i className="bi bi-pen"></i> Your Digital Signature
+                </h4>
+                {agreementRefs.signatureData ? (
+                  <div className="document-content">
+                    <img
+                      src={agreementRefs.signatureData}
+                      alt="Signature"
+                      className="signature-image"
+                    />
+                  </div>
+                ) : (
+                  <div className="document-missing">
+                    <i className="bi bi-x-circle"></i>
+                    <p>Signature is required</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {idImageExists && agreementRefs.signatureData ? (
+              <div className="action-buttons">
+                <button 
+                  className="confirm-btn"
+                  onClick={this.handleConfirm}
+                >
+                  <i className="bi bi-check-circle"></i> Confirm Approval
+                </button>
+              </div>
+            ) : (
+              <div className="upload-section">
+                <div className="note-box">
+                  <i className="bi bi-exclamation-circle-fill"></i>
+                  <p>
+                    <strong>Action Required:</strong> Please upload a clear photo of your National ID and provide your digital signature below to proceed with the loan approval.
+                  </p>
                 </div>
-              )}
-            </div>
-            <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>Your Digital Signature:</h6>
-              {agreementRefs.signatureData ? (
-                <img
-                  src={agreementRefs.signatureData}
-                  alt="Signature"
-                  className="img-fluid bg-light"
-                  style={{
-                    width: '250px',
-                    height: '100px',
-                    border: '1px solid #ccc',
-                    padding: '5px',
-                  }}
-                />
-              ) : (
-                <p>N/A</p>
-              )}
-            </div>
+                <AgreementRefs onReload={this.getAgreementRefs} />
+              </div>
+            )}
           </div>
         </div>
 
-        {idImageExists && (
-          <div className='container mt-4'>
-            <button className="btn btn-primary w-100" onClick={() => { this.props.ok(); this.props.onClose(); }}>
-              <i className="bi bi-check-circle"></i> Confirm
-            </button>
-          </div>
-        )}
-
-        {!idImageExists && !loading && (
-          <>
-            <div className="mt-5">
-              Kindly upload a clear photo of your National ID and provide your signature below.
-            </div>
-            <p className="text-sm text-secondary">
-              <strong>Note:</strong> As part of the policy, you may be requested to provide this information again periodically.
-            </p>
-            <AgreementRefs onReload={this.getAgreementRefs} />
-          </>
-        )}
+        <div className="agreement-footer">
+          <button 
+            className="close-btn-secondary"
+            onClick={onClose}
+          >
+            <i className="bi bi-arrow-left"></i> Cancel Approval
+          </button>
+        </div>
       </div>
     );
   }

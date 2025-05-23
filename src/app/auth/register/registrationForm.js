@@ -9,6 +9,7 @@ import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import TermsAndConditions from '@/app/app/configurations/terms-and-conditions/page';
 import ServerBootingAnimation from './booter';
+import DropdownMenu from '@/util/dropdown';
 
 
 class RegistrationForm extends Component {
@@ -22,6 +23,10 @@ class RegistrationForm extends Component {
         label: 'Enter Your Fullname:'
       },
       gender: {
+        value: '',
+        options: []
+      },
+      district: {
         value: '',
         options: []
       },
@@ -65,17 +70,18 @@ class RegistrationForm extends Component {
 
   componentDidMount() {
     if (this.props.editMode) {
-      const {username, fullname, genderId, nationalId, email, phone} = this.props.editPayload; 
-      
+      const {username, fullname, genderId, districtId, nationalId, email, phone} = this.props.editPayload;
+
       this.setState({
         editMode: this.props.editMode,
         username: {...this.state.username, value: username},
         fullname: {...this.state.fullname, value: fullname},
         gender: {...this.state.gender, value: genderId},
+        district: {...this.state.district, value: districtId},
         nationalId: {...this.state.nationalId, value: nationalId},
         email: {...this.state.email, value: email},
         phone: {...this.state.phone, value: phone},
-        });
+      });
     }
 
     if(this.props.triggered){
@@ -83,6 +89,7 @@ class RegistrationForm extends Component {
     }
     
     this.fetchGender();
+    this.fetchDistricts();
   }
 
 
@@ -110,6 +117,16 @@ class RegistrationForm extends Component {
       this.setState({ gender: { ...this.state.gender, options: response.data }, fetchLoading: false });
     } catch (error) {
       console.error('Failed to fetch genders:', error);
+    }
+  }
+
+
+  fetchDistricts = async () => {
+    try {
+      const response = await axios.get('/api/getDistricts');
+      this.setState({ district: { ...this.state.district, options: response.data }, fetchLoading: false });
+    } catch (error) {
+      console.error('Failed to fetch districts:', error);
     }
   }
 
@@ -153,11 +170,12 @@ class RegistrationForm extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
-    const { fullname, gender, nationalId, phone, email, username, password, formTriggered} = this.state;
+    const { fullname, gender, district, nationalId, phone, email, username, password, formTriggered} = this.state;
 
     const payload = {
       fullname: fullname.value,
       genderId: gender.value,
+      districtId: district.value,
       nationalIdNumber: nationalId.value,
       phone: phone.value.trim(),
       email: email.value.trim(),
@@ -174,6 +192,8 @@ class RegistrationForm extends Component {
     } else {
       if (!isPayloadAllSet(payload)) {
         error = 'Please fill in all required fields.';
+        console.log(payload);
+        
         this.setState({
           alert: {
             visible: true,
@@ -251,21 +271,21 @@ class RegistrationForm extends Component {
       }
     }
 
-    // Reset form fields after submission
-    this.setState(prevState => {
-      const keys = Object.keys(this.state).filter(key => typeof this.state[key] === 'object');
-      const newState = {};
-      keys.forEach(key => {
-        let value;
-        if (key === 'phone')
-          value = 265;
-        else
-          value = '';
+    // Reset only the form input fields after submission
+    if(!formTriggered){
+      this.setState(prevState => ({
+        fullname: { ...prevState.fullname, value: '' },
+        gender: { ...prevState.gender, value: '' },
+        district: { ...prevState.district, value: '' },
+        nationalId: { ...prevState.nationalId, value: '' },
+        phone: { ...prevState.phone, value: '265' },
+        email: { ...prevState.email, value: '' },
+        username: { ...prevState.username, value: '' },
+        password: { ...prevState.password, value: '' },
+        TnC: { ...prevState.TnC, value: 'unchecked' }
+      }));
+    }
 
-        newState[key] = { ...prevState[key], value };
-      });
-      return newState;
-    });
   }
 
 
@@ -277,7 +297,7 @@ class RegistrationForm extends Component {
 
 
   render() {
-    const { fullname, gender, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions, fetchLoading, showPassword} = this.state;
+    const { fullname, gender, district, nationalId, phone, email, username, password, TnC,  alert, showTermsAndConditions, fetchLoading, showPassword} = this.state;
 
     if (showTermsAndConditions) {
       return <TermsAndConditions />
@@ -313,6 +333,11 @@ class RegistrationForm extends Component {
                   selectedValue={gender.value}
                   onSelect={(selectedId) => this.handleInputChange('gender', selectedId)}
                 />
+                <div className='mt-2'>Select the district you live in:</div>
+                 <DropdownMenu
+                  options={district.options}
+                  onSelect={(selectedId) => this.handleInputChange('district', selectedId)}
+                  />
                 <InputField
                   label={nationalId.label}
                   type="text"
@@ -379,15 +404,18 @@ class RegistrationForm extends Component {
                   {alert.message}
                 </div>
               )}
-              <div className='d-flex align-items-center justify-content-between cursor'>
-              <button type="submit" className="btn btn-primary" disabled={fetchLoading}>
-                <i className={`bi ${this.state.editMode ? 'bi-pencil-square' : 'bi-person-plus'}`}></i>
-                {this.state.editMode ? ' Save Changes' : ' Register'}
-              </button>
-                <button className={`${this.state.editMode || this.state.showCloseBtn ? 'btn h6' : 'btn-link' } toggle-form --bg-themed`} 
+              <div className='d-flex flex-column align-items-end justify-content-between cursor'>
+
+                <button type="submit" className="btn btn-primary w-100 mb-4" disabled={fetchLoading}>
+                  <i className={`bi ${this.state.editMode ? 'bi-pencil-square' : 'bi-person-plus'}`}></i>
+                  {this.state.editMode ? ' Save Changes' : ' Register'}
+                </button>
+
+                <button className={`${this.state.editMode || this.state.showCloseBtn ? 'btn h6' : 'btn-link' } toggle-form --bg-themed d-block`} 
                   onClick={this.props.callback}>
                   {this.state.editMode || this.state.showCloseBtn ? 'Close' : 'Go To Login'}  
                 </button>
+                
               </div>
             </form>
           </div>

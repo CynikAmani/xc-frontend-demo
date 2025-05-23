@@ -2,6 +2,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import DollarWaveLoader from '@/util/loaders/loader'; // Importing the loader
 
 const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
 
@@ -16,6 +17,7 @@ class AdvertsAndBrandImages extends Component {
       isLoading: false, // New state for loader
       brandImages: [],
       brandImagesMode: 'form',
+      isComponentLoading: true, // State for when the component is still loading
     };
   }
 
@@ -26,23 +28,21 @@ class AdvertsAndBrandImages extends Component {
 
   getAdvert = async () => {
     try {
-        const response = await axios.get('/api/getAdvert');
-        this.setState({advertContent: response.data.advert_content});
-        
+      const response = await axios.get('/api/getAdvert');
+      this.setState({ advertContent: response.data.advert_content });
     } catch (error) {
-        console.log(error);
-        
+      console.log(error);
+    } finally {
+      this.setState({ isComponentLoading: false }); // Set to false once data is loaded
     }
   }
 
   getBrandImages = async () => {
     try {
-        const response = await axios.get('/api/getBrandImagesRoutes');
-        this.setState({brandImages: response.data});
-        
+      const response = await axios.get('/api/getBrandImagesRoutes');
+      this.setState({ brandImages: response.data });
     } catch (error) {
-        console.log(error);
-        
+      console.log(error);
     }
   }
 
@@ -50,16 +50,13 @@ class AdvertsAndBrandImages extends Component {
     this.setState({ mode });
   };
 
-
   handleInputChange = (e) => {
     this.setState({ [e.target.id]: e.target.value });
   };
 
-
   handleFileChange = (e) => {
     this.setState({ [e.target.id]: e.target.files[0] });
   };
-
 
   submitAdvert = async (e) => {
     e.preventDefault();
@@ -71,7 +68,7 @@ class AdvertsAndBrandImages extends Component {
     }
 
     const formData = new FormData();
-    formData.append('advert_image_name', advertImage); // Key matches multer field name
+    formData.append('advert_image_name', advertImage);
     formData.append('advert_content', advertContent);
 
     this.setState({ isLoading: true }); // Show loader
@@ -129,9 +126,9 @@ class AdvertsAndBrandImages extends Component {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await axios.delete(`/api/deleteBrandImage`, { data: { imageName } }); // Pass imageName in request body
+          await axios.delete(`/api/deleteBrandImage`, { data: { imageName } });
           Swal.fire('Deleted!', 'The brand image has been deleted.', 'success');
-          this.getBrandImages(); // Refresh the images
+          this.getBrandImages();
         } catch (error) {
           console.error(error);
           Swal.fire('Error', 'Failed to delete the brand image. Please try again.', 'error');
@@ -139,10 +136,18 @@ class AdvertsAndBrandImages extends Component {
       }
     });
   };
-  
 
   render() {
-    const { mode, advertContent, isLoading, brandImages, brandImagesMode } = this.state;
+    const { mode, advertContent, isLoading, brandImages, brandImagesMode, isComponentLoading } = this.state;
+
+    // Return loading screen if component is still loading
+    if (isComponentLoading) {
+      return (
+        <div className="text-center">
+          <DollarWaveLoader />
+        </div>
+      );
+    }
 
     return (
       <div className="container my-5 py-4 text-light --bg-themed rounded">
@@ -162,8 +167,8 @@ class AdvertsAndBrandImages extends Component {
           </button>
         </div>
 
-        {/* Loader */}
-        {isLoading && (
+        {/* Loader during submission */}
+        {isLoading && !isComponentLoading && (
           <div className="text-center mb-3">
             <div className="spinner-border text-light" role="status">
               <span className="visually-hidden">processing...</span>
@@ -277,7 +282,7 @@ class AdvertsAndBrandImages extends Component {
                           {/* Delete Button */}
                           <button
                             className="btn btn-danger w-100 mt-2"
-                            onClick={() => this.deleteBrandImage(imageName)} // Placeholder for your handler
+                            onClick={() => this.deleteBrandImage(imageName)}
                           >
                             Delete
                           </button>
@@ -297,9 +302,6 @@ class AdvertsAndBrandImages extends Component {
       </div>
     );
   }
-
-
-  
 }
 
 export default AdvertsAndBrandImages;

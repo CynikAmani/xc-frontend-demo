@@ -7,6 +7,7 @@ import { handleRedirect } from '@/util/redirect';
 import Swal from 'sweetalert2';
 import { isPayloadAllSet } from '@/util/checkPayload';
 import SearchableDropdownMenu from '@/util/searchableDropDown';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class NewLoans extends Component {
   constructor(props) {
@@ -24,42 +25,60 @@ class NewLoans extends Component {
         value: '',
         options: []
       },
-      loading: false, 
-      activeNumWeeks: null
+      loading: false,
+      initialLoading: true,
+      activeNumWeeks: null,
+      customerName: ''
     };
   }
 
-  componentDidMount = async() => {
-    await this.getCustomerIds();
-    await this.fetchNumWeeks();
-    
-    if (this.props.editMode) {
-      const { loanId, username, collateral, customerName, loanAmount, loanDuration } = this.props.payload;
-      this.setState({ loanId, customerId: username, collateral, customerName, loanAmount },
-        () => {
-          const duration = this.state.numWeeks.options.find(opt => opt.id == loanDuration);
-          
-          this.setState({activeNumWeeks: duration.label, numWeeks: {...this.state.numWeeks, value: loanDuration}});
-        }
-      );
+  componentDidMount = async () => {
+    try {
+      await this.getCustomerIds();
+      const numWeeksResponse = await this.fetchNumWeeks();
+
+      if (this.props.editMode) {
+        const { loanId, username, collateral, customerName, loanAmount, loanDuration } = this.props.payload;
+        
+        // Find the matching week option
+        const duration = numWeeksResponse.find(opt => opt.id == loanDuration);
+
+        this.setState({
+          loanId,
+          customerId: username,
+          collateral,
+          customerName,
+          loanAmount,
+          numWeeks: {
+            ...this.state.numWeeks,
+            value: loanDuration,
+            options: numWeeksResponse
+          },
+          activeNumWeeks: duration ? duration.label : null
+        });
+      } else {
+        // For new loan, just set the options
+        this.setState({
+          numWeeks: {
+            ...this.state.numWeeks,
+            options: numWeeksResponse
+          }
+        });
+      }
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.setState({ initialLoading: false });
     }
-  };
-
-  handleInputChange = (e) => {
-    const { name, value } = e.target;
-    this.setState({ [name]: value });
-  };
-
-  handleSelectChange = (value, name) => {
-    this.setState({ [name]: { ...this.state[name], value }, activeNumWeeks: null });
   };
 
   fetchNumWeeks = async () => {
     try {
       const response = await axios.get('/api/getNumWeeks');
-      this.setState({ numWeeks: { ...this.state.numWeeks, options: response.data } });
+      return response.data; // Return just the data array
     } catch (error) {
       this.handleError(error);
+      return []; // Return empty array if error
     }
   };
 
@@ -71,8 +90,22 @@ class NewLoans extends Component {
       this.handleError(error);
     }
   };
-  
 
+  handleInputChange = (e) => {
+    const { name, value } = e.target;
+    this.setState({ [name]: value });
+  };
+
+  handleSelectChange = (value, name) => {
+    const selectedOption = this.state.numWeeks.options.find(opt => opt.id == value);
+    this.setState({ 
+      [name]: { 
+        ...this.state[name], 
+        value 
+      },
+      activeNumWeeks: selectedOption ? selectedOption.label : null
+    });
+  };
 
   handleError = (error) => {
     if (error.response) {
@@ -81,7 +114,7 @@ class NewLoans extends Component {
         handleRedirect('/auth/login');
       } else {
         console.log(error);
-        if(error.response.status === 404){
+        if (error.response.status === 404) {
           Swal.fire({
             icon: 'error',
             title: 'Blocked Client',
@@ -99,7 +132,6 @@ class NewLoans extends Component {
     e.preventDefault();
     const { loanId, customerId, loanAmount, collateral, numWeeks } = this.state;
 
-    // Validation for loan amount
     if (parseFloat(loanAmount) < 20000) {
       Swal.fire('Validation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
       return;
@@ -119,12 +151,18 @@ class NewLoans extends Component {
 
     payload.loanId = loanId;
 
-    this.setState({ loading: true }); // Set loading state to true
+    this.setState({ loading: true });
 
     try {
       await axios.post('/api/saveNewLoan', payload);
       Swal.fire('Success!', 'Loan details saved successfully!', 'success');
-      this.setState({ customerId: '', loanAmount: '', collateral: '', loading: false }); // Reset state and loading
+      this.setState({
+        customerId: '',
+        loanAmount: '',
+        collateral: '',
+        loading: false
+      });
+
       if (this.props.editMode) {
         this.props.refreshCallback();
         this.props.onClose();
@@ -140,58 +178,76 @@ class NewLoans extends Component {
   };
 
   render() {
-    const { customerId, loanAmount, collateral, numWeeks, customerIds, customerName, activeNumWeeks, loading } = this.state;
+    const {
+      customerId,
+      loanAmount,
+      collateral,
+      numWeeks,
+      customerIds,
+      customerName,
+      activeNumWeeks,
+      loading,
+      initialLoading
+    } = this.state;
+
+    if (initialLoading) {
+      return <DollarWaveLoader />;
+    }
 
     return (
       <div className='container'>
         <h2 className='text-center my-4 --bg-themed p-3'>
           <i className="bi bi-file-earmark-text me-2"></i>
-          New Loan
+          {this.props.editMode ? 'Edit Loan' : 'New Loan'}
         </h2>
         <form onSubmit={this.handleSubmit} className='p-4 border rounded --bg-themed'>
-          
-          {/* SearchableDropdownMenu component for selecting a customer */}
-          {
-            !this.props.editMode ?
+
+          {!this.props.editMode ? (
             <div>
               <div className='mb-3'>
-            <i className="bi bi-person-circle me-2"></i>
-            Select Customer
-          </div>
-          <SearchableDropdownMenu
-            options={customerIds.options}
-            value={customerId}
-            onSelect={this.handleCustomerSelect}
-            placeholder='Select a customer'
-          />
-            </div> : 
-
-            <div className='text-center mb-4 alert alert-primary'><strong>Edit Loan For {customerName}</strong></div>
-          }
+                <i className="bi bi-person-circle me-2"></i>
+                Select Customer
+              </div>
+              <SearchableDropdownMenu
+                options={customerIds.options}
+                value={customerId}
+                onSelect={this.handleCustomerSelect}
+                placeholder='Select a customer'
+              />
+            </div>
+          ) : (
+            <div className='text-center mb-4 alert alert-primary'>
+              <strong>Edit Loan For {customerName}</strong>
+            </div>
+          )}
 
           <div className='mb-3'>
-            {
-              activeNumWeeks ? <span className='d-block h6 mb-4'><i className='bi-check-square-fill mr-2'></i>{activeNumWeeks}</span> : null
-            }
+            {activeNumWeeks && (
+              <span className='d-block h6 mb-4'>
+                <i className='bi-check-square-fill mr-2'></i>
+                {activeNumWeeks}
+              </span>
+            )}
             <span>
-            <i className="bi bi-calendar-week me-2"></i>
-            Choose Number of Weeks
+              <i className="bi bi-calendar-week me-2"></i>
+              Choose Number of Weeks
             </span>
+            <DropdownMenu
+              options={numWeeks.options}
+              selectedValue={numWeeks.value}
+              onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
+            />
           </div>
-          <DropdownMenu
-            options={numWeeks.options}
-            onSelect={(value) => this.handleSelectChange(value, 'numWeeks')}
-          />
-          
+
           <InputField
             label='Loan Amount'
             name='loanAmount'
-            type="number"
+            type='number'
             val={loanAmount}
             changeCallback={this.handleInputChange}
             placeholder='Enter loan amount'
           />
-          
+
           <InputField
             label='Collateral'
             name='collateral'
@@ -199,7 +255,7 @@ class NewLoans extends Component {
             changeCallback={this.handleInputChange}
             placeholder='Enter collateral details'
           />
-          
+
           <div className='d-flex justify-content-between mt-4'>
             <button type='submit' className='btn btn-primary btn-lg' disabled={loading}>
               {loading ? (
@@ -207,7 +263,7 @@ class NewLoans extends Component {
               ) : (
                 <i className="bi bi-save me-2"></i>
               )}
-              Submit
+              {this.props.editMode ? 'Update' : 'Submit'}
             </button>
             <button
               type='button'

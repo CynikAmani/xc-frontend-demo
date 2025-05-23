@@ -1,140 +1,259 @@
 'use client';
-import React from 'react';
-import './style.css'; 
+import React, { useEffect, useState } from 'react';
+import './profileDetails.css';
 import ProfileImagePreview from './previewProfile';
 
-class AccountDetails extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      previewVisible: false,
-      previewImageUrl: '',
-      imageFile: null,
-    };
-    this.fileInputRef = React.createRef(); // Create a ref for the file input
-  }
+const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs, refreshCallback }) => {
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [activeTab, setActiveTab] = useState('profile');
+  const [isHovering, setIsHovering] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
-  handleImageUpload = (event) => {
+  // Initialize dark mode based on system preference
+  useEffect(() => {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      setIsDarkMode(true);
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e) => setIsDarkMode(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+
+  const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
-      const imageUrl = URL.createObjectURL(file); 
-      this.setState({
-        previewVisible: true,
-        previewImageUrl: imageUrl,
-        imageFile: file,
-      });
+      const imageUrl = URL.createObjectURL(file);
+      setPreviewImageUrl(imageUrl);
+      setImageFile(file);
+      setPreviewVisible(true);
     }
   };
 
-  handleClosePreview = () => {
-    this.setState({
-      previewVisible: false,
-      previewImageUrl: '',
-      imageFile: null,
-    }, () => {
-      // Nullify the file input value so the same image can be selected again
-      if (this.fileInputRef.current) {
-        this.fileInputRef.current.value = '';
-      }
-
-      this.props.refreshCallback();
-    });
+  const handleClosePreview = () => {
+    setPreviewVisible(false);
+    setPreviewImageUrl('');
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    refreshCallback();
   };
 
-  render() {
-    const { user } = this.props;
-    
-    const { previewVisible, previewImageUrl } = this.state;
-    
+  const fileInputRef = React.useRef();
 
-    return (
-      <div className={`container my-5`}>
-        <div className={`row justify-content-center ${this.state.previewVisible && 'd-none'}`}>
-          <div className="col-12 col-md-8 col-lg-6 ">
-            <div className="card --bg-themed shadow-lg rounded-4 ">
-              <div className="card-header text-center rounded-1 bg-secondary text-white">
-                <div className="mb-0 h5">User Profile</div>
-              </div>
-              <div className="card-body ">
-                <div className="text-center mb-4 position-relative dp-wrapper --bg-themed">
-                  <img 
-                    src={user.dp} 
-                    alt="User Profile" 
-                    className="profile-img rounded-circle"
-                  />
-                  <label htmlFor="profile-image-upload" className="profile-edit-icon">
-                    <i className="bi bi-pencil-square text-primary fs-4"></i>
-                  </label>
-                  <input 
-                    id="profile-image-upload" 
-                    type="file" 
-                    accept="image/*" 
-                    style={{ display: 'none' }} 
-                    onChange={this.handleImageUpload} 
-                    ref={this.fileInputRef} 
-                  />
-                </div>
-                <div className="card-title text-center h5">
-                  <i className="bi bi-person-circle me-2"></i>{user.fullname}
-                </div>
-                <p className="text-center text-success mb-2">
-                  <i className="bi bi-person-badge me-2 "></i>{user.userType}
-                </p>
-                <ul className="list-group list-group-flush ">
-                  <li className="list-group-item">
-                    <i className="bi bi-envelope me-2"></i><strong>Email: </strong> {user.email}
-                  </li>
-                  <li className="list-group-item">
-                    <i className="bi bi-telephone me-2"></i><strong>Phone: </strong> {user.phone}
-                  </li>
-                  <li className="list-group-item">
-                    <i className="bi bi-gender-ambiguous me-2"></i><strong>Gender: </strong> {user.gender || 'Not Specified'}
-                  </li>
-                  <li className="list-group-item">
-                    <i className="bi bi-person-vcard me-2"></i><strong>National ID: </strong> {user.nationalId}
-                  </li>
-                  <li className="list-group-item">
-                    <i className={`bi ${user.isBlocked ? 'bi-x-circle-fill text-danger' : 'bi-check-circle-fill text-success'} me-2`}></i>
-                    <strong>Account Status: </strong> <span className={user.isBlocked ? 'badge text-bg-danger' : 'badge text-bg-success'}>
-                      {user.isBlocked ? 'Blocked' : 'Active'}
-                    </span>
-                  </li>
-                </ul>
-              </div>
-              <div className="card-footer text-center d-flex flex-column flex-md-row justify-content-between">
-                <button className="btn btn-primary mb-2 mb-md-0" 
-                onClick={()  => this.props.onEditProfile(user.userId, user.fullname, user.genderId, user.nationalId, user.email, user.phone)}
-                disabled={user.hasActiveLoan}
-                >
-                  <i className="bi bi-pencil-square me-2"></i>Edit Profile
-                </button>
+  return (
+    <div className="profileContainer mt-5" data-theme={isDarkMode ? "dark" : "light"}>
+      {/* Preview Modal */}
+      {previewVisible && (
+        <ProfileImagePreview 
+          imageUrl={previewImageUrl}
+          imageFile={imageFile}
+          onClose={handleClosePreview}
+        />
+      )}
 
-                <button className="btn btn-primary mb-2 mb-md-0" 
-                onClick={this.props.onEditCredentials}
-                >
-                  <i className="bi bi-key me-2"></i>Update Login Credentials
-                </button>
-                <button
-                className='btn btn-primary'
-                onClick={this.props.toggleUserRefs}
-                >
-                  <i className='bi bi-person-badge'></i> Update ID and Signature
-                </button>
-              </div>
+      {/* Theme Toggle Button */}
+      <button 
+        className="themeToggle"
+        onClick={() => setIsDarkMode(!isDarkMode)}
+        aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+      >
+        {isDarkMode ? (
+          <i className="bi bi-sun-fill"></i>
+        ) : (
+          <i className="bi bi-moon-fill"></i>
+        )}
+      </button>
+
+      {/* Main Profile Card */}
+      <div className="profileCard">
+        {/* Profile Header */}
+        <div className="profileHeader">
+          <div 
+            className="profileAvatarWrapper"
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+          >
+            <img 
+              src={user.dp} 
+              alt="User Profile" 
+              className="profileAvatar"
+            />
+            <div className={`avatarOverlay ${isHovering ? 'visible' : ''}`}>
+              <label htmlFor="profile-image-upload" className="avatarEditButton">
+                <i className="bi bi-camera"></i>
+              </label>
+              <input 
+                id="profile-image-upload" 
+                type="file" 
+                accept="image/*" 
+                className="hidden-input" 
+                onChange={handleImageUpload} 
+                ref={fileInputRef} 
+              />
+            </div>
+          </div>
+
+          <div className="profileMeta">
+            <h1 className="profileName">{user.fullname}</h1>
+            <div className={`profileBadge ${user.userType.toLowerCase()}`}>
+              {user.userType}
+            </div>
+            <div className={`profileStatus ${user.isBlocked ? 'blocked' : 'active'}`}>
+              <span className="statusDot"></span>
+              {user.isBlocked ? 'Account Blocked' : 'Account Active'}
             </div>
           </div>
         </div>
 
-        {previewVisible && (
-          <ProfileImagePreview 
-            imageUrl={previewImageUrl}
-            imageFile={this.state.imageFile}
-            onClose={this.handleClosePreview}
-          />
-        )}
+        {/* Profile Navigation */}
+        <nav className="profileNav">
+          <button 
+            className={`navItem ${activeTab === 'profile' ? 'active' : ''}`}
+            onClick={() => setActiveTab('profile')}
+          >
+            <i className="bi bi-person"></i> Profile
+          </button>
+          <button 
+            className={`navItem ${activeTab === 'security' ? 'active' : ''}`}
+            onClick={() => setActiveTab('security')}
+          >
+            <i className="bi bi-shield-lock"></i> Security
+          </button>
+          <button 
+            className={`navItem ${activeTab === 'documents' ? 'active' : ''}`}
+            onClick={() => setActiveTab('documents')}
+          >
+            <i className="bi bi-file-earmark-text"></i> Documents
+          </button>
+        </nav>
+
+        {/* Profile Content */}
+        <div className="profileContent">
+          {activeTab === 'profile' && (
+            <div className="profileDetails">
+              <div className="detailGrid">
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-envelope"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">Email Address</span>
+                    <span className="detailValue">{user.email}</span>
+                  </div>
+                </div>
+
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-telephone"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">Phone Number</span>
+                    <span className="detailValue">{user.phone}</span>
+                  </div>
+                </div>
+
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-geo-alt"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">Location</span>
+                    <span className="detailValue">{user.districtName}</span>
+                  </div>
+                </div>
+
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-gender-ambiguous"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">Gender</span>
+                    <span className="detailValue">{user.gender || 'Not specified'}</span>
+                  </div>
+                </div>
+
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-person-vcard"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">National ID</span>
+                    <span className="detailValue">{user.nationalId}</span>
+                  </div>
+                </div>
+
+                <div className="detailCard">
+                  <div className="detailIcon">
+                    <i className="bi bi-calendar"></i>
+                  </div>
+                  <div className="detailInfo">
+                    <span className="detailLabel">Member Since</span>
+                    <span className="detailValue">Jan 2023</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="profileActions">
+                <button 
+                  className="actionButton primary"
+                  onClick={() => onEditProfile(user.userId, user.fullname, user.genderId, user.districtId, user.nationalId, user.email, user.phone)}
+                  disabled={user.hasActiveLoan}
+                >
+                  <i className="bi bi-pencil"></i> Edit Profile
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'security' && (
+            <div className="securityDetails">
+              <div className="securityCard">
+                <div className="securityIcon">
+                  <i className="bi bi-key"></i>
+                </div>
+                <div className="securityInfo">
+                  <h3>Login Credentials</h3>
+                  <p>Update your password and security settings</p>
+                </div>
+                <button 
+                  className="actionButton outline"
+                  onClick={onEditCredentials}
+                >
+                  Update Credentials
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'documents' && (
+            <div className="documentsDetails">
+              <div className="documentsCard">
+                <div className="documentsIcon">
+                  <i className="bi bi-file-earmark-text"></i>
+                </div>
+                <div className="documentsInfo">
+                  <h3>Identity Documents</h3>
+                  <p>Manage your ID and signature files</p>
+                </div>
+                <button
+                  className="actionButton outline"
+                  onClick={toggleUserRefs}
+                >
+                  Manage Documents
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 export default AccountDetails;

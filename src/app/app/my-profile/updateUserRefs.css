@@ -1,0 +1,312 @@
+:root {
+    /* Light Mode Colors */
+    --bg-color: #ffffff;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --primary-color: #6366f1;
+    --primary-light: rgba(99, 102, 241, 0.1);
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --border-color: #e2e8f0;
+    --card-bg: #f8fafc;
+    --active-tab-bg: #e0e7ff;
+    
+    /* Dark Mode Colors */
+    --dark-bg-color: #101520;
+    --dark-text-color: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-card-bg: #1e293b;
+    --dark-border-color: #334155;
+    --dark-active-tab-bg: #3730a3;
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-color: var(--dark-bg-color);
+      --text-color: var(--dark-text-color);
+      --text-muted: var(--dark-text-muted);
+      --card-bg: var(--dark-card-bg);
+      --border-color: var(--dark-border-color);
+      --active-tab-bg: var(--dark-active-tab-bg);
+    }
+  }
+  
+  /* Base Styles */
+  .update-refs-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Header Section */
+  .header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background-color: var(--primary-color);
+    color: white;
+  }
+  
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .header-content i {
+    font-size: 1.8rem;
+  }
+  
+  .header-content h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  
+  .close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+  
+  .close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+  
+  /* View Toggle */
+  .view-toggle {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .toggle-btn {
+    flex: 1;
+    padding: 1rem;
+    border: none;
+    background: none;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+  
+  .toggle-btn.active {
+    color: var(--primary-color);
+    background-color: var(--active-tab-bg);
+  }
+  
+  .toggle-btn:hover {
+    background-color: var(--primary-light);
+  }
+  
+  /* View Section */
+  .view-section {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  
+  .document-card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 1.25rem;
+    border: 1px solid var(--border-color);
+  }
+  
+  .document-title {
+    font-size: 1rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-color);
+  }
+  
+  .document-title i {
+    font-size: 1.1rem;
+  }
+  
+  .document-preview {
+    width: 100%;
+    height: 200px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+  
+  .document-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: white;
+  }
+  
+  .signature-preview {
+    width: 100%;
+    height: 120px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    padding: 0.5rem;
+  }
+  
+  .signature-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  
+  .document-missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    color: var(--text-muted);
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+  }
+  
+  .document-missing i {
+    font-size: 2rem;
+    opacity: 0.5;
+  }
+  
+  .document-missing p {
+    margin: 0;
+    text-align: center;
+  }
+  
+  .info-note {
+    grid-column: span 2;
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+  
+  .info-note i {
+    font-size: 1.2rem;
+  }
+  
+  /* Update Section */
+  .update-section {
+    padding: 1.5rem;
+  }
+  
+  .update-instructions {
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+  
+  .update-instructions i {
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+  }
+  
+  .update-instructions p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  
+  /* Loading and Error States */
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 3rem;
+    color: var(--text-color);
+  }
+  
+  .error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 3rem;
+    color: var(--danger-color);
+    text-align: center;
+  }
+  
+  .error-container i {
+    font-size: 2rem;
+  }
+  
+  .retry-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .retry-btn:hover {
+    background-color: var(--primary-color);
+    color: white;
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .view-section {
+      grid-template-columns: 1fr;
+    }
+    
+    .header-section {
+      padding: 1rem;
+    }
+    
+    .header-content h2 {
+      font-size: 1.25rem;
+    }
+    
+    .view-section, .update-section {
+      padding: 1rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .view-toggle {
+      flex-direction: column;
+    }
+    
+    .toggle-btn {
+      padding: 0.75rem;
+    }
+  }

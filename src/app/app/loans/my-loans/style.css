@@ -1,64 +1,557 @@
-.--card {
-    transition: transform 2s ease-in-out;
-    cursor: pointer;
-  }
-  
-  .--card-title {
-    font-family: 'Cursive', sans-serif;
-    font-weight: bold;
-    color: #007bff;
-  }
-  
-  .--card-text {
-    font-family: 'Sans-serif', sans-serif;
-  }
-  
-  .btn-warning {
-    background-color: #ffc107;
-    border: none;
-  }
-  
-  .btn-danger {
-    background-color: #dc3545;
-    border: none;
-  }
-  
-  .btn-warning:hover,
-  .btn-danger:hover {
-    opacity: 0.8;
-  }
+/* Base Container */
+.myloans-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
 
-  .text-purple {
-    background: linear-gradient(90deg, rgb(88, 44, 119), rgb(126, 30, 134), rgb(146, 1, 57));
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  
-  
-  .--dot {
-    display: inline-block;
-    width: 8px; /* Adjust size as needed */
-    height: 8px; /* Adjust size as needed */
-    background-color: rgb(109, 109, 109); 
-    border-radius: 50%; 
-    margin-bottom: 2px;
-  }
-  
+/* Header Styles */
+.myloans-header {
+  margin-bottom: 2rem;
+}
 
-  /* DisplayLoanApplications.css */
-.loan-application-card {
-    width: 100%;
+.myloans-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: blue;
+  margin-bottom: 1.5rem;
+  position: relative;
+  display: inline-block;
+}
+
+.myloans-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+  border-radius: 2px;
+}
+
+/* Summary Cards */
+.myloans-summary-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.myloans-summary-item {
+  padding: 1rem;
+  border-radius: 10px;
+  text-align: center;
+  transition: transform 0.3s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.myloans-summary-item:hover {
+  transform: translateY(-3px);
+}
+
+.myloans-summary-count {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.myloans-summary-label {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+}
+
+.myloans-summary-pending {
+  background-color: rgba(234, 179, 8, 0.1);
+  border-color: rgba(234, 179, 8, 0.3) !important;
+}
+
+.myloans-summary-pending .myloans-summary-count {
+  color: #eab308;
+}
+
+.myloans-summary-overdue {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+
+.myloans-summary-overdue .myloans-summary-count {
+  color: #ef4444;
+}
+
+.myloans-summary-repaid {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+.myloans-summary-repaid .myloans-summary-count {
+  color: #10b981;
+}
+
+.myloans-summary-total {
+  background-color: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+
+.myloans-summary-total .myloans-summary-count {
+  color: #6366f1;
+}
+
+/* Tabs */
+.myloans-tabs-container {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+}
+
+.myloans-tab-btn {
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 500;
+  color: #6b7280;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.myloans-tab-btn:hover {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.1);
+}
+
+.myloans-tab-active {
+  color: #4f46e5 !important;
+  background: rgba(79, 70, 229, 0.1) !important;
+  font-weight: 600 !important;
+}
+
+/* Loan Card Container */
+.myloans-card-container {
+  padding: 0.5rem;
+  width: 100%;
+}
+
+/* Loan Card - Updated for Dark Mode */
+.myloans-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  min-width: 300px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .myloans-card {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25), 0 2px 4px -1px rgba(0, 0, 0, 0.15);
   }
   
-  @media (min-width: 768px) {
-    .loan-application-card {
-      width: calc(100% - 10px); /* Slightly wider cards */
-    }
+  .myloans-card-header {
+    background-color: #1e293b;
+    border-bottom-color: #334155;
   }
   
-  @media (min-width: 992px) {
-    .loan-application-card {
-      width: calc(100% - 20px); /* Slightly wider cards */
-    }
+  .myloans-card-body {
+    color: #e2e8f0;
   }
   
+  .myloans-card-footer {
+    background-color: #1e293b;
+    border-top-color: #334155;
+  }
+  
+  .myloans-amount-value,
+  .myloans-detail-value,
+  .myloans-date-value {
+    color: #f8fafc !important;
+  }
+  
+  .myloans-amount-label,
+  .myloans-detail-label,
+  .myloans-date-label,
+  .myloans-loan-id,
+  .myloans-collateral {
+    color: #94a3b8 !important;
+  }
+  
+  .myloans-detail-icon,
+  .myloans-date-icon,
+  .myloans-collateral-icon,
+  .myloans-copy-btn {
+    color: #94a3b8 !important;
+  }
+  
+  .myloans-copy-btn:hover {
+    color: #818cf8 !important;
+    background: rgba(99, 102, 241, 0.1);
+  }
+  
+  .myloans-amount-container,
+  .myloans-dates-container {
+    border-bottom-color: #334155 !important;
+    border-top-color: #334155 !important;
+  }
+}
+
+.myloans-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.myloans-card-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  background-color: #f9fafb;
+}
+
+.myloans-card-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.myloans-loan-id {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.myloans-copy-btn {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0.25rem;
+  border-radius: 4px;
+}
+
+.myloans-copy-btn:hover {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.1);
+}
+
+.myloans-copy-btn:active {
+  transform: scale(0.95);
+}
+
+.myloans-status-badge {
+  display: inline-block;
+}
+
+/* Card Body */
+.myloans-card-body {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+/* Improved Amount Display */
+.myloans-amount-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.myloans-amount-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.myloans-amount-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.myloans-amount-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+/* Details Grid */
+.myloans-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.myloans-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.myloans-detail-icon {
+  font-size: 1.25rem;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.myloans-detail-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.1rem;
+}
+
+.myloans-detail-value {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+/* Dates */
+.myloans-dates-container {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.myloans-date-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.myloans-date-icon {
+  color: #9ca3af;
+  margin-right: 0.5rem;
+}
+
+.myloans-date-label {
+  color: #6b7280;
+  margin-right: 0.25rem;
+  font-weight: 500;
+}
+
+.myloans-date-value {
+  color: #1f2937;
+  font-weight: 500;
+}
+
+/* Time Indicators */
+.myloans-time-indicator {
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+}
+
+.myloans-time-icon {
+  margin-right: 0.5rem;
+}
+
+.myloans-time-value {
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.myloans-time-remaining {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #00a576;
+}
+
+.myloans-time-urgent {
+  background-color: rgba(234, 179, 8, 0.1);
+  color: #ff8800;
+}
+
+.myloans-time-overdue {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ff0000;
+}
+
+/* Card Footer */
+.myloans-card-footer {
+  padding: 1rem 1.5rem;
+  background-color: #f9fafb;
+  border-top: 1px solid #f3f4f6;
+}
+
+.myloans-collateral {
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.myloans-collateral-icon {
+  margin-right: 0.5rem;
+  color: #9ca3af;
+}
+
+.myloans-collateral-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(0, 0, 0, 0.712);
+}
+
+/* Status-specific card borders */
+.myloans-card-pending {
+  border-top: 4px solid #eab308;
+}
+
+.myloans-card-overdue {
+  border-top: 4px solid #ef4444;
+}
+
+.myloans-card-repaid {
+  border-top: 4px solid #10b981;
+}
+
+/* Status Badges */
+.myloans-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.myloans-badge-pending {
+  background-color: rgba(234, 179, 8, 0.1);
+  color: #92400e;
+}
+
+.myloans-badge-repaid {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #065f46;
+}
+
+.myloans-badge-overdue {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #991b1b;
+}
+
+/* Sections */
+.myloans-section {
+  margin-bottom: 2rem;
+}
+
+.myloans-section-title {
+  font-size: 1.25rem;
+  background-color: rgba(99, 101, 241, 0.226);
+  height: 40px;
+  padding: 4px;
+  border-radius: 5px;
+  font-weight: 600;
+  color: rgba(0, 0, 255, 0.904);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.myloans-section-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.75rem;
+}
+
+.myloans-indicator-pending {
+  background-color: #eab308;
+}
+
+.myloans-indicator-overdue {
+  background-color: #ef4444;
+}
+
+.myloans-indicator-repaid {
+  background-color: #10b981;
+}
+
+/* Grid Layout */
+.myloans-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Text Colors */
+.myloans-text-success {
+  color: #10b981 !important;
+}
+
+.myloans-text-danger {
+  color: #ef4444 !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .myloans-summary-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .myloans-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .myloans-summary-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .myloans-tabs-container {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  
+  .myloans-tab-btn {
+    white-space: nowrap;
+  }
+  
+  .myloans-card {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  
+  .myloans-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  /* Prevent text/content from resizing */
+  .myloans-amount-value,
+  .myloans-detail-value,
+  .myloans-date-value,
+  .myloans-time-value,
+  .myloans-collateral-text {
+    font-size: inherit !important;
+  }
+}
+
+/* Animations */
+@keyframes myloans-fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.myloans-card {
+  animation: myloans-fadeIn 0.3s ease forwards;
+}

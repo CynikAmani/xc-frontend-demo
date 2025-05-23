@@ -8,7 +8,7 @@ class EmailForm extends Component {
     this.state = {
       emailData: {
         to_name: props.emailPayload.name || '',
-        subject: '',
+        subject: 'Loan Application Review',
         to_email: props.emailPayload.to || '',
         from_name: `Xander Creditors`,
         reply_to: 'support@xandercreditors.com',

@@ -1,13 +1,13 @@
 'use client';
-import ActionButton from '@/util/actionButton';
-import { handleRedirect } from '@/util/redirect';
+import ActionButton from '../../../util/actionButton';
+import { handleRedirect } from '../../../util/redirect';
 import axios from 'axios';
 import React, { Component } from 'react';
 import DisplayUsers from './displayUsers';
-import RegistrationForm from '@/app/auth/register/registrationForm';
-import { BeatLoader } from 'react-spinners';
+import RegistrationForm from '../../../app/auth/register/registrationForm';
 import 'bootstrap-icons/font/bootstrap-icons.css'; // Ensure Bootstrap icons are imported
-import checkImageAvailability from '@/util/checkImageAvailability';
+import checkImageAvailability from '../../../util/checkImageAvailability';
+import DollarWaveLoader from '../../../util/loaders/loader';
 
 
 class Users extends Component {
@@ -86,9 +86,7 @@ class Users extends Component {
 
     if (loading) {
       return (
-        <div className="loading-spinner mt-5 d-flex justify-content-center">
-          <BeatLoader color="darkblue" loading={loading} size={50} />
-        </div>
+        <DollarWaveLoader />
       );
     }
 

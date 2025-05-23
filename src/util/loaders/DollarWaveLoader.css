@@ -1,0 +1,69 @@
+.dollar-wave-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Background image layer */
+.dollar-wave-container::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url('/logo.png') no-repeat center center/cover;
+  z-index: 0;
+}
+
+/* Glassy overlay */
+.dollar-wave-container::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(10px) brightness(0.7);
+  background: rgba(255, 255, 255, 0.05); /* very light tint for glass */
+  z-index: 1;
+}
+
+/* Loader content stays on top */
+.dollar-wave {
+  display: flex;
+  gap: 20px;
+  z-index: 2;
+}
+
+.dollar-wave span {
+  font-size: 2rem;
+  color: rgb(0, 140, 255);
+  font-family: 'Courier New', Courier, monospace;
+  text-shadow: 0 0 4px #000853, 0 0 10px #00084d;
+  animation: pulseWave 1.2s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* Dark mode override */
+@media (prefers-color-scheme: dark) {
+  .dollar-wave span {
+    color: rgb(0, 94, 170);
+    text-shadow: 0 0 6px #000000, 0 0 12px #000000;
+  }
+}
+
+@keyframes pulseWave {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}

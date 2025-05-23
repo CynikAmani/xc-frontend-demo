@@ -4,6 +4,8 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
 import SpecialOffersReview from './displaySpecialOffers';
+import DollarWaveLoader from '@/util/loaders/loader';
+import { handleRedirect } from '@/util/redirect';
 
 class SpecialOffers extends Component {
   constructor(props) {
@@ -16,9 +18,9 @@ class SpecialOffers extends Component {
         options: []
       },
       discount: '',
-      loading: true,
-      isSettingOffer: true, // Track whether to display 'Set Offer' form or 'Review Offers'
-      submitting: false,    // Track if form is being submitted
+      loading: true, // loader on page load
+      isSettingOffer: true,
+      submitting: false,
     };
   }
 
@@ -35,10 +37,16 @@ class SpecialOffers extends Component {
   };
 
   getCustomerIds = async () => {
+    this.setState({ loading: true });
+
     try {
       const response = await axios.get('/api/getCustomerIds');
-      this.setState({ customerIds: { ...this.state.customerIds, options: response.data } });
+      this.setState({
+        customerIds: { ...this.state.customerIds, options: response.data },
+        loading: false
+      });
     } catch (error) {
+      this.setState({ loading: false });
       this.handleError(error);
     }
   };
@@ -67,27 +75,24 @@ class SpecialOffers extends Component {
     const { discount, customerId } = this.state;
     const payload = { discount, customerId };
 
-    // Set submitting to true to show loading state
     this.setState({ submitting: true });
 
     try {
       await axios.post('/api/setSpecialOffer', payload);
-      this.setState({ submitting: false }); // Reset submitting state after submission
-
       Swal.fire({
         icon: 'success',
         title: 'Success',
         text: `Special Offer successfully set for ${customerId}`,
       });
     } catch (error) {
-      this.setState({ submitting: false }); // Reset submitting state after error
-
       console.log(error);
       Swal.fire({
         icon: 'error',
         title: 'Error',
         text: `There was an error when placing the offer for ${customerId}, please try again later`,
       });
+    } finally {
+      this.setState({ submitting: false });
     }
   };
 
@@ -96,7 +101,11 @@ class SpecialOffers extends Component {
   };
 
   render() {
-    const { customerId, customerIds, isSettingOffer, submitting } = this.state;
+    const { customerId, customerIds, isSettingOffer, submitting, discount, loading } = this.state;
+
+    if (loading) {
+      return <DollarWaveLoader />;
+    }
 
     return (
       <div className="container py-5">
@@ -142,7 +151,7 @@ class SpecialOffers extends Component {
                     type="number"
                     id="discountInput"
                     className="form-control"
-                    value={this.state.discount}
+                    value={discount}
                     onChange={this.handleChange}
                     placeholder="Enter discount value"
                     required
@@ -153,7 +162,7 @@ class SpecialOffers extends Component {
                     type="submit"
                     className="btn btn-success btn-lg"
                     onClick={this.handleSubmit}
-                    disabled={submitting} // Disable the button when submitting
+                    disabled={submitting}
                   >
                     {submitting ? (
                       <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>

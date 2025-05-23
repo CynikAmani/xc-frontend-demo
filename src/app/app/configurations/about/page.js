@@ -5,6 +5,7 @@ import { isPayloadAllSet } from '@/util/checkPayload';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import validator from 'validator';
+import DollarWaveLoader from '@/util/loaders/loader';
 
 class About extends Component {
   constructor(props) {
@@ -18,6 +19,7 @@ class About extends Component {
       whatsappNumber: '265',
       coreValues: '',
       loading: false, // New loading state
+      mounting: true, // New state to handle initial loading
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -36,9 +38,10 @@ class About extends Component {
   getAboutInfo = async () => {
     try {
       const response = await axios.get('/api/getAboutInfo');
-      this.setState({...response.data});
+      this.setState({ ...response.data, mounting: false }); // Turn off mounting after data is set
     } catch (error) {
       console.log(error);
+      this.setState({ mounting: false }); // Ensure it turns off even on error
     }
   }
 
@@ -121,7 +124,16 @@ class About extends Component {
   }
 
   render() {
-    const { mission, vision, phoneNumber, email, whatsappNumber, coreValues, loading } = this.state;
+    const { mission, vision, phoneNumber, email, whatsappNumber, coreValues, loading, mounting } = this.state;
+
+    // Show loader while data is being fetched
+    if (mounting) {
+      return (
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
+          <DollarWaveLoader />
+        </div>
+      );
+    }
 
     return (
       <div className="container py-5">

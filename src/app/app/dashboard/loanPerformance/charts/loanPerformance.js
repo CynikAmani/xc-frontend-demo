@@ -13,7 +13,7 @@ import {
 } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels'; // Import ChartDataLabels plugin
 import { BeatLoader } from 'react-spinners'; // Import BeatLoader from react-spinners
-import DropdownMenu from '@/util/dropdown';
+import DropdownMenu from '../../../../../util/dropdown';
 
 // Register Chart.js components
 ChartJS.register(

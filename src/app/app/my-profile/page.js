@@ -4,10 +4,10 @@ import axios from 'axios';
 import { handleRedirect } from '@/util/redirect';
 import AccountDetails from './accountDetails';
 import RegistrationForm from '@/app/auth/register/registrationForm';
-import { BeatLoader } from 'react-spinners';
+import DollarWaveLoader from '@/util/loaders/loader';
 import LoginCredentialsForm from './loginCredentials';
 import checkImageAvailability from '@/util/checkImageAvailability';
-import UpdateUserRefs from './agreementRefs';
+import UpdateUserRefs from './updateUserRefs';
 
 class MyAccount extends Component {
   state = {
@@ -24,8 +24,8 @@ class MyAccount extends Component {
     this.fetchUserDetails();
     }
 
-    triggerRegForm = (username, fullname, genderId, nationalId, email, phone) => {
-      this.setState({showForm: true, formPayload: {username, formPayload: username, fullname, genderId, nationalId, email, phone}});
+    triggerRegForm = (username, fullname, genderId, districtId, nationalId, email, phone) => {
+      this.setState({showForm: true, formPayload: {username, formPayload: username, fullname, genderId, districtId, nationalId, email, phone}});
     }
 
     triggerCredentialsForm = () => {
@@ -70,9 +70,7 @@ class MyAccount extends Component {
     const { user, loading, error, showForm, showLoginCredentialsForm, showUserRefs} = this.state;
 
     if (loading) {
-      return <div className="loading-spinner mt-2 d-flex justify-content-center">
-               <BeatLoader color="#123abc" loading={loading} size={50} />
-             </div>
+      return <DollarWaveLoader />
     }
 
     if (error) {

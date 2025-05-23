@@ -3,7 +3,9 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import EmptyOffersMessage from './noOffers';
 import LoanApplicationForm from '../loan-application/loanApplicationForm';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
+import './specialOffers.css'; // New CSS file for custom styles
 
 class CustomerSpecialOffers extends Component {
   constructor(props) {
@@ -12,7 +14,7 @@ class CustomerSpecialOffers extends Component {
       offers: [],
       loading: true,
       error: null,
-      selectedOfferId: null, // Track clicked offer for application form
+      selectedOfferId: null,
       discount: ''
     };
   }
@@ -47,15 +49,21 @@ class CustomerSpecialOffers extends Component {
 
   render() {
     const { offers, loading, error, selectedOfferId, discount } = this.state;
-
-    // Separate offers based on redemption status
+  
+    if (loading) {
+      return (
+        <div className="special-offers-container">
+          <DollarWaveLoader />
+        </div>
+      );
+    }
+  
     const pendingOffers = offers.filter((offer) => !offer.isRedeemed);
     const redeemedOffers = offers.filter((offer) => offer.isRedeemed);
-
+  
     return (
-      <div className="container py-2">
+      <div className="special-offers-container">
         {selectedOfferId ? (
-          // Only show the loan application form if an offer is selected
           <LoanApplicationForm
             offerId={selectedOfferId}
             discount={discount}
@@ -63,111 +71,102 @@ class CustomerSpecialOffers extends Component {
           />
         ) : (
           <>
-            <h3 className="text-center h4 mb-4  --bg-themed pt-2 pb-2">
-              <i className="bi bi-stars"></i> Special Offers For Your Account{' '}
-              <i className="bi bi-stars"></i>
-            </h3>
-
-            {loading ? (
-              <div className="d-flex justify-content-center">
-                <div className="spinner-border text-primary" role="status">
-                  <span className="sr-only">Loading...</span>
-                </div>
+            <div className="special-offers-header">
+              <h2 className="special-offers-title">
+                <i className="bi bi-stars-fill"></i> Special Offers
+                <i className="bi bi-stars-fill"></i>
+              </h2>
+              <div className="special-offers-subtitle">
+                Exclusive discounts for your account
               </div>
-            ) : error ? (
-              <div className="alert alert-danger text-center" role="alert">
-                {error}
+            </div>
+  
+            {error ? (
+              <div className="special-offers-error">
+                <i className="bi bi-exclamation-triangle-fill"></i> {error}
               </div>
             ) : (
               <>
                 {/* Pending Offers */}
                 {pendingOffers.length > 0 && (
-                  <div className="row g-4 mb-4">
-                    <h4 className="text-center h5">
-                      {pendingOffers.length} Active{' '}
-                      {pendingOffers.length === 1 ? 'Offer' : 'Offers'}
-                    </h4>
-                    {pendingOffers.map((offer, index) => (
-                      <div key={index} className="col-md-4 bb-thin pb-4">
-                        <div className="card h-100 shadow-sm border-0 border-secondary --bg-themed">
-                          <div className="card-body d-flex flex-column justify-content-between">
-                            <h5 className="card-title text-primary display-4 mb-3">
-                              <i className="bi bi-tags"></i> {offer.discount}% Discount
-                            </h5>
-
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                              <button
-                                className="badge bg-primary btn"
-                                style={{ fontSize: '1.2rem' }}
-                                onClick={() => this.handleRedeemClick(offer.offerId, offer.discount)}
-                              >
-                                <i className="bi bi-shield-lock"></i> Redeem Now
-                              </button>
-
-                              <p className="mb-0">
-                                <i className="bi bi-calendar"></i>{' '}
-                                {new Date(offer.offerDate).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                })}
-                              </p>
+                  <div className="offers-section">
+                    <h3 className="offers-section-title">
+                      Active Offers <span className="offers-count-badge">{pendingOffers.length}</span>
+                    </h3>
+                    <div className="offers-grid">
+                      {pendingOffers.map((offer, index) => (
+                        <div key={index} className="offer-card offer-card-pending">
+                          <div className="offer-card-header">
+                            <div className="offer-discount-badge">
+                              <i className="bi bi-percent"></i> {offer.discount}% OFF
                             </div>
-
-                            <p className="card-text mb-0" style={{ fontSize: '1rem' }}>
-                              <i className="bi bi-trophy"></i> Congratulations,{' '}
-                              {offer.customerName}! You have been awarded a special loan discount.
-                              Click the button to redeem it whenever you are ready.
+                            <div className="offer-date">
+                              <i className="bi bi-calendar"></i> {new Date(offer.offerDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </div>
+                          </div>
+                          <div className="offer-card-body">
+                            <p className="offer-message">
+                              <i className="bi bi-gift-fill"></i> Congratulations, {offer.customerName}! 
+                              You've earned a special discount on your next loan.
                             </p>
                           </div>
+                          <div className="offer-card-footer">
+                            <button
+                              className="offer-redeem-btn"
+                              onClick={() => this.handleRedeemClick(offer.offerId, offer.discount)}
+                            >
+                              <i className="bi bi-lightning-charge-fill"></i> Redeem Now
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 )}
-
+  
                 {/* Redeemed Offers */}
                 {redeemedOffers.length > 0 && (
-                  <div className="row g-4">
-                    <h4 className="text-center h5">Redeemed Offers</h4>
-                    {redeemedOffers.map((offer, index) => (
-                      <div key={index} className="col-md-4">
-                        <div className="card h-100 shadow-sm border-0 border-secondary --bg-themed">
-                          <div className="card-body d-flex flex-column justify-content-between">
-                            <h5 className="card-title text-success display-4 mb-3">
-                              <i className="bi bi-tags"></i> {offer.discount}% Discount
-                            </h5>
-
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                              <span
-                                className="badge bg-success"
-                                style={{ fontSize: '1.2rem' }}
-                              >
-                                <i className="bi bi-check-circle-fill"></i> Redeemed
-                              </span>
-
-                              <p className="mb-0">
-                                <i className="bi bi-calendar"></i>{' '}
-                                {new Date(offer.offerDate).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                })}
-                              </p>
+                  <div className="offers-section">
+                    <h3 className="offers-section-title">
+                      Redeemed Offers <span className="offers-count-badge">{redeemedOffers.length}</span>
+                    </h3>
+                    <div className="offers-grid">
+                      {redeemedOffers.map((offer, index) => (
+                        <div key={index} className="offer-card offer-card-redeemed">
+                          <div className="offer-card-header">
+                            <div className="offer-discount-badge">
+                              <i className="bi bi-percent"></i> {offer.discount}% OFF
                             </div>
-
-                            <p className="card-text mb-0" style={{ fontSize: '1rem' }}>
-                              <i className="bi bi-award"></i> This special offer has been
-                              redeemed. We hope you enjoyed the experience!
+                            <div className="offer-date">
+                              <i className="bi bi-calendar"></i> {new Date(offer.offerDate).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </div>
+                          </div>
+                          <div className="offer-card-body">
+                            <p className="offer-message">
+                              <i className="bi bi-check-circle-fill"></i> You've successfully redeemed this offer. 
+                              Thank you for choosing us!
                             </p>
                           </div>
+                          <div className="offer-card-footer">
+                            <div className="offer-redeemed-tag">
+                              <i className="bi bi-check-circle-fill"></i> Redeemed
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 )}
-
-                {/* Message if no offers */}
+  
+                {/* Empty State */}
                 {pendingOffers.length === 0 && redeemedOffers.length === 0 && (
                   <EmptyOffersMessage />
                 )}
@@ -178,6 +177,7 @@ class CustomerSpecialOffers extends Component {
       </div>
     );
   }
+  
 }
 
 export default CustomerSpecialOffers;

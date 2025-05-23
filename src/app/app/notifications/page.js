@@ -1,10 +1,11 @@
 'use client';
 import React, { Component } from 'react';
-import { BeatLoader } from 'react-spinners';
-import { formatDate } from '@/util/formatDate';
+import DollarWaveLoader from '../../../util/loaders/loader';
+import { formatDate } from '../../../util/formatDate';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../util/redirect';
+import './style.css';
 
 class Notifications extends Component {
   constructor(props) {
@@ -15,6 +16,7 @@ class Notifications extends Component {
       markedNotifications: [], // To store IDs of marked notifications
       unviewedNotificationIds: [], // To store IDs of unviewed notifications
       loading: true,
+       activeTab: 'new'
     };
   }
 
@@ -159,87 +161,69 @@ class Notifications extends Component {
   };
 
   renderNotificationIcon(type) {
-    const lowerCaseType = type.toLowerCase();
+    const iconMap = {
+      reminder: { icon: 'bi-bell-fill', color: 'text-warning' },
+      alert: { icon: 'bi-exclamation-triangle-fill', color: 'text-danger' },
+      info: { icon: 'bi-info-circle-fill', color: 'text-info' },
+      default: { icon: 'bi-chat-dots-fill', color: 'text-secondary' }
+    };
 
-    switch (lowerCaseType) {
-      case 'reminder':
-        return <i className="bi bi-bell-fill text-warning"></i>;
-      case 'alert':
-        return <i className="bi bi-exclamation-triangle-fill text-danger"></i>;
-      case 'info':
-        return <i className="bi bi-info-circle-fill text-info"></i>;
-      default:
-        return <i className="bi bi-chat-dots-fill text-secondary"></i>;
-    }
+    const { icon, color } = iconMap[type.toLowerCase()] || iconMap.default;
+    return <i className={`bi ${icon} ${color} notification-icon`}></i>;
   }
 
-  renderNotificationsSection(title, notifications) {
-    const { markedNotifications } = this.state;
-
-    if (notifications.length === 0) {
-      return null;
-    }
+  renderNotificationCard(notification) {
+    const isMarked = this.state.markedNotifications.includes(notification.id);
+    const isNew = !notification.is_viewed;
 
     return (
-      <div className="mb-4">
-        <h5 className="mb-3 h5"> <i className='bi bi-bell-fill'></i> {title}</h5>
-        <div className="list-group">
-          {notifications.map((notification) => {
-            const isMarked = markedNotifications.includes(notification.id);
-            return (
-              <div
-                key={notification.id}
-                className={`p-3 mb-2 rounded-3 --bg-themed ${
-                  isMarked ? 'marked' : ''
-                }`}
-                onClick={() => this.toggleMarkNotification(notification.id)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  this.toggleMarkNotification(notification.id);
-                }}
-              >
-                <div className="d-flex justify-content-between align-items-start mb-2">
-                  <div className="d-flex align-items-center">
-                    <div className="me-2">
-                      {this.renderNotificationIcon(notification.type)}
-                    </div>
-                    <div className="fw-bold">{notification.type}</div>
-                  </div>
-                  {isMarked ? (
-                    <i className="bi bi-check-circle-fill text-success"></i>
-                  ) : (
-                    <button
-                      className="btn btn-outline-secondary --bg-themed btn-sm rounded-circle"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        this.deleteNotification(notification.id);
-                      }}
-                    >
-                      <i className="bi bi-x"></i>
-                    </button>
-                  )}
-                </div>
-                <div className="mb-2 notification-content bb-thin">
-                  {notification.content}
-                </div>
-                <small>{formatDate(notification.date)}</small>
-              </div>
-            );
-          })}
+      <div
+        key={notification.id}
+        className={`notification-card ${isMarked ? 'marked' : ''} ${isNew ? 'unread' : ''}`}
+        onClick={() => this.toggleMarkNotification(notification.id)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          this.toggleMarkNotification(notification.id);
+        }}
+      >
+        <div className="notification-header">
+          <div className="notification-type">
+            {this.renderNotificationIcon(notification.type)}
+            <span className="notification-type-label">{notification.type}</span>
+            {isNew && <span className="notification-badge">New</span>}
+          </div>
+          <button
+            className="notification-delete-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              this.deleteNotification(notification.id);
+            }}
+          >
+            <i className="bi bi-trash"></i> Delete
+          </button>
+        </div>
+        <div className="notification-content">
+          {notification.content}
+        </div>
+        <div className="notification-footer">
+          <span className="notification-date">
+            <i className="bi bi-clock"></i> {formatDate(notification.date)}
+          </span>
+          {isMarked && (
+            <span className="notification-marked">
+              <i className="bi bi-check-circle-fill"></i> Selected
+            </span>
+          )}
         </div>
       </div>
     );
   }
 
   render() {
-    const { notifications, markedNotifications, loading } = this.state;
+    const { notifications, markedNotifications, loading, activeTab } = this.state;
 
     if (loading) {
-      return (
-        <div className="loading-spinner mt-5 d-flex justify-content-center">
-          <BeatLoader color="darkblue" loading={loading} size={50} />
-        </div>
-      );
+      return <DollarWaveLoader />;
     }
 
     const newNotifications = notifications.filter((n) => !n.is_viewed);
@@ -247,50 +231,78 @@ class Notifications extends Component {
 
     if (!newNotifications.length && !viewedNotifications.length) {
       return (
-        <div className="card text-center shadow-sm --bg-themed" style={{ maxWidth: '95%', margin: '20px auto' }}>
-          <div className="card-body">
-            <i className="bi bi-bell-slash" style={{ fontSize: '2rem', color: 'gray' }}></i>
-            <h5 className="card-title mt-3 h6">No Notifications</h5>
-            <p className="card-text">You do not have notifications at the moment.</p>
-          </div>
+        <div className="notifications-empty-state">
+          <i className="bi bi-bell-slash"></i>
+          <h3>No Notifications</h3>
+          <p>You don't have any notifications at the moment</p>
         </div>
       );
     }
-    
 
     return (
-      <div className="container mt-4 pb-5">
-        <div className="row justify-content-center">
-          <div className="col-12 col-md-8">
-            {markedNotifications.length > 0 && (
-              <div className="sticky-top d-flex justify-content-between mb-2">
-                <button
-                  className="btn btn-danger"
-                  onClick={this.deleteMarkedNotifications}
-                >
-                  <i className="bi bi-trash"></i> Delete
-                </button>
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={this.toggleSelectAll}
-                >
-                  <i className="bi bi-check-circle-fill text-outline-success mr-2"></i>
-                  {notifications.length === markedNotifications.length
-                    ? 'Unselect All'
-                    : 'Select All'}
-                </button>
-              </div>
-            )}
+      <div className="notifications-container">
+        <div className="notifications-tabs">
+          <button
+            className={`notifications-tab ${activeTab === 'new' ? 'active' : ''}`}
+            onClick={() => this.setState({ activeTab: 'new' })}
+          >
+            New ({newNotifications.length})
+          </button>
+          <button
+            className={`notifications-tab ${activeTab === 'viewed' ? 'active' : ''}`}
+            onClick={() => this.setState({ activeTab: 'viewed' })}
+          >
+            Viewed ({viewedNotifications.length})
+          </button>
+        </div>
 
-            {this.renderNotificationsSection(
-              `${newNotifications.length} New ${newNotifications.length === 1 ? 'Notification' : 'Notifications'}`,
-              newNotifications
-            )}
-            {this.renderNotificationsSection(
-              'Viewed Notifications',
-              viewedNotifications
-            )}
+        {markedNotifications.length > 0 && (
+          <div className="notifications-actions">
+            <button
+              className="notifications-delete-btn"
+              onClick={this.deleteMarkedNotifications}
+            >
+              <i className="bi bi-trash-fill"></i> Delete Selected ({markedNotifications.length})
+            </button>
+            <button
+              className="notifications-select-btn"
+              onClick={this.toggleSelectAll}
+            >
+              {notifications.length === markedNotifications.length ? (
+                <>
+                  <i className="bi bi-dash-circle"></i> Deselect All
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-check-circle"></i> Select All
+                </>
+              )}
+            </button>
           </div>
+        )}
+
+        <div className="notifications-list">
+          {activeTab === 'new' && (
+            newNotifications.length > 0 ? (
+              newNotifications.map(notification => this.renderNotificationCard(notification))
+            ) : (
+              <div className="notifications-empty-tab">
+                <i className="bi bi-check-circle"></i>
+                <p>No new notifications</p>
+              </div>
+            )
+          )}
+
+          {activeTab === 'viewed' && (
+            viewedNotifications.length > 0 ? (
+              viewedNotifications.map(notification => this.renderNotificationCard(notification))
+            ) : (
+              <div className="notifications-empty-tab">
+                <i className="bi bi-check-circle"></i>
+                <p>No viewed notifications</p>
+              </div>
+            )
+          )}
         </div>
       </div>
     );

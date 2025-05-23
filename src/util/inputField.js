@@ -6,9 +6,9 @@ class InputField extends React.Component {
 
     return (
       <div className="form-group mb-3 w-100">
-        <label className="mt-2 w-100">
-          {label} <br />
-          <div className="input-group">
+        <label className="mt-2 w-100 d-block">
+          {label}
+          <div className="input-group mb-4">
             <input
               type={type || 'text'}
               className="form-control b-round-thin mt-1 bg-light w-100" // Use w-100 for full width

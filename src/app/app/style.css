@@ -65,11 +65,11 @@
   
   .system-name {
     color: var(--system-name-color);
-    font-size: 1.4rem; /* Adjust as needed */
+    font-size: 1.3rem; 
     font-weight: bold;
     text-shadow: 1px 1px 2px var(--system-name-shadow-light), 0 0 5px var(--system-name-shadow-dark);
     transition: all 0.3s ease;
-    text-align: center; /* Adjust alignment if needed */
+    text-align: center; 
     animation: colorChange 300s infinite; /* 600 seconds = 10 minutes */
   }
 
@@ -79,3 +79,69 @@
     }
   }
   
+
+  
+  .header {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 0 4px;
+    z-index: 10; 
+  }
+  
+  /* Only move the account icon to the far right */
+  .account-icon-wrapper {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+  
+  .account-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+ /* Fixed Dropdown Style */
+.--dropdown-menu {
+  position: absolute;
+  top: 55px; /* a little more breathing space */
+  right: 0;
+  min-width: 220px;
+  background: linear-gradient(to right, #020708, #0d1c20, #0e222b);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px; /* softer corners */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); /* stronger and wider shadow */
+  z-index: 1000000;
+  padding: 10px 0;
+  backdrop-filter: blur(8px); /* frosted glass effect */
+  overflow: hidden; /* keep border-radius clean */
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Dropdown Items */
+.dropdown-item {
+  width: 98%;
+  padding: 12px 20px;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: #f0f0f0;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  border-radius: 5px;
+}
+
+/* Hover Effect */
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgb(0, 255, 170);
+}

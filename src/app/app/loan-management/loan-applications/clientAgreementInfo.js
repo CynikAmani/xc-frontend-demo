@@ -1,17 +1,19 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
+import { BeatLoader } from 'react-spinners';
+import './clientAgreementInfo.css';
 
 const BASEURL = 'https://xandercreditors-backend.onrender.com';
 
 class ClientAgreementInfo extends Component {
   constructor(props) {
     super(props);
-
     this.state = {
       agreementInfo: {},
-      idImageExists: null,  // To track if ID image exists
-      loading: true,        // Loading state for user feedback
+      idImageExists: null,
+      loading: true,
+      error: null
     };
   }
 
@@ -22,15 +24,16 @@ class ClientAgreementInfo extends Component {
   getAgreementInfo = async () => {
     try {
       const response = await axios.post('/api/getApplicantAgreementInfo', this.props.payload);
-      console.log(response.data);
-      
-      this.setState({ agreementInfo: response.data, loading: false }, () => {
-        // After agreement info is fetched, check if ID image exists
-        this.checkIdImageExists();
-      });
+      this.setState({ 
+        agreementInfo: response.data, 
+        loading: false 
+      }, this.checkIdImageExists);
     } catch (error) {
       console.error("Error fetching agreement info", error);
-      this.setState({ loading: false });
+      this.setState({ 
+        loading: false,
+        error: 'Failed to load agreement information. Please try again.' 
+      });
     }
   };
 
@@ -39,17 +42,16 @@ class ClientAgreementInfo extends Component {
     if (nationalIdImageName) {
       const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImageName}`;
       axios.head(imageUrl)
-        .then(() => {
-          this.setState({ idImageExists: true });
-        })
-        .catch(() => {
-          this.setState({ idImageExists: false });
-        });
+        .then(() => this.setState({ idImageExists: true }))
+        .catch(() => this.setState({ idImageExists: false }));
     }
   };
 
   formatCurrency = (amount) => {
-    return `MWK${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `MWK${Number(amount).toLocaleString('en-US', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
+    })}`;
   };
 
   formatDate = (date) => {
@@ -60,11 +62,11 @@ class ClientAgreementInfo extends Component {
   calculateReturnDate = (date, weeks) => {
     const appliedDate = new Date(date);
     appliedDate.setDate(appliedDate.getDate() + weeks * 7);
-    return appliedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    return this.formatDate(appliedDate);
   };
 
   render() {
-    const { agreementInfo, idImageExists, loading } = this.state;
+    const { agreementInfo, idImageExists, loading, error } = this.state;
     const returnDate = this.calculateReturnDate(agreementInfo.dateApplied, agreementInfo.numWeeks);
     const totalRepayable = this.formatCurrency(
       Number(agreementInfo.loanAmount) +
@@ -72,96 +74,138 @@ class ClientAgreementInfo extends Component {
     );
 
     if (loading) {
-      // Full component loading state
       return (
-        <div className="container my-4 p-0 text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+        <div className="agreement-loading">
+          <BeatLoader color="#6366f1" size={15} />
+          <p>Loading agreement details...</p>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="agreement-error">
+          <i className="bi bi-exclamation-triangle-fill"></i>
+          <p>{error}</p>
+          <button 
+            className="retry-btn"
+            onClick={this.getAgreementInfo}
+          >
+            <i className="bi bi-arrow-clockwise"></i> Retry
+          </button>
         </div>
       );
     }
 
     return (
-      <div className="container my-4 pb-5">
-        <div className='container d-flex justify-content-end'>
-            <span className='btn btn-sm btn-outline-primary' onClick={this.props.onClose}><i className='bi bi-x-circle-fill'></i> Close</span>
-        </div>
-        <div className="text-center">
-          <h3 className='h5'>XANDER CREDITORS</h3>
-          <h5>AGREEMENT LETTER</h5>
-        </div>
-        <div className="mt-4">
-          <p className='mb-2 text-justified'>
-            I/WE, <strong>{agreementInfo.applicantFullName}</strong>, have seen the need to borrow from Xander Creditors
-            amounting to <strong>{this.formatCurrency(agreementInfo.loanAmount)}</strong> on{' '}
-            <strong>{this.formatDate(agreementInfo.dateApplied)}</strong>, which is to be paid back on{' '}
-            <strong>{returnDate}</strong> in a total of (including interest of {agreementInfo.interestRate}%) <strong>{totalRepayable}</strong>.
-          </p>
-          <p className='mb-2 text-justified'>
-            <strong>NB:</strong> The interest is prone to adjustments upon agreement between Xander Creditors and the
-            prospective borrower, respective of the period to be taken for the amount stated earlier to be paid back. I/We
-            am/are also aware of Xander Creditors principle of collecting an asset as a collateral for the amount to be
-            borrowed.
-          </p>
-          <p className='text-justified'>
-            <strong>NB:</strong> It is a requirement by Xander Creditors that the price of the asset is to either match or
-            surpass the amount borrowed when sold. In the case that the Borrower lacks an asset to be presented as a
-            collateral, proper procedures are to be discussed and followed by both parties concerned.
-          </p>
+      <div className="agreement-container">
+        <div className="agreement-header">
+          <div className="header-content">
+            <div className="company-logo">
+              <i className="bi bi-building"></i>
+            </div>
+            <div className="header-text">
+              <h2>XANDER CREDITORS</h2>
+              <h3>LOAN AGREEMENT</h3>
+            </div>
+          </div>
+          <button 
+            className="close-btn"
+            onClick={this.props.onClose}
+          >
+            <i className="bi bi-x-lg"></i>
+          </button>
         </div>
 
-        {/* ID Image and Signature Section */}
-        <div className="mt-4">
-          <div className="row justify-content-center">
-            <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>Customer National ID Photo:</h6>
+        <div className="agreement-body">
+          <div className="agreement-content">
+            <div className="agreement-section">
+              <p>
+                I/WE, <strong>{agreementInfo.applicantFullName}</strong>, have seen the need to borrow from Xander Creditors
+                amounting to <strong>{this.formatCurrency(agreementInfo.loanAmount)}</strong> on{' '}
+                <strong>{this.formatDate(agreementInfo.dateApplied)}</strong>, which is to be paid back on{' '}
+                <strong>{returnDate}</strong> in a total of (including interest of {agreementInfo.interestRate}%) <strong>{totalRepayable}</strong>.
+              </p>
+            </div>
+
+            <div className="agreement-section">
+              <div className="note-box">
+                <i className="bi bi-exclamation-circle-fill"></i>
+                <p>
+                  <strong>Note:</strong> The interest is prone to adjustments upon agreement between Xander Creditors and the
+                  prospective borrower, respective of the period to be taken for the amount stated earlier to be paid back. I/We
+                  am/are also aware of Xander Creditors principle of collecting an asset as a collateral for the amount to be
+                  borrowed.
+                </p>
+              </div>
+            </div>
+
+            <div className="agreement-section">
+              <div className="note-box warning">
+                <i className="bi bi-exclamation-triangle-fill"></i>
+                <p>
+                  <strong>Important:</strong> It is a requirement by Xander Creditors that the price of the asset is to either match or
+                  surpass the amount borrowed when sold. In the case that the Borrower lacks an asset to be presented as a
+                  collateral, proper procedures are to be discussed and followed by both parties concerned.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="document-section">
+            <div className="document-card">
+              <h4 className="document-title">
+                <i className="bi bi-person-badge"></i> National ID Verification
+              </h4>
               {idImageExists ? (
-                <>
-                <img
-                  src={`${BASEURL}/var/data/uploads/${agreementInfo.nationalIdImageName}`}
-                  alt="National ID"
-                  className="img-fluid rounded"
-                  style={{
-                    width: '100%',
-                    maxWidth: '400px',
-                    height: 'auto',
-                  }}
-                />
-                <p className='text-sm text-secondary mt-2'>Expected ID Number: {agreementInfo.nationalId}</p>
-                </>
+                <div className="document-content">
+                  <img
+                    src={`${BASEURL}/var/data/uploads/${agreementInfo.nationalIdImageName}`}
+                    alt="National ID"
+                    className="document-image"
+                  />
+                  <div className="document-meta">
+                    <span className="document-label">ID Number:</span>
+                    <span className="document-value">{agreementInfo.nationalId || 'Not provided'}</span>
+                  </div>
+                </div>
               ) : (
-                <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p className='alert alert-primary'>Customer National ID Photo is missing</p>
+                <div className="document-missing">
+                  <i className="bi bi-image-alt"></i>
+                  <p>Customer National ID photo is unavailable</p>
                 </div>
               )}
             </div>
-            <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>Customer Digital Signature:</h6>
+
+            <div className="document-card">
+              <h4 className="document-title">
+                <i className="bi bi-pen"></i> Digital Signature
+              </h4>
               {agreementInfo.signatureData ? (
-                <img
-                  src={agreementInfo.signatureData}
-                  alt="Signature"
-                  className="img-fluid bg-light"
-                  style={{
-                    width: '250px',
-                    height: '100px',
-                    border: '1px solid #ccc',
-                    padding: '5px',
-                  }}
-                />
+                <div className="document-content">
+                  <img
+                    src={agreementInfo.signatureData}
+                    alt="Signature"
+                    className="signature-image"
+                  />
+                </div>
               ) : (
-                <p className='border border-secondary alert alert-primary d-flex align-items-center justify-content-center'
-                style={{
-                    width: '250px',
-                    height: '70px',
-                    border: '1px solid #ccc',
-                    padding: '5px',
-                  }}
-                >No Signature</p>
+                <div className="document-missing">
+                  <i className="bi bi-x-circle"></i>
+                  <p>No signature provided</p>
+                </div>
               )}
             </div>
           </div>
+        </div>
+
+        <div className="agreement-footer">
+          <button 
+            className="close-full-btn"
+            onClick={this.props.onClose}
+          >
+            <i className="bi bi-arrow-left"></i> Back to Applications
+          </button>
         </div>
       </div>
     );
