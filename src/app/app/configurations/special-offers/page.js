@@ -62,44 +62,44 @@ class SpecialOffers extends Component {
       }
     } else {
       console.error('Network Error:', error.message);
-      Swal.fire({
-        title: 'Error!',
-        text: 'Network error occurred. Please try again.',
-        icon: 'error'
-      });
+      Swal.fire(
+      'Error',
+      `Network error occurred. Please try again.`,
+      'error'
+    );
     }
   };
 
-  handleChange = (event) => {
-    const { value } = event.target;
-    if (value < 0) return;
-    this.setState({ discount: value });
-  };
+  // handleChange = (event) => {
+  //   const { value } = event.target;
+  //   if (value < 0) return;
+  //   this.setState({ discount: value });
+  // };
 
-  handleSubmit = async () => {
-  const { discount, customerId } = this.state;
-  const payload = { discount, customerId };
+//   handleSubmit = async () => {
+//   const { discount, customerId } = this.state;
+//   const payload = { discount, customerId };
 
-  this.setState({ submitting: true });
+//   this.setState({ submitting: true });
 
-  try {
-    await axios.post('/api/setSpecialOffer', payload);
-    Swal.fire(
-      'Success',
-      `Special offer successfully set for ${customerId}`,
-      'success'
-    );
-  } catch (error) {
-    console.error('Submission Error:', error);
-    Swal.fire(
-      'Error',
-      `There was an error when placing the offer for ${customerId}. Please try again later.`,
-      'error'
-    );
-  } finally {
-    this.setState({ submitting: false });
-  }
-};
+//   try {
+//     await axios.post('/api/setSpecialOffer', payload);
+//     Swal.fire(
+//       'Success',
+//       `Special offer successfully set for ${customerId}`,
+//       'success'
+//     );
+//   } catch (error) {
+//     console.error('Submission Error:', error);
+//     Swal.fire(
+//       'Error',
+//       `There was an error when placing the offer for ${customerId}. Please try again later.`,
+//       'error'
+//     );
+//   } finally {
+//     this.setState({ submitting: false });
+//   }
+// };
 
   toggleView = (view) => {
     this.setState({ isSettingOffer: view === 'set' });
@@ -113,86 +113,6 @@ class SpecialOffers extends Component {
     }
 
 
-
-    return (
-      <div className="container py-5">
-        {/* Toggle Buttons */}
-        <div className="d-flex justify-content-center mb-4">
-          <button
-            className={`btn btn-${isSettingOffer ? 'primary' : 'secondary'} mx-2`}
-            onClick={() => this.toggleView('set')}
-          >
-            <i className="bi bi-tag-fill me-1"></i> Set Special Offer
-          </button>
-          <button
-            className={`btn btn-${!isSettingOffer ? 'primary' : 'secondary'} mx-2`}
-            onClick={() => this.toggleView('review')}
-          >
-            <i className="bi bi-stars me-1"></i> Review Special Offers
-          </button>
-        </div>
-
-        {/* Conditional Rendering */}
-        {isSettingOffer ? (
-          <div className="row justify-content-center">
-            <div className="col-md-6">
-              <h3 className="text-center mb-4 h5">Set Special Offers</h3>
-              <div className="card shadow-sm p-4 --bg-themed">
-                <div className="mb-3">
-                  <label htmlFor="customerSelect" className="form-label">
-                    <i className="bi bi-person-fill me-1"></i> Select Customer:
-                  </label>
-                  <SearchableDropdownMenu
-                    options={customerIds.options}
-                    value={customerId}
-                    onSelect={this.handleCustomerSelect}
-                    placeholder="Select a customer"
-                    id="customerSelect"
-                  />
-                </div>
-                <div className="mb-3">
-                  <label htmlFor="discountInput" className="form-label">
-                    <i className="bi bi-percent me-1"></i> Enter Discount Value:
-                  </label>
-                  <input
-                    type="number"
-                    id="discountInput"
-                    className="form-control"
-                    value={discount}
-                    onChange={this.handleChange}
-                    placeholder="Enter discount value"
-                    min="0"
-                    required
-                  />
-                </div>
-                <div className="text-center mt-4">
-                  <button
-                    type="button"
-                    className="btn btn-success btn-lg"
-                    onClick={this.handleSubmit}
-                    disabled={submitting || !customerId || !discount}
-                  >
-                    {submitting ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                        Submitting...
-                      </>
-                    ) : (
-                      <>
-                        <i className="bi bi-save me-1"></i>
-                        Apply Discount
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <SpecialOffersReview />
-        )}
-      </div>
-    );
   }
 }
 
