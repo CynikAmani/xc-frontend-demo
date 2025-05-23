@@ -1,11 +1,14 @@
+// components/GetDistrict.jsx
 'use client';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import DropdownMenu from '@/util/dropdown';
 import Swal from 'sweetalert2';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import DropdownMenu from '@/util/dropdown'; // Assuming this is your custom dropdown
+import { isPayloadAllSet } from '@/util/checkPayload'; // Assuming this utility exists
 
-const GetDistrict = ({onSuccess}) => {
+import styles from './setDistrictForm.module.css'; // Import the CSS module
+
+const GetDistrict = ({ onSuccess }) => {
   const [district, setDistrict] = useState({ id: '', options: [] });
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +33,7 @@ const GetDistrict = ({onSuccess}) => {
     fetchDistricts();
   }, []);
 
-  const handleInputChange = (field, value) => {
+  const handleInputChange = (value) => {
     setDistrict(prev => ({
       ...prev,
       id: value,
@@ -80,32 +83,32 @@ const GetDistrict = ({onSuccess}) => {
   };
 
   return (
-    <div className="flex justify-center bg-gray-50 dark:bg-gray-900 container">
-      <div className="p-8 --bg-themed w-full max-w-md rounded-3xl shadow-sm">
-        <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-gray-100 mb-6">
+    <div className={styles.formContainer}>
+      <div className={styles.formCard}>
+        <h2 className={styles.formTitle}>
           Set Your Residential District
         </h2>
 
-        <div className="flex flex-col gap-3 mb-5">
-          <label className="text-sm font-medium text-gray-600 dark:text-gray-300">
+        <div className={styles.inputGroup}>
+          <label htmlFor="district-select" className={styles.inputLabel}>
             Select District
           </label>
-
           <DropdownMenu
             options={district.options}
             selectedId={district.id}
-            onSelect={(selectedId) => handleInputChange('district', selectedId)}
+            onSelect={handleInputChange}
+            id="district-select"
           />
         </div>
 
         <button
           onClick={handleSubmit}
           disabled={loading}
-          className="btn btn-primary w-full d-flex align-items-center justify-content-center"
+          className={styles.submitButton}
         >
           {loading ? (
             <>
-              <div className="spinner-border spinner-border-sm me-2" role="status"></div>
+              <span className={styles.spinner}></span>
               Submitting...
             </>
           ) : (
