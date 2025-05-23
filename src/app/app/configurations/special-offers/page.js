@@ -113,6 +113,8 @@ class SpecialOffers extends Component {
       return <DollarWaveLoader />;
     }
 
+    if(1) return <div>THIS PAGE HAS BEEN TEMPORARILY SUSPENED BECAUSE IT HAS A TECHNICAL ISSUE</div>
+
     return (
       <div className="container py-5">
         {/* Toggle Buttons */}
