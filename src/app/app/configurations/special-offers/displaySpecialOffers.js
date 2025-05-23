@@ -1,7 +1,7 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 
 class SpecialOffersReview extends Component {
   constructor(props) {

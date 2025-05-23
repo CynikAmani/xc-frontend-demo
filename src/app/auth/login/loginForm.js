@@ -1,9 +1,9 @@
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
+import InputField from '../../../util/inputField';
 import './styles.css';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../util/redirect';
 import ResetPassword from './resetPasswordForm';
 import Image from 'next/image';
 import ServerBootingAnimation from './booter';

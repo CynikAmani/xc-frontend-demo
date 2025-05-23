@@ -2,13 +2,13 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { handleRedirect } from '@/util/redirect';
+import { formatCurrency } from '../../../util/formatedCurrency';
+import { handleRedirect } from '../../../util/redirect';
 import Link from 'next/link';
 import { BeatLoader } from 'react-spinners';
 import InsightsBarCharts from './loanPerformance/charts/loanPerformance';
 import GetDistrict from './util/setDistrictForm';
-import checkImageAvailability from '@/util/checkImageAvailability';
+import checkImageAvailability from '../../../util/checkImageAvailability';
 import './adminDashboard.css';
 import DashAnalysis from './loanPerformance/stats/dashboardAnalysis';
 

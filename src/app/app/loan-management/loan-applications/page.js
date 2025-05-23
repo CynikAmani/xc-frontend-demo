@@ -2,15 +2,14 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
-import { BeatLoader } from 'react-spinners';
-import sendEmail from '@/util/emailService/email';
+import { handleRedirect } from '../../../../util/redirect';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
+import sendEmail from '../../../../util/emailService/email';
 import ClientAgreementInfo from './clientAgreementInfo';
 import AgreementInfo from './userAgreementInfo';
 import EmailForm from './sendEmail';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 import './loanAplications.css';
 
 class LoanApplications extends Component {

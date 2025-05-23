@@ -5,7 +5,7 @@ class Repayments extends Component {
   render() {
     return (
       <div className='stage'>
-       This is dashboard page
+       To be defined later
       </div>
     );
   }

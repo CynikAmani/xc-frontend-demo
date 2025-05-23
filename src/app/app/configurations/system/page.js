@@ -2,8 +2,8 @@
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
-import DollarWaveLoader from '@/util/loaders/loader';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class SystemConfig extends Component {
   constructor(props) {

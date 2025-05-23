@@ -2,11 +2,11 @@
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
 import './style.css'; 
 import NoLoanRecords from './noLoanRecords';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class DisplayLoanApplications extends Component {
 

@@ -1,6 +1,6 @@
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
+import InputField from '../../../util/inputField';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 

@@ -1,10 +1,9 @@
 'use client';
 import React, { Component } from 'react';
-import MessageForm from './messageForm'; // Ensure this file is correctly imported
+import MessageForm from './messageForm';
 import DisplayMessages from './displayMessages';
 import axios from 'axios';
-import { BeatLoader } from 'react-spinners';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class MessageManagement extends Component {
   constructor(props) {

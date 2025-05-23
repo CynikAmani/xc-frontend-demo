@@ -1,12 +1,12 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../util/redirect';
 import AccountDetails from './accountDetails';
-import RegistrationForm from '@/app/auth/register/registrationForm';
-import DollarWaveLoader from '@/util/loaders/loader';
+import RegistrationForm from '../../../app/auth/register/registrationForm';
+import DollarWaveLoader from '../../../util/loaders/loader';
 import LoginCredentialsForm from './loginCredentials';
-import checkImageAvailability from '@/util/checkImageAvailability';
+import checkImageAvailability from '../../../util/checkImageAvailability';
 import UpdateUserRefs from './updateUserRefs';
 
 class MyAccount extends Component {

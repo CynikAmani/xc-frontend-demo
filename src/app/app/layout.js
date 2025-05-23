@@ -1,7 +1,7 @@
 'use client'
 import React, { Component } from "react";
-import Navbar from "@/util/Navbar";
-import { handleRedirect } from "@/util/redirect";
+import Navbar from "../../util/Navbar";
+import { handleRedirect } from "../../util/redirect";
 import axios from "axios";
 import './style.css';
 import Image from 'next/image';

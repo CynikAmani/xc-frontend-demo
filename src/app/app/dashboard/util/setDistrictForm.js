@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import DropdownMenu from '@/util/dropdown'; // Assuming this is your custom dropdown
-import { isPayloadAllSet } from '@/util/checkPayload'; // Assuming this utility exists
+import DropdownMenu from '../../../../util/dropdown'; 
+import { isPayloadAllSet } from '../../../../util/checkPayload';
 
-import styles from './setDistrictForm.module.css'; // Import the CSS module
+import styles from './setDistrictForm.module.css'; 
 
 const GetDistrict = ({ onSuccess }) => {
   const [district, setDistrict] = useState({ id: '', options: [] });

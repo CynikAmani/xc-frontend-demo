@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
 import jsPDF from 'jspdf';
 import AgreementInfo from './agreementDocument';
 import { 

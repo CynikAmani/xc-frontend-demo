@@ -2,12 +2,12 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
-import { handleRedirect } from '@/util/redirect';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
+import { handleRedirect } from '../../../../util/redirect';
 import './style.css';
 import NoLoans from './noLoans';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class MyLoans extends Component {
   state = {

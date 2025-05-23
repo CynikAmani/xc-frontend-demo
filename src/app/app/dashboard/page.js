@@ -4,7 +4,7 @@ import React, { Component } from 'react';
 import CustomerDashboard from './cutomerDashboard';
 import AdminDashboard from './adminDashboard';
 import axios from 'axios';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../util/loaders/loader';
 class Dashboard extends Component {
 
   constructor(props) {

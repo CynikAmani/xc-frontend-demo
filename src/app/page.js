@@ -1,11 +1,11 @@
 'use client';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../util/redirect';
 import React, { Component } from 'react';
 import axios from 'axios';
 import './init.css';
 import ContactSection from './contactSection';
 import Advert from './advert';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../util/loaders/loader';
 
 const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
 

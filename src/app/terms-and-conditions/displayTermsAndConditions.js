@@ -1,7 +1,7 @@
 'use client';
 import React, { Component, version } from 'react';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../util/redirect';
 import Swal from 'sweetalert2';
 import { RingLoader } from 'react-spinners';
 import './style.css';

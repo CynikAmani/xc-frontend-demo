@@ -1,8 +1,8 @@
 'use client';
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
+import InputField from '../../../../util/inputField';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 import Swal from 'sweetalert2';
 
 class LoanTypesForm extends Component {

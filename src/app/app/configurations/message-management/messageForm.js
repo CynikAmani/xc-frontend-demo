@@ -1,10 +1,10 @@
 'use client';
 import React, { Component } from 'react';
-import ContentField from '@/util/textField'; // Ensure this file is correctly imported
+import ContentField from '../../../../util/textField'; // Ensure this file is correctly imported
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { isPayloadAllSet } from '@/util/checkPayload';
-import { handleRedirect } from '@/util/redirect';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
+import { handleRedirect } from '../../../../util/redirect';
 
 class MessageForm extends Component {
   constructor(props) {

@@ -3,8 +3,8 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { BeatLoader } from 'react-spinners';
 import AgreementRefs from '../../loans/loan-application/agreementRefs';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
 import './agreementInfo.css';
 
 const BASEURL = 'https://xandercreditors-backend.onrender.com';

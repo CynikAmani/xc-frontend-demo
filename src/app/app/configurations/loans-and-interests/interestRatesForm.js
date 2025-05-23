@@ -1,11 +1,11 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
-import DropdownMenu from '@/util/dropdown';
-import InputField from '@/util/inputField';
+import DropdownMenu from '../../../../util/dropdown';
+import InputField from '../../../../util/inputField';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import { handleRedirect } from '../../../../util/redirect';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
 
 class InterestRatesForm extends Component {
   constructor(props) {

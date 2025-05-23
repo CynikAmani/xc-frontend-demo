@@ -3,8 +3,8 @@ import React, { Component } from 'react';
 import DisplayInterestRates from '../loans-and-interests/displayInterestRates';  
 import axios from 'axios';  
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import DollarWaveLoader from '@/util/loaders/loader';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class Promotions extends Component {  
   constructor(props) {  

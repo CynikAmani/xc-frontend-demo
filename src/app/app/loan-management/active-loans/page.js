@@ -6,8 +6,8 @@ import RepaymentForm from './repaymentForm';
 import Reminder from './reminder';  // Import Reminder component
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import DollarWaveLoader from '@/util/loaders/loader';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class ActiveLoans extends Component {
   constructor(props) {

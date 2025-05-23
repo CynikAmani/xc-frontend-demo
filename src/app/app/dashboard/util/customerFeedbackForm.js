@@ -1,9 +1,9 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
-import DropdownMenu from '@/util/dropdown';
+import DropdownMenu from '../../../../util/dropdown';
 import Swal from 'sweetalert2';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
 
 class FeedbackForm extends Component {
   constructor(props) {

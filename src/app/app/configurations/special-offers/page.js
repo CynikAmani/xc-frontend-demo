@@ -4,8 +4,8 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
 import SpecialOffersReview from './displaySpecialOffers';
-import DollarWaveLoader from '@/util/loaders/loader';
-import { handleRedirect } from '@/util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
+import { handleRedirect } from '../../../../util/redirect';
 
 class SpecialOffers extends Component {
   constructor(props) {

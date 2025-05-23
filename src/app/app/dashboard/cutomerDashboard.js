@@ -2,15 +2,15 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { formatCurrency } from '@/util/formatedCurrency';
-import { handleRedirect } from '@/util/redirect';
-import { formatDate } from '@/util/formatDate';
+import { formatCurrency } from '../../../util/formatedCurrency';
+import { handleRedirect } from '../../../util/redirect';
+import { formatDate } from '../../../util/formatDate';
 import Link from 'next/link';
-import checkImageAvailability from '@/util/checkImageAvailability';
+import checkImageAvailability from '../../../util/checkImageAvailability';
 import CustomerQuickActions from './util/customerQuickActions';
 import FeedbackForm from './util/customerFeedbackForm';
 import GetDistrict from './util/setDistrictForm';
-import DollarWaveLoader from '@/util/loaders/loader';
+import DollarWaveLoader from '../../../util/loaders/loader';
 import {
   FiUser, FiCalendar, FiDollarSign, FiFileText,
   FiCheckCircle, FiPercent, FiHome, FiPhone,

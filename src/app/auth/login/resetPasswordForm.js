@@ -2,7 +2,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import sendEmail from '@/util/emailService/email';
+import sendEmail from '../../../util/emailService/email';
 
 class ResetPassword extends Component {
   constructor(props) {

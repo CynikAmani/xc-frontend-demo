@@ -1,15 +1,15 @@
 import React, { Component } from 'react';
-import InputField from '@/util/inputField';
-import RadioButtonGroup from '@/util/radioButtonsOptions';
+import InputField from '../../../util/inputField';
+import RadioButtonGroup from '../../../util/radioButtonsOptions';
 import '../login/styles.css';
 import axios from 'axios';
-import { isPayloadAllSet } from '@/util/checkPayload';
+import { isPayloadAllSet } from '../../../util/checkPayload';
 import validator from 'validator';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../util/redirect';
 import Swal from 'sweetalert2';
-import TermsAndConditions from '@/app/app/configurations/terms-and-conditions/page';
+import TermsAndConditions from '../../../app/app/configurations/terms-and-conditions/page';
 import ServerBootingAnimation from './booter';
-import DropdownMenu from '@/util/dropdown';
+import DropdownMenu from '../../../util/dropdown';
 
 
 class RegistrationForm extends Component {

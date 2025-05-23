@@ -39,7 +39,7 @@ const styles = {
   },
   icon: {
     marginRight: '8px', // Space between icon and text
-    fontSize: '20px', // Adjust icon size if needed
+    fontSize: '20px', 
   },
 };
 

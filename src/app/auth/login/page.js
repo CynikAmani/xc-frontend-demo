@@ -1,7 +1,7 @@
 'use client';
 import React, { Component } from 'react';
 import LoginForm from './loginForm';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../util/redirect';
 
 class LandingPage extends Component {
 

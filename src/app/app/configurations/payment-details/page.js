@@ -3,8 +3,8 @@ import React, { Component } from 'react';
 import PaymentDetailsForm from './paymentDetailsForm';
 import DisplayPaymentDetails from './displayPaymentDetails';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
-import DollarWaveLoader from '@/util/loaders/loader';
+import { handleRedirect } from '../../../../util/redirect';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class PaymentDetails extends Component {
   constructor(props) {

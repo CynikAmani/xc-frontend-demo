@@ -2,8 +2,8 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import moment from 'moment'; // Import Moment.js
-import { formatCurrency } from '@/util/formatedCurrency';
-import { formatDate } from '@/util/formatDate';
+import { formatCurrency } from '../../../../util/formatedCurrency';
+import { formatDate } from '../../../../util/formatDate';
 import jsPDF from 'jspdf';
 
 const BASEURL = 'https://xandercreditors-backend.onrender.com';

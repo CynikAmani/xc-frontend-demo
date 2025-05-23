@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import Swal from 'sweetalert2';
-import sendEmail from '@/util/emailService/email';
+import sendEmail from '../../../../util/emailService/email';
 
 class EmailForm extends Component {
   constructor(props) {

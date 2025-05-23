@@ -2,7 +2,7 @@
 import React, { Component } from 'react';
 import LoanApplicationForm from './loanApplicationForm';
 import DisplayLoanApplications from './displayLoanApplications';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 

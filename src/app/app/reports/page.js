@@ -2,15 +2,13 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { handleRedirect } from '@/util/redirect';
-import { formatCurrency } from '@/util/formatedCurrency';
+import { handleRedirect } from '../../../util/redirect';
+import { formatCurrency } from '../../../util/formatedCurrency';
 import { Pie } from 'react-chartjs-2';
-import Chart from 'chart.js/auto'; // Import Chart.js components
 import jsPDF from 'jspdf'; // Import jsPDF
-import autoTable from 'jspdf-autotable'; // Import jsPDF AutoTable plugin
-import { formatDate } from '@/util/formatDate';
-import { BeatLoader } from 'react-spinners';
-import DollarWaveLoader from '@/util/loaders/loader';
+import autoTable from 'jspdf-autotable'; // jsPDF AutoTable plugin
+import { formatDate } from '../../../util/formatDate';
+import DollarWaveLoader from '../../../util/loaders/loader';
 import './style.css';
 
 class Reports extends Component {

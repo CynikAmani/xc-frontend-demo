@@ -1,13 +1,13 @@
 'use client';
 import React, { Component } from 'react';
-import DropdownMenu from '@/util/dropdown';
-import InputField from '@/util/inputField';
+import DropdownMenu from '../../../../util/dropdown';
+import InputField from '../../../../util/inputField';
 import axios from 'axios';
-import { handleRedirect } from '@/util/redirect';
+import { handleRedirect } from '../../../../util/redirect';
 import Swal from 'sweetalert2';
-import { isPayloadAllSet } from '@/util/checkPayload';
-import SearchableDropdownMenu from '@/util/searchableDropDown';
-import DollarWaveLoader from '@/util/loaders/loader';
+import { isPayloadAllSet } from '../../../../util/checkPayload';
+import SearchableDropdownMenu from '../../../../util/searchableDropDown';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 class NewLoans extends Component {
   constructor(props) {
