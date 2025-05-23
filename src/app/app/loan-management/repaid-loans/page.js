@@ -4,7 +4,7 @@ import axios from 'axios';
 import { handleRedirect } from '../../../../util/redirect';
 import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
-import { FiSearch, FiUser, FiDollarSign, FiCalendar, FiPercent, FiInfo, FiShield, FiList, FiCreditCard, FiCheckCircle } from 'react-icons/fi';
+import { FiSearch, FiUser, FiDollarSign, FiAlertCircle, FiCalendar, FiPercent, FiInfo, FiShield, FiList, FiCreditCard, FiCheckCircle } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import DollarWaveLoader from '../../../../util/loaders/loader';
 import './style.css';

@@ -234,7 +234,7 @@ class Notifications extends Component {
         <div className="notifications-empty-state">
           <i className="bi bi-bell-slash"></i>
           <h3>No Notifications</h3>
-          <p>You don't have any notifications at the moment</p>
+          <p>You do not have any notifications at the moment</p>
         </div>
       );
     }

@@ -169,7 +169,7 @@ class UpdateUserRefs extends Component {
 
             <div className="info-note">
               <i className="bi bi-info-circle-fill"></i>
-              <p>Switch to "Update References" to modify your National ID or Signature</p>
+              <p>Switch to <strong><em>Update References</em></strong> to modify your National ID or Signature</p>
             </div>
           </div>
         ) : (
