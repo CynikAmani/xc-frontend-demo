@@ -37,7 +37,7 @@
     "react-spinners": "^0.14.1",
     "react-toastify": "^11.0.5",
     "react-tooltip": "^5.28.1",
-    "recharts": "^2.12.7",
+    "recharts": "^2.8.0",
     "sweetalert2": "^11.12.3",
     "validator": "^13.12.0"
   },
