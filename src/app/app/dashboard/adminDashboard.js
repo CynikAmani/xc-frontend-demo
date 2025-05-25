@@ -311,7 +311,7 @@ class AdminDashboard extends Component {
         {/* Insights Section */}
         {showInsights && (
           <div className="insights-section p-0">
-            {/* <InsightsBarCharts /> */}
+            <InsightsBarCharts />
             <DashAnalysis />
           </div>
         )}
