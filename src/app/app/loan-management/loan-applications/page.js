@@ -309,9 +309,9 @@ class LoanApplications extends Component {
 
         {filteredLoanApplications.length ? (
           <div className="applications-grid">
-            {filteredLoanApplications.map((loan) => (
+            {filteredLoanApplications.map((loan, index) => (
               <LoanApplicationCard 
-                key={loan.id + Date.now()}
+                key={`${loan.id}-${index}`}
                 loan={loan}
                 approving={approving[loan.id]}
                 declining={declining[loan.id]}

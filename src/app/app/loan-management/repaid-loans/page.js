@@ -57,7 +57,7 @@ const RepaidLoans = () => {
 
   if (loading) {
     return (
-      <div className="flex-center h-screen">
+      <div className="modern-loans-component flex-center">
         <DollarWaveLoader />
       </div>
     );
@@ -65,21 +65,23 @@ const RepaidLoans = () => {
 
   if (error) {
     return (
-      <div className="error-container">
-        <div className="error-card">
-          <FiAlertCircle className="error-icon" />
-          <h3>Error Loading Data</h3>
-          <p>{error}</p>
-          <button onClick={fetchClearedLoans} className="retry-btn">
-            Retry
-          </button>
+      <div className="modern-loans-component">
+        <div className="error-container">
+          <div className="error-card">
+            <FiAlertCircle className="error-icon" />
+            <h3>Error Loading Data</h3>
+            <p>{error}</p>
+            <button onClick={fetchClearedLoans} className="retry-btn">
+              Retry
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="modern-loan-container">
+    <div className="modern-loans-component">
       <div className="loan-header">
         <h1>Repaid Loans History</h1>
         <p>View all successfully repaid loans and payment details</p>
@@ -149,7 +151,7 @@ const RepaidLoans = () => {
                   <div className="customer-avatar">
                     {loan.loanDetails?.owner_name?.charAt(0) || 'C'}
                   </div>
-                  <div>
+                  <div className="loan-info">
                     <h3>{loan.loanDetails?.owner_name || 'Unknown Customer'}</h3>
                     <div className="loan-tags">
                       <span className="loan-tag completed">
