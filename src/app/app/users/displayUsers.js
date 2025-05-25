@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import DropdownMenu from '../../../util/dropdown';
 import './style.css';
 import axios from 'axios';
@@ -10,66 +10,81 @@ import {
   FiCalendar, FiInfo, FiActivity
 } from 'react-icons/fi';
 
-class DisplayUsers extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      filter: 'all',
-      searchQuery: '',
-      userType: '',
-      sortConfig: { key: 'name', direction: 'asc' },
-      selectedUser: null,
-      loading: true,
-      expandedCards: {}
-    };
-  }
+const DisplayUsers = ({ users, refreshCallback, editCallback }) => {
+  // State management
+  const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userType, setUserType] = useState('');
+  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+  const [expandedCards, setExpandedCards] = useState({});
+  const [loading, setLoading] = useState(true);
 
-  componentDidMount() {
-    this.setUserType();
-  }
-
-  setUserType = async () => {
-    try {
-      const response = await axios.get('/api/getUserType');
-      this.setState({ 
-        userType: response.data.userType, 
-        loading: false 
-      });
-    } catch (error) {
-      console.error('Error fetching user type:', error);
-      this.setState({ loading: false });
-      Swal.fire({
-        title: 'Error',
-        text: 'Failed to load user permissions',
-        icon: 'error',
-        background: 'var(--card-bg)',
-        color: 'var(--text)'
-      });
-    }
-  };
-
-  handleFilterChange = (value) => {
-    this.setState({ filter: value });
-  };
-
-  handleSearchChange = (event) => {
-    this.setState({ searchQuery: event.target.value });
-  };
-
-  handleSort = (key) => {
-    this.setState(prevState => {
-      let direction = 'asc';
-      if (prevState.sortConfig.key === key && prevState.sortConfig.direction === 'asc') {
-        direction = 'desc';
+  // Memoized filtered and sorted users
+  const filteredUsers = useMemo(() => {
+    return users.filter(user => {
+      if (user.userType.includes('root')) return false;
+      if (filter === 'blocked' && !user.isBlocked) return false;
+      if (filter === 'admin' && user.userType !== 'admin') return false;
+      if (filter === 'customer' && user.userType !== 'customer') return false;
+      if (searchQuery && 
+          !user.name.toLowerCase().includes(searchQuery.toLowerCase()) && 
+          !user.username.toLowerCase().includes(searchQuery.toLowerCase())) {
+        return false;
       }
-      return { sortConfig: { key, direction } };
+      return true;
+    }).sort((a, b) => {
+      const aValue = a[sortConfig.key];
+      const bValue = b[sortConfig.key];
+      
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
     });
-  };
+  }, [users, filter, searchQuery, sortConfig]);
 
-  toggleAdminRole = async (username) => {
+  // Fetch user type
+  useEffect(() => {
+    const fetchUserType = async () => {
+      try {
+        const response = await axios.get('/api/getUserType');
+        setUserType(response.data.userType);
+      } catch (error) {
+        console.error('Error fetching user type:', error);
+        Swal.fire({
+          title: 'Error',
+          text: 'Failed to load user permissions',
+          icon: 'error',
+          background: 'var(--card-bg)',
+          color: 'var(--text)'
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserType();
+  }, []);
+
+  // Handlers with useCallback to prevent unnecessary re-renders
+  const handleFilterChange = useCallback((value) => {
+    setFilter(value);
+  }, []);
+
+  const handleSearchChange = useCallback((e) => {
+    setSearchQuery(e.target.value);
+  }, []);
+
+  const handleSort = useCallback((key) => {
+    setSortConfig(prev => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
+    }));
+  }, []);
+
+  const toggleAdminRole = useCallback(async (username) => {
     try {
       await axios.post('/api/toggleAdminRole', { userId: username });
-      this.props.refreshCallback();
+      refreshCallback();
       Swal.fire({
         title: 'Success!',
         text: `Admin role status changed for ${username}`,
@@ -86,12 +101,12 @@ class DisplayUsers extends Component {
         color: 'var(--text)'
       });
     }
-  };
+  }, [refreshCallback]);
 
-  toggleBlockUser = async (username) => {
+  const toggleBlockUser = useCallback(async (username) => {
     try {
       await axios.post('/api/toggleBlockUser', { userId: username });
-      this.props.refreshCallback();
+      refreshCallback();
       Swal.fire({
         title: 'Success!',
         text: `Block status changed for ${username}`,
@@ -108,158 +123,64 @@ class DisplayUsers extends Component {
         color: 'var(--text)'
       });
     }
-  };
+  }, [refreshCallback]);
 
-  toggleCardExpand = (userId) => {
-    this.setState(prevState => ({
-      expandedCards: {
-        ...prevState.expandedCards,
-        [userId]: !prevState.expandedCards[userId]
-      }
+  const toggleCardExpand = useCallback((userId) => {
+    setExpandedCards(prev => ({
+      ...prev,
+      [userId]: !prev[userId]
     }));
-  };
+  }, []);
 
-  render() {
-    const { users } = this.props;
-    const { filter, searchQuery, userType, sortConfig, loading, expandedCards } = this.state;
-
-    // Filter and sort users
-    const filteredUsers = users
-      .filter(user => {
-        if (user.userType.includes('root')) return false;
-        if (filter === 'blocked' && !user.isBlocked) return false;
-        if (filter === 'admin' && user.userType !== 'admin') return false;
-        if (filter === 'customer' && user.userType !== 'customer') return false;
-        if (searchQuery && 
-            !user.name.toLowerCase().includes(searchQuery.toLowerCase()) && 
-            !user.username.toLowerCase().includes(searchQuery.toLowerCase())) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
-          return sortConfig.direction === 'asc' ? -1 : 1;
-        }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-          return sortConfig.direction === 'asc' ? 1 : -1;
-        }
-        return 0;
-      });
-
+  // Optimized UserCard component
+  const UserCard = React.memo(({ user }) => {
+    const isExpanded = !!expandedCards[user.username];
+    
     return (
-      <div className="luxury-user-dashboard --bg-themed">
-        {/* Control Panel */}
-        <div className="control-panel glass-card --bg-themed">
-          <div className="search-container">
-            <FiSearch className="search-icon" />
-            <input
-              type="text"
-              placeholder="Search users..."
-              value={searchQuery}
-              onChange={this.handleSearchChange}
+      <div className={`user-card ${isExpanded ? 'expanded' : ''}`}>
+        <div className="card-gradient"></div>
+        
+        <div className="user-card-header" onClick={() => toggleCardExpand(user.username)}>
+          <div className="user-avatar">
+            <img 
+              src={user.dp || '/images/avatar-luxury.png'} 
+              alt={user.name}
+              onError={(e) => {
+                e.target.onerror = null; 
+                e.target.src = '/images/avatar-luxury.png';
+              }}
             />
+            <span className={`status-dot ${user.isBlocked ? 'blocked' : 'active'}`}></span>
           </div>
 
-          <div className="filter-sort-container ">
-            <DropdownMenu 
-              options={[
-                { id: 'all', label: 'All Users' },
-                { id: 'blocked', label: 'Blocked Users' },
-                { id: 'admin', label: 'Admin Users' },
-                { id: 'customer', label: 'Customer Users' }
-              ]}
-              onSelect={this.handleFilterChange}
-              variant="luxury"
-            />
-
-            <div className="sort-options">
-              <button 
-                className={`sort-btn ${sortConfig.key === 'name' ? 'active' : ''}`}
-                onClick={() => this.handleSort('name')}
-              >
-                Name 
-                {sortConfig.key === 'name' && (
-                  sortConfig.direction === 'asc' ? <FiChevronUp /> : <FiChevronDown />
-                )}
-              </button>
-              <button 
-                className={`sort-btn ${sortConfig.key === 'userType' ? 'active' : ''}`}
-                onClick={() => this.handleSort('userType')}
-              >
-                Role
-                {sortConfig.key === 'userType' && (
-                  sortConfig.direction === 'asc' ? <FiChevronUp /> : <FiChevronDown />
-                )}
-              </button>
+          <div className="user-meta">
+            <h3>{user.name}</h3>
+            <div className="user-meta-details">
+              <span className={`user-badge ${user.userType.toLowerCase()}`}>
+                {user.userType === 'admin' ? <FiShield /> : <FiUser />}
+                {user.userType}
+              </span>
+              <span className={`account-status ${user.isBlocked ? 'blocked' : 'active'}`}>
+                {user.isBlocked ? 'Blocked' : 'Active'}
+              </span>
             </div>
           </div>
+
+          <button 
+            className={`expand-btn ${isExpanded ? 'expanded' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleCardExpand(user.username);
+            }}
+            aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
+          >
+            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+          </button>
         </div>
 
-        {/* Loading State */}
-        {loading && (
-          <div className="loading-state glass-card">
-            <div className="loading-spinner"></div>
-            <p>Loading user data...</p>
-          </div>
-        )}
-
-        {/* User Cards Grid */}
-        {!loading && (
-          <div className="user-grid">
-            {filteredUsers.length > 0 ? (
-              filteredUsers.map((user) => (
-                <div 
-                  className={`user-card ${expandedCards[user.username] ? 'expanded' : ''}`}
-                  key={user.username}
-                >
-                  <div className="card-gradient"></div>
-                  
-                  {/* User Header */}
-                  <div 
-                    className="user-card-header" 
-                    onClick={() => this.toggleCardExpand(user.username)}
-                  >
-                    <div className="user-avatar">
-                      <img 
-                        src={user.dp || '/images/avatar-luxury.png'} 
-                        alt={user.name}
-                        onError={(e) => {
-                          e.target.onerror = null; 
-                          e.target.src = '/images/avatar-luxury.png';
-                        }}
-                      />
-                      <span className={`status-dot ${user.isBlocked ? 'blocked' : 'active'}`}></span>
-                    </div>
-
-                    <div className="user-meta">
-                      <h3>{user.name}</h3>
-                      <div className="user-meta-details">
-                        <span className={`user-badge ${user.userType.toLowerCase()}`}>
-                          {user.userType === 'admin' ? <FiShield /> : <FiUser />}
-                          {user.userType}
-                        </span>
-                        <span className={`account-status ${user.isBlocked ? 'blocked' : 'active'}`}>
-                          {user.isBlocked ? 'Blocked' : 'Active'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button 
-                      className={`expand-btn ${expandedCards[user.username] ? 'expanded' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        this.toggleCardExpand(user.username);
-                      }}
-                      aria-label={expandedCards[user.username] ? 'Collapse details' : 'Expand details'}
-                    >
-                      {expandedCards[user.username] ? <FiChevronUp /> : <FiChevronDown />}
-                    </button>
-                  </div>
-
-                  {/* User Details */}
-                  <div className={`user-details-container ${expandedCards[user.username] ? 'expanded' : ''}`}>
-                    <div className="user-details-grid mt-4">
+        {isExpanded && (
+          <div className="user-details-container expanded">
+            <div className="user-details-grid mt-4">
                       {/* Column 1 */}
                       <div className="detail-item">
                         <FiUser className="detail-icon" />
@@ -324,75 +245,139 @@ class DisplayUsers extends Component {
                         </div>
                       </div>
                     </div>
+            
 
-                    {/* Action Buttons */}
-                    <div className="action-buttons">
-                      <button 
-                        className={`action-btn ${user.userType === 'admin' ? 'danger' : 'primary'}`}
-                        onClick={() => this.toggleAdminRole(user.username)}
-                        disabled={!userType.includes('root')}
-                      >
-                        {user.userType === 'admin' ? <FiUserX /> : <FiUserCheck />}
-                        {user.userType === 'admin' ? 'Demote' : 'Promote'}
-                      </button>
-                      
-                      <button 
-                        className={`action-btn ${user.isBlocked ? 'success' : 'danger'}`}
-                        onClick={() => this.toggleBlockUser(user.username)}
-                        disabled={user.userType === 'admin' && !userType.includes('root')}
-                      >
-                        {user.isBlocked ? <FiUnlock /> : <FiLock />}
-                        {user.isBlocked ? 'Unblock' : 'Block'}
-                      </button>
-                      
-                      <button 
-                        className="action-btn secondary"
-                        onClick={() => this.props.editCallback(
-                          true, 
-                          user.username, 
-                          user.name, 
-                          user.genderId, 
-                          user.nationalIdNumber, 
-                          user.email, 
-                          user.phone
-                        )}
-                      >
-                        <FiEdit2 />
-                        Edit
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="empty-state glass-card">
-                <div className="empty-content">
-                  <FiUsers className="empty-icon" />
-                  <h3>No users found</h3>
-                  <p>Try adjusting your search or filter criteria</p>
-                  <button 
-                    className="refresh-btn" 
-                    onClick={this.props.refreshCallback}
-                  >
-                    Refresh Data
-                  </button>
-                </div>
-              </div>
-            )}
+            <div className="action-buttons">
+              <button 
+                className={`action-btn ${user.userType === 'admin' ? 'danger' : 'primary'}`}
+                onClick={() => toggleAdminRole(user.username)}
+                disabled={!userType.includes('root')}
+              >
+                {user.userType === 'admin' ? <FiUserX /> : <FiUserCheck />}
+                {user.userType === 'admin' ? 'Demote' : 'Promote'}
+              </button>
+              
+              <button 
+                className={`action-btn ${user.isBlocked ? 'success' : 'danger'}`}
+                onClick={() => toggleBlockUser(user.username)}
+                disabled={user.userType === 'admin' && !userType.includes('root')}
+              >
+                {user.isBlocked ? <FiUnlock /> : <FiLock />}
+                {user.isBlocked ? 'Unblock' : 'Block'}
+              </button>
+              
+              <button 
+                className="action-btn secondary"
+                onClick={() => editCallback(
+                  true, 
+                  user.username, 
+                  user.name, 
+                  user.genderId, 
+                  user.nationalIdNumber, 
+                  user.email, 
+                  user.phone
+                )}
+              >
+                <FiEdit2 />
+                Edit
+              </button>
+            </div>
           </div>
         )}
-
-        {/* Floating Action Button */}
-        <button 
-          className="fab" 
-          onClick={() => this.props.editCallback(true)}
-          aria-label="Add new user"
-        >
-          <FiUserPlus />
-        </button>
       </div>
     );
-  }
-}
+  });
 
-export default DisplayUsers;
+  return (
+    <div className="luxury-user-dashboard --bg-themed">
+      {/* Control Panel */}
+      <div className="control-panel glass-card --bg-themed">
+        <div className="search-container">
+          <FiSearch className="search-icon" />
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+          />
+        </div>
+
+        <div className="filter-sort-container">
+          <DropdownMenu 
+            options={[
+              { id: 'all', label: 'All Users' },
+              { id: 'blocked', label: 'Blocked Users' },
+              { id: 'admin', label: 'Admin Users' },
+              { id: 'customer', label: 'Customer Users' }
+            ]}
+            onSelect={handleFilterChange}
+            variant="luxury"
+          />
+
+          <div className="sort-options">
+            <button 
+              className={`sort-btn ${sortConfig.key === 'name' ? 'active' : ''}`}
+              onClick={() => handleSort('name')}
+            >
+              Name 
+              {sortConfig.key === 'name' && (
+                sortConfig.direction === 'asc' ? <FiChevronUp /> : <FiChevronDown />
+              )}
+            </button>
+            <button 
+              className={`sort-btn ${sortConfig.key === 'userType' ? 'active' : ''}`}
+              onClick={() => handleSort('userType')}
+            >
+              Role
+              {sortConfig.key === 'userType' && (
+                sortConfig.direction === 'asc' ? <FiChevronUp /> : <FiChevronDown />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Loading State */}
+      {loading ? (
+        <div className="loading-state glass-card">
+          <div className="loading-spinner"></div>
+          <p>Loading user data...</p>
+        </div>
+      ) : (
+        /* User Cards Grid */
+        <div className="user-grid">
+          {filteredUsers.length > 0 ? (
+            filteredUsers.map((user) => (
+              <UserCard key={user.username} user={user} />
+            ))
+          ) : (
+            <div className="empty-state glass-card">
+              <div className="empty-content">
+                <FiUsers className="empty-icon" />
+                <h3>No users found</h3>
+                <p>Try adjusting your search or filter criteria</p>
+                <button 
+                  className="refresh-btn" 
+                  onClick={refreshCallback}
+                >
+                  Refresh Data
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Floating Action Button */}
+      <button 
+        className="fab" 
+        onClick={() => editCallback(true)}
+        aria-label="Add new user"
+      >
+        <FiUserPlus />
+      </button>
+    </div>
+  );
+};
+
+export default React.memo(DisplayUsers);

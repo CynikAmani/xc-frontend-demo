@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import './profileDetails.css';
 import ProfileImagePreview from './previewProfile';
 
@@ -9,22 +9,9 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
   const [imageFile, setImageFile] = useState(null);
   const [activeTab, setActiveTab] = useState('profile');
   const [isHovering, setIsHovering] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const fileInputRef = React.useRef();
 
-  // Initialize dark mode based on system preference
-  useEffect(() => {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setIsDarkMode(true);
-    }
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e) => setIsDarkMode(e.matches);
-    mediaQuery.addEventListener('change', handler);
-    
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
-
-  const handleImageUpload = (event) => {
+  const handleImageUpload = useCallback((event) => {
     const file = event.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
@@ -32,9 +19,9 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
       setImageFile(file);
       setPreviewVisible(true);
     }
-  };
+  }, []);
 
-  const handleClosePreview = () => {
+  const handleClosePreview = useCallback(() => {
     setPreviewVisible(false);
     setPreviewImageUrl('');
     setImageFile(null);
@@ -42,12 +29,10 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
       fileInputRef.current.value = '';
     }
     refreshCallback();
-  };
-
-  const fileInputRef = React.useRef();
+  }, [refreshCallback]);
 
   return (
-    <div className="profileContainer mt-5" data-theme={isDarkMode ? "dark" : "light"}>
+    <div className="profileContainer mt-5">
       {/* Preview Modal */}
       {previewVisible && (
         <ProfileImagePreview 
@@ -56,19 +41,6 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
           onClose={handleClosePreview}
         />
       )}
-
-      {/* Theme Toggle Button */}
-      <button 
-        className="themeToggle"
-        onClick={() => setIsDarkMode(!isDarkMode)}
-        aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-      >
-        {isDarkMode ? (
-          <i className="bi bi-sun-fill"></i>
-        ) : (
-          <i className="bi bi-moon-fill"></i>
-        )}
-      </button>
 
       {/* Main Profile Card */}
       <div className="profileCard">
@@ -83,6 +55,7 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
               src={user.dp} 
               alt="User Profile" 
               className="profileAvatar"
+              loading="lazy"
             />
             <div className={`avatarOverlay ${isHovering ? 'visible' : ''}`}>
               <label htmlFor="profile-image-upload" className="avatarEditButton">
@@ -256,4 +229,4 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
   );
 };
 
-export default AccountDetails;
+export default React.memo(AccountDetails);

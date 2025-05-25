@@ -15,7 +15,7 @@ const DashAnalysis = () => {
 
   // Check for dark mode preference
   useEffect(() => {
-    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)'); // <-- This line
     setIsDarkMode(darkModeMediaQuery.matches);
     
     const handler = (e) => setIsDarkMode(e.matches);

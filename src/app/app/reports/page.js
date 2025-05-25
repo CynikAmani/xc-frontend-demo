@@ -5,12 +5,16 @@ import Swal from 'sweetalert2';
 import { handleRedirect } from '../../../util/redirect';
 import { formatCurrency } from '../../../util/formatedCurrency';
 import { Pie } from 'react-chartjs-2';
-import jsPDF from 'jspdf'; // Import jsPDF
-import autoTable from 'jspdf-autotable'; // jsPDF AutoTable plugin
+// Import and register Chart.js components
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { formatDate } from '../../../util/formatDate';
 import DollarWaveLoader from '../../../util/loaders/loader';
 import './style.css';
 
+// Register the components
+ChartJS.register(ArcElement, Tooltip, Legend);
 class Reports extends Component {
   constructor(props) {
     super(props);
