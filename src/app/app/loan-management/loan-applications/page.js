@@ -269,7 +269,7 @@ class LoanApplications extends Component {
     }
 
     return (
-      <div className="loan-applications-container">
+      <div className="loan-applications-container pb-5">
         <div className="applications-header">
           <h2 className="applications-title">Loan Applications</h2>
           <div className="controls-container">
