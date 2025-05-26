@@ -18,7 +18,7 @@ class ActiveLoans extends Component {
       loanFormPayload: null,
       showRepaymentForm: false,
       repaymentFormPayload: null,
-      showReminderForm: false,  // Add state for reminder form
+      showReminderForm: false,  
       reminderPayload: null,
       loans: [],
       loading: true,
