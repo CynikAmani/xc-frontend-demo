@@ -341,14 +341,14 @@ class DisplayUnclearedLoans extends Component {
           </div>
 
           <div className="search-container mb-4">
-                        <FiSearch className="search-icon" />
-                        <input
-                          type="text"
-                          placeholder="Search loans..."
-                          value={searchTerm}
-                          onChange={this.handleSearch}
-                        />
-                      </div>
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Search loans here..."
+              value={searchTerm}
+              onChange={this.handleSearch}
+            />
+          </div>
 
           {/* Loans Grid */}
           <div className="loans-grid">
