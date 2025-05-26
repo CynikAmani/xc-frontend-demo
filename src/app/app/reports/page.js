@@ -535,7 +535,7 @@ class Reports extends Component {
                   </div>
                   <div>
                     <small className="text-secondary">Average Loan Amount</small>
-                    <h6 className="fw-bold mb-0 text-dark">{formatCurrency(totalClearedLoans)}</h6>
+                    <h6 className="fw-bold mb-0 text-dark">{formatCurrency(averageLoanAmount)}</h6>
                   </div>
                 </div>
               </div>
