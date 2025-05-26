@@ -472,7 +472,7 @@ class DisplayUnclearedLoans extends Component {
                       <div className="detail-item">
                         <FiUser className="detail-icon" />
                         <div>
-                          <span className="detail-label">Loan Handler</span>
+                          <span className="detail-label">Issued By</span>
                           <p className={`detail-value`}>
                             {loan.handlerName} 
                           </p>
