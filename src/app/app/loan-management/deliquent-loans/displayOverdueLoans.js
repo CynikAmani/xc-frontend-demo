@@ -393,13 +393,6 @@ class DisplayUnclearedLoans extends Component {
                   <div className="loan-details">
                     <div className="detail-grid">
                       {/* Column 1 */}
-                      <div className="detail-item">
-                        <FiUser className="detail-icon" />
-                        <div>
-                          <span className="detail-label">Username</span>
-                          <p className="detail-value">{loan.customerId}</p>
-                        </div>
-                      </div>
 
                       <div className="detail-item">
                         <FiFileText className="detail-icon" />
@@ -442,6 +435,14 @@ class DisplayUnclearedLoans extends Component {
                         </div>
                       </div>
 
+                      <div className="detail-item">
+                        <FiUser className="detail-icon" />
+                        <div>
+                          <span className="detail-label">Username</span>
+                          <p className="detail-value">{loan.customerId}</p>
+                        </div>
+                      </div>
+
                       {/* Column 3 */}
                       <div className="detail-item">
                         <FiCalendar className="detail-icon" />
@@ -472,7 +473,7 @@ class DisplayUnclearedLoans extends Component {
                       <div className="detail-item">
                         <FiUser className="detail-icon" />
                         <div>
-                          <span className="detail-label">Issued By</span>
+                          <span className="detail-label">Loan Issued By</span>
                           <p className={`detail-value`}>
                             {loan.handlerName} 
                           </p>
