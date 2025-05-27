@@ -122,7 +122,7 @@
 
 /* Control Panel */
 .loan-dashboard-container .control-panel {
-    padding: 1.5rem;
+    padding: 1.2rem;
     margin-bottom: 2rem;
     display: flex;
     flex-wrap: wrap;
@@ -422,7 +422,9 @@
 .loan-dashboard-container .detail-value {
     font-size: 0.9rem;
     margin: 0;
-    word-break: break-word;
+    word-break:keep-all;
+    display: flex;
+    justify-content: start;
 }
 
 .loan-dashboard-container .text-success {
@@ -548,7 +550,7 @@
     margin-bottom: 1.5rem;
 }
 
-/* Responsive Design */
+/* Update the responsive section at the bottom */
 @media (max-width: 768px) {
     .loan-dashboard-container .loan-dashboard {
         padding: 1.5rem;
@@ -563,25 +565,73 @@
     }
     
     .loan-dashboard-container .loan-header {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: column; /* Keep header items in row */
+        align-items: center; /* Center align items */
         gap: 1rem;
+        padding: 1rem; /* Reduce padding */
     }
     
     .loan-dashboard-container .loan-amounts {
-        flex-direction: row;
-        width: 100%;
+        flex-direction: row; /* Keep amounts stacked */
+        text-align: right;
+        width: 100%; /* Don't take full width */
         justify-content: space-between;
     }
     
-    .loan-dashboard-container .action-buttons {
-        grid-template-columns: 1fr 1fr;
+    /* Modified detail grid for mobile */
+    .loan-dashboard-container .detail-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+        gap: 0.75rem; /* Reduce gap */
     }
     
-    .loan-dashboard-container .detail-grid {
-        grid-template-columns: 1fr;
+    .loan-dashboard-container .detail-item {
+        padding: 0.5rem; /* Reduce padding */
+        min-height: 60px; /* Set minimum height */
+    }
+    
+    .loan-dashboard-container .detail-label {
+        font-size: 0.65rem; /* Slightly smaller */
+    }
+    
+    .loan-dashboard-container .detail-value {
+        font-size: 0.8rem; /* Slightly smaller */
+        display: flex;
+        justify-content: start;
+    }
+    
+    .loan-dashboard-container .action-buttons {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns for buttons */
+        gap: 0.5rem; /* Reduce gap */
+    }
+    
+    /* Make buttons more compact */
+    .loan-dashboard-container .action-btn {
+        padding: 0.5rem;
+        font-size: 0.7rem;
+    }
+    
+    /* Reduce card padding */
+    .loan-dashboard-container .loan-details {
+        padding: 0 1rem 1rem;
+    }
+    
+    /* Make loan meta more compact */
+    .loan-dashboard-container .loan-meta h3 {
+        font-size: 1rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .loan-dashboard-container .loan-tag,
+    .loan-dashboard-container .loan-id {
+        font-size: 0.7rem;
+    }
+    
+    .loan-dashboard-container .amount-value {
+        font-size: 1rem;
     }
 }
+
+
 
 /* Animation for card entrance */
 @keyframes fadeInUp {

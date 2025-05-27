@@ -280,8 +280,8 @@ class DisplayUnclearedLoans extends Component {
     }
 
     return (
-      <div className="loan-dashboard-container">
-        <div className="loan-dashboard">
+      <div className="loan-dashboard-container ">
+        <div className="loan-dashboard p-2">
           {/* Header */}
           <header className="dashboard-header">
             <div className="header-content">
@@ -390,8 +390,8 @@ class DisplayUnclearedLoans extends Component {
                     </div>
                   </div>
 
-                  {/* Loan Details - Always visible now */}
-                  <div className="loan-details">
+                  {/* Loan Details */}
+                  <div className="loan-details p-1">
                     <div className="detail-grid">
                       {/* Column 1 */}
                       <div className="detail-item">

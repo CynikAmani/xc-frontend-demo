@@ -464,7 +464,7 @@ class DisplayUnclearedLoans extends Component {
                         <div>
                           <span className="detail-label">Due By</span>
                           <span className="text-danger">
-                            {loan.timeOverdueElapsed.days} {loan.timeOverdueElapsed.days > 1 ? 'Days' : 'Day'} : {loan.timeOverdueElapsed.hours} {loan.timeOverdueElapsed.hours > 1 ? 'Hrs' : 'Hr'} : {loan.timeOverdueElapsed.minutes} {loan.timeOverdueElapsed.minutes > 1 ? 'Mins' : 'Min'}
+                            {loan.timeOverdueElapsed.days} {loan.timeOverdueElapsed.days > 1 ? 'D' : 'D'} : {loan.timeOverdueElapsed.hours} {loan.timeOverdueElapsed.hours > 1 ? 'H' : 'H'} : {loan.timeOverdueElapsed.minutes} {loan.timeOverdueElapsed.minutes > 1 ? 'M' : 'M'}
                           </span>
                         </div>
                       </div>
