@@ -292,7 +292,7 @@ class LoanApplicationForm extends Component {
     } 
 
     return (
-      <div className='loan-form-container'>
+      <div className='loan-form-container mb-5 mt-2'>
         <div className='loan-form-header'>
           {this.props.editMode ? (
             <h2 className='loan-form-title'>
@@ -313,7 +313,7 @@ class LoanApplicationForm extends Component {
           )}
         </div>
 
-        <form onSubmit={this.handleSubmit} className='loan-form-body'>
+        <form onSubmit={this.handleSubmit} className='loan-form-body mb-5'>
           <div className='form-section '>
             <div className='form-group'>
               <label className='form-label'>

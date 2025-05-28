@@ -254,7 +254,7 @@ class MyLoans extends Component {
     }
 
     return (
-      <div className="myloans-container">
+      <div className="myloans-container pb-5">
         <div className="myloans-header">
           <h1 className="myloans-title">My Loans</h1>
           <div className="myloans-summary-container ">
