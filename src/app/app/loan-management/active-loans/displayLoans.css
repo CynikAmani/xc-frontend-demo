@@ -78,7 +78,7 @@
 }
 
 .loan-dashboard-container .header-content h1 {
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
     display: flex;
@@ -210,7 +210,9 @@
     background: var(--display-loans-card-bg);
     border-radius: 12px;
     padding: 1.5rem;
-    text-align: center;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
     box-shadow: var(--display-loans-shadow);
     transition: var(--display-loans-transition);
 }
@@ -221,7 +223,7 @@
 }
 
 .loan-dashboard-container .stat-value {
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--display-loans-primary);
     margin-bottom: 0.5rem;
@@ -557,7 +559,7 @@
     }
     
     .loan-dashboard-container .header-content h1 {
-        font-size: 2rem;
+        font-size: 1.5rem;
     }
     
     .loan-dashboard-container .loans-grid {
@@ -565,16 +567,16 @@
     }
     
     .loan-dashboard-container .loan-header {
-        flex-direction: column; /* Keep header items in row */
+        flex-direction: column; 
         align-items: center; /* Center align items */
         gap: 1rem;
-        padding: 1rem; /* Reduce padding */
+        padding: 1rem; 
     }
     
     .loan-dashboard-container .loan-amounts {
-        flex-direction: row; /* Keep amounts stacked */
+        flex-direction: row;
         text-align: right;
-        width: 100%; /* Don't take full width */
+        width: 100%; 
         justify-content: space-between;
     }
     
@@ -616,9 +618,10 @@
     }
     
     /* Make loan meta more compact */
-    .loan-dashboard-container .loan-meta h3 {
+    .loan-dashboard-container .loan-meta {
         font-size: 1rem;
         margin-bottom: 0.3rem;
+        width: 100%;
     }
     
     .loan-dashboard-container .loan-tag,

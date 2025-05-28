@@ -13,7 +13,7 @@
 }
 
 .card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(1, 6, 22, 0) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -140,8 +140,8 @@
   position: absolute;
   top: -8px;
   right: -8px;
-  background: var(--danger);
-  color: white;
+  background: rgb(255, 230, 202);
+  color: black;
   min-width: 22px;
   height: 22px;
   padding: 0 4px;
