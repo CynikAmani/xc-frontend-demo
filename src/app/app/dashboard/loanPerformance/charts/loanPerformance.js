@@ -10,7 +10,7 @@ import {
   Legend,
   LineElement,
   PointElement,
-  LineController // Add this import
+  LineController
 } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { BeatLoader } from 'react-spinners';
@@ -25,19 +25,21 @@ ChartJS.register(
   Legend,
   LineElement,
   PointElement,
-  LineController, // Register the LineController
+  LineController,
   ChartDataLabels
 );
 
 const BarCharts = () => {
   const [monthlyData, setMonthlyData] = useState(null);
   const [annualData, setAnnualData] = useState(null);
+  const [annualAmountData, setAnnualAmountData] = useState(null);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [loading, setLoading] = useState(true); // Add loading state
+  const [loading, setLoading] = useState(true);
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   // State to store selected month and year
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1); // Default to current month
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear()); // Default to current year
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
   const months = [
     { id: 1, label: 'January' },
@@ -54,15 +56,15 @@ const BarCharts = () => {
     { id: 12, label: 'December' },
   ];
 
-  const onFocusMonth = months.find(m => m.id === selectedMonth).label
+  const onFocusMonth = months.find(m => m.id === selectedMonth)?.label || '';
 
   const years = Array.from({ length: 10 }, (_, i) => {
     const year = new Date().getFullYear() - i;
     return { id: year, label: year.toString() };
   });
 
-  const onFocusYear = years.find(y => y.id === selectedYear).label
-  // Handle month and year selection
+  const onFocusYear = years.find(y => y.id === selectedYear)?.label || '';
+
   const handleMonthChange = (month) => {
     setSelectedMonth(Number(month));
   };
@@ -72,34 +74,49 @@ const BarCharts = () => {
   };
 
   useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
     // Detect theme
     const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     setIsDarkMode(darkModeQuery.matches);
 
-    darkModeQuery.addEventListener('change', (event) => {
+    const darkModeListener = (event) => {
       setIsDarkMode(event.matches);
-    });
+    };
+
+    darkModeQuery.addEventListener('change', darkModeListener);
 
     // Fetch data
     const fetchInsights = async () => {
-
-      const payload = {selectedMonth, selectedYear};
-      
+      const payload = { selectedMonth, selectedYear };
       
       try {
+        setLoading(true);
         const response = await axios.post('/api/getInsights', payload);
-        const { monthly, annual } = response.data.data;
+        const { monthly, annual, annual_amount } = response.data.data;
         
         setMonthlyData(monthly);
         setAnnualData(annual);
+        setAnnualAmountData(annual_amount);
       } catch (error) {
         console.error('Error fetching insights:', error);
       } finally {
-        setLoading(false); // Set loading to false once data is fetched
+        setLoading(false);
       }
     };
 
     fetchInsights();
+
+    return () => {
+      darkModeQuery.removeEventListener('change', darkModeListener);
+    };
   }, [selectedMonth, selectedYear]);
 
   // Format date for x-axis for monthly insights (e.g., '2 Aug', '3 Aug')
@@ -110,60 +127,83 @@ const BarCharts = () => {
 
   // Convert full month name to short month name for annual data (e.g., 'January' -> 'Jan')
   const formatMonth = (monthName) => {
-    const date = new Date(Date.parse(monthName + ' 1, 2020')); // Parse the full month name into a date
-    const options = { month: 'short' }; // Short month format
+    const date = new Date(Date.parse(monthName + ' 1, 2020'));
+    const options = { month: 'short' };
     return new Intl.DateTimeFormat('en-GB', options).format(date);
   };
 
-  // Slightly darker Bootstrap primary color
+  // Format large numbers with K/M/B suffixes
+  const formatLargeNumber = (value) => {
+    if (value >= 1000000000) {
+      return (value / 1000000000).toFixed(1) + 'B';
+    }
+    if (value >= 1000000) {
+      return (value / 1000000).toFixed(1) + 'M';
+    }
+    if (value >= 1000) {
+      return (value / 1000).toFixed(1) + 'K';
+    }
+    return value.toString();
+  };
+
   const primaryColor = '#0b5ed7';
 
-  // Prepare hybrid chart data (Bar + Line)
-  const prepareHybridChartData = (data, xKey, yKey, formatFn = (val) => val) => ({
-    labels: data.map((entry) => formatFn(entry[xKey])), // Format x-axis labels
+  // Prepare chart data with consistent colors
+  const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false) => ({
+    labels: data?.map((entry) => formatFn(entry[xKey])) || [],
     datasets: [
       {
         type: 'bar',
-        label: 'Loans Issued (Bar)',
-        data: data.map((entry) => entry[yKey]), // y-axis values
+        label: isCurrency ? 'Amount Disbursed' : 'Loans Issued',
+        data: data?.map((entry) => entry[yKey]) || [],
         backgroundColor: primaryColor,
         borderColor: primaryColor,
         borderWidth: 1,
         datalabels: {
-          display: true,
+          display: windowWidth > 768,
           color: isDarkMode ? '#fff' : '#000',
-          align: 'end',
           anchor: 'end',
+          align: 'end',
+          offset: 0,
           font: {
-            size: 12,
-            weight: 'bold',
+            size: windowWidth < 768 ? 8 : 10
           },
-        },
+          formatter: (value) => {
+            if (isCurrency) return formatLargeNumber(value);
+            return value;
+          }
+        }
       },
       {
         type: 'line',
-        label: 'Loans Issued (Line)',
-        data: data.map((entry) => entry[yKey]), // y-axis values
-        borderColor: '#f39c12', // Orange color for line
+        label: isCurrency ? 'Amount Trend' : 'Loans Trend',
+        data: data?.map((entry) => entry[yKey]) || [],
+        borderColor: '#f39c12',
         borderWidth: 2,
         fill: false,
-        tension: 0.4, // Smooth curve
+        tension: 0.4,
         pointBackgroundColor: '#f39c12',
         pointBorderColor: '#f39c12',
         datalabels: {
-          display: false, // Disable datalabels for the line
-        },
+          display: false // Disabled for line chart
+        }
       },
     ],
   });
 
-  const chartOptions = {
+  // Enhanced chart options with mobile responsiveness
+  const getChartOptions = (isCurrency = false) => ({
     responsive: true,
-    maintainAspectRatio: false, // Allows height adjustment
+    maintainAspectRatio: false,
     scales: {
       x: {
         ticks: {
           color: isDarkMode ? '#fff' : '#000',
+          maxRotation: windowWidth < 768 ? 45 : 0,
+          minRotation: windowWidth < 768 ? 45 : 0,
+          font: {
+            size: windowWidth < 768 ? 10 : 12
+          }
         },
         grid: {
           color: isDarkMode ? '#444' : '#ccc',
@@ -172,6 +212,15 @@ const BarCharts = () => {
       y: {
         ticks: {
           color: isDarkMode ? '#fff' : '#000',
+          font: {
+            size: windowWidth < 768 ? 10 : 12
+          },
+          callback: function(value) {
+            if (isCurrency) {
+              return formatLargeNumber(value);
+            }
+            return value;
+          }
         },
         grid: {
           color: isDarkMode ? '#444' : '#ccc',
@@ -180,22 +229,37 @@ const BarCharts = () => {
     },
     plugins: {
       legend: {
+        position: 'top',
         labels: {
           color: isDarkMode ? '#fff' : '#000',
+          font: {
+            size: windowWidth < 768 ? 10 : 12
+          },
+          boxWidth: 12,
+          padding: 20
         },
       },
       tooltip: {
         callbacks: {
-          // Customize tooltip for hybrid chart
-          label: function (context) {
-            return `${context.dataset.label}: ${context.raw}`;
-          },
-        },
-      },
-    },
-  };
+          label: function(context) {
+            let label = context.dataset.label || '';
+            if (label) label += ': ';
+            if (isCurrency) {
+              label += new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+              }).format(context.raw);
+            } else {
+              label += context.raw;
+            }
+            return label;
+          }
+        }
+      }
+    }
+  });
 
-  // While data is loading, display the BeatLoader
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '15vh' }}>
@@ -206,27 +270,43 @@ const BarCharts = () => {
 
   return (
     <div className='m-2 mt-4 p-0'>
+      {/* Annual Loan Distribution */}
       <div style={{ marginBottom: '40px' }}>
-        <h2 className='h5'>Annual Loan Performance - {new Date().getFullYear()}</h2>
+        <h2 className='h5'>Annual Loan Distribution - {onFocusYear}</h2>
         <div>
-        <DropdownMenu
+          <DropdownMenu
             options={years}
             onSelect={handleYearChange}
             value={selectedYear}
           />
         </div>
         
-        <div style={{ height: '380px' }}>
+        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
           <Bar
-            data={prepareHybridChartData(annualData, 'month', 'loan_count', formatMonth)}
-            options={chartOptions}
+            data={prepareChartData(annualData, 'month', 'loan_count', formatMonth)}
+            options={getChartOptions()}
           />
         </div>
       </div>
       
+      {/* Annual Disbursement Amounts */}
+      <div style={{ marginBottom: '40px' }}>
+        <h2 className='h5'>Annual Disbursement Amounts - {onFocusYear}</h2>
+        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
+          {annualAmountData && annualAmountData.length > 0 ? (
+            <Bar
+              data={prepareChartData(annualAmountData, 'month', 'total_disbursed', formatMonth, true)}
+              options={getChartOptions(true)}
+            />
+          ) : (
+            <p>No disbursement data available for this year</p>
+          )}
+        </div>
+      </div>
+      
+      {/* Monthly Loan Performance */}
       <div style={{ marginBottom: '40px' }}>
         <h2 className='h5'>Monthly Loan Performance - {onFocusMonth.slice(0, 3) + ', ' + onFocusYear}</h2>
-
         <div>
           <DropdownMenu
             options={months}
@@ -234,15 +314,13 @@ const BarCharts = () => {
             value={selectedMonth}
           />
         </div>
-
-        <div style={{ height: '380px' }}>
+        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
           <Bar
-            data={prepareHybridChartData(monthlyData, 'date', 'loan_count', formatDate)}
-            options={chartOptions}
+            data={prepareChartData(monthlyData, 'date', 'loan_count', formatDate)}
+            options={getChartOptions()}
           />
         </div>
       </div>
-
     </div>
   );
 };
