@@ -160,7 +160,7 @@ const BarCharts = () => {
         borderColor: primaryColor,
         borderWidth: 1,
         datalabels: {
-          display: windowWidth > 768,
+          display: true,
           color: isDarkMode ? '#fff' : '#000',
           anchor: 'end',
           align: 'end',
