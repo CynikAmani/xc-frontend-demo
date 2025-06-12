@@ -79,7 +79,7 @@ class AgreementInfo extends Component {
   render() {
     const { agreementRefs, idImageExists, loading, userDetails, error } = this.state;
     const { loanDetails, onClose } = this.props;
-    const returnDate = this.calculateReturnDate(loanDetails?.duration);
+    const returnDate = this.calculateReturnDate(loanDetails?.numWeeks);
 
     if (loading) {
       return (

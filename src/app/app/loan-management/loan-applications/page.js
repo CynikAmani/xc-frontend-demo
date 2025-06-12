@@ -387,7 +387,7 @@ const LoanApplicationCard = ({
             value={
               <>
                 {loan.interestRate - loan.discount}% 
-                {loan.discount && <span className="discount-badge"> {loan.discount}% discount</span>}
+                {loan.discount ? <span className="discount-badge"> {loan.discount}% discount</span> : <></>}
               </>
             } 
           />
