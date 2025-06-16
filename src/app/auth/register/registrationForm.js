@@ -136,7 +136,7 @@ class RegistrationForm extends Component {
     // Trim and validate phone number
     const trimmedPhone = phone.value.trim();
     if (!validator.matches(trimmedPhone, /^265[89]\d{8}$/)) {
-      return 'Phone number must start with 265 followed by 8 or 9 and be exactly 12 digits long (Ex: 265xxxxxxxxx).';
+      return 'Phone number must start with 265 followed by 8 or 9 and be exactly 12 digits long (Ex: 2659876543210)';
     }
   
     // Validate email
@@ -146,7 +146,7 @@ class RegistrationForm extends Component {
   
     // Validate password
     if (!validator.isStrongPassword(password.value, { minLength: 6 })) {
-      return 'Password must be: at least 6 characters long, Include at least one: number, ocapital letter and special character (Ex: Th!$0N3).';
+      return 'Password must be at least 6 characters and include a number, a capital letter, and a special character (e.g. Th!$0N3)';
     }
   
     return null;
@@ -161,7 +161,7 @@ class RegistrationForm extends Component {
       return 'Invalid Email Address: Your email address is not correctly formatted.';
     }
 
-    if (!validator.matches(phone.value.trim(), /^265[89]\d{8}$/)) {
+    if (!validator.matches(phone.value, /^265[89]\d{8}$/)) {
       return 'Phone number must start with 265 followed by 8 or 9 and be exactly 12 digits long (Ex: 265xxxxxxxxx).';
     }
 
@@ -348,7 +348,7 @@ class RegistrationForm extends Component {
                   label={phone.label}
                   type="text"
                   val={phone.value}
-                  changeCallback={(e) => this.handleInputChange('phone', e.target.value)}
+                  changeCallback={(e) => this.handleInputChange('phone', e.target.value.trim().replace(/\s+/g, ''))}
                 />
                 <InputField
                   label={email.label}
