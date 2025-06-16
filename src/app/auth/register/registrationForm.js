@@ -146,7 +146,7 @@ class RegistrationForm extends Component {
   
     // Validate password
     if (!validator.isStrongPassword(password.value, { minLength: 6 })) {
-      return 'Password must be at least 6 characters long and include at least one number and one special character (Ex: Th!$0N3).';
+      return 'Password must be: at least 6 characters long, Include at least one: number, ocapital letter and special character (Ex: Th!$0N3).';
     }
   
     return null;
