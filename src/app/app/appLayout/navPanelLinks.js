@@ -5,8 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import axios from 'axios';
 import './navbar.css';
-import { handleRedirect } from '../../../util/redirect';
-import Swal from 'sweetalert2';
 
 const Links = ({ isNavVisible, isMobile }) => {
   const pathname = usePathname();

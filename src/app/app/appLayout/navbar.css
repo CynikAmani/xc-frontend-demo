@@ -8,7 +8,6 @@
   --icon-bg: rgba(0, 0, 0, 0.05);
 }
 
-
 @media (prefers-color-scheme: dark) {
   :root {
     --background-color: #121212;
@@ -21,17 +20,35 @@
   }
 }
 
-/* Ensure nav stays on top on mobile */
+/* ---------------------------
+   NAV WRAPPER
+---------------------------- */
+.nav-wrapper {
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  background-color: #0f2027;
+  height: 100vh;
+  padding: 0 3px 0 0;
+  overflow-y: auto;
+  transition: transform 0.3s ease-in-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-wrapper {
+    background: linear-gradient(135deg, #1b1b1b, rgb(1, 1, 8), #101011);
+    background-color: #0f0f0f;
+  }
+}
+
+/* Mobile adjustments: slide-in nav, offset below TopBar */
 @media only screen and (max-width: 767px) {
   .nav-wrapper {
     position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
+    top: 7vh;             /* same as TopBar height */
+    height: 93vh;         /* remaining space */
     width: 280px;
+    left: 0;
     z-index: 1000;
     transform: translateX(-100%);
-    transition: transform 0.3s ease-in-out;
   }
 
   .nav-wrapper:not(.hidden) {
@@ -43,72 +60,20 @@
   }
 }
 
-/* Smooth transitions */
-.nav-option {
-  transition: all 0.2s ease;
-}
-
-.nav-panel {
-  transition: background-color 0.3s ease;
-}
-
-.nav-wrapper {
-  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-  background-color: #0f2027;
-  height: 100vh;
-  padding: 0 3px 0 0;
-  overflow-y: auto;
-}
-
-.toggle-nav-btn {
-  z-index: 1000;
-  margin-bottom: 10px;
-}
-
-.logout-btn {
-  width: 100%;
-  height: 60px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-}
-
-@media only screen and (max-width: 767px) {
-  .nav-wrapper {
-    position: fixed;
-    height: 94vh;
-    z-index: 1000;
-    background: linear-gradient(135deg, #1b1b1b, rgb(1, 1, 8), #101011);
-    background-color: #0f0f0f;
-  }
-}
-
-@media only screen and (max-width: 767px) and (prefers-color-scheme: dark) {
-  .nav-wrapper {
-    background: linear-gradient(135deg, #1b1b1b, rgb(1, 1, 8), #101011);
-    background-color: #0f0f0f;
-  }
-}
-
-@media only screen and (max-width: 767px) {
-  .nav-wrapper {
-    transition: transform 0.3s ease-in-out;
-    transform: translateX(0);
-  }
-
-  .nav-wrapper.hidden {
-    transform: translateX(-100%);
-  }
-}
-
+/* ---------------------------
+   NAV PANEL
+---------------------------- */
 .nav-panel {
   background: var(--panel-color);
   padding: 1rem;
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  transition: background-color 0.3s ease;
 }
 
+/* ---------------------------
+   NAV LIST & OPTIONS
+---------------------------- */
 .nav-list {
   list-style: none;
   padding: 0;
@@ -131,6 +96,13 @@
   transform: translateX(5px);
 }
 
+.nav-option.active {
+  background-color: rgba(0, 198, 255, 0.2);
+}
+
+/* ---------------------------
+   ICON WRAPPER
+---------------------------- */
 .icon-wrapper {
   width: 40px;
   height: 40px;
@@ -142,6 +114,9 @@
   margin-right: 12px;
 }
 
+/* ---------------------------
+   LINKS
+---------------------------- */
 .link {
   color: var(--link-color);
   text-decoration: none;
@@ -151,10 +126,6 @@
 
 .link:hover {
   color: var(--active-link-color);
-}
-
-.nav-option.active {
-  background-color: rgba(0, 198, 255, 0.2);
 }
 
 .link.active {
@@ -170,9 +141,19 @@ button.link {
   font-size: 1rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  .nav-wrapper {
-    background: linear-gradient(135deg, #1b1b1b, rgb(1, 1, 8), #101011);
-    background-color: #0f0f0f;
-  }
+/* ---------------------------
+   MISC BUTTONS
+---------------------------- */
+.toggle-nav-btn {
+  z-index: 1000;
+  margin-bottom: 10px;
+}
+
+.logout-btn {
+  width: 100%;
+  height: 60px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
 }
