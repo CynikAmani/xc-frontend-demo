@@ -11,10 +11,11 @@ const Links = ({ isNavVisible, isMobile }) => {
   const [userType, setUserType] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Fetch user type once on mount
   const fetchUserType = useCallback(async () => {
     try {
-      const response = await axios.get('/api/getUserType');
-      setUserType(response.data.userType);
+      const { data } = await axios.get('/api/getUserType');
+      setUserType(data.userType || '');
     } catch (error) {
       console.error('Error fetching user type:', error);
     } finally {
@@ -51,30 +52,33 @@ const Links = ({ isNavVisible, isMobile }) => {
     <div className={`nav-wrapper ${isNavVisible ? 'show' : 'hidden'}`}>
       <div className="nav-panel d-flex flex-column justify-content-between">
         <ul className="nav-list">
-          {navItems.filter(item => item.show).map((item, index) => {
-            const isActive = pathname.startsWith(item.href.split('/').slice(0, 3).join('/'));
-            
-            return (
-              <li key={ index + new Date} className={`nav-option ${isActive ? 'active' : ''}`}>
-                <div className="icon-wrapper">
-                  <Image 
-                    alt={item.label} 
-                    src={item.icon} 
-                    width={30} 
-                    height={30} 
-                    priority
-                  />
-                </div>
-                <Link
-                  href={item.href}
-                  className={`link ${isActive ? 'active' : ''}`}
-                  onClick={handleNavClick}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
+          {navItems
+            .filter(item => item.show)
+            .map(item => {
+              const baseHref = item.href.split('/').slice(0, 3).join('/');
+              const isActive = pathname.startsWith(baseHref);
+
+              return (
+                <li key={item.href} className={`nav-option ${isActive ? 'active' : ''}`}>
+                  <div className="icon-wrapper">
+                    <Image 
+                      alt={item.label} 
+                      src={item.icon} 
+                      width={30} 
+                      height={30} 
+                      priority
+                    />
+                  </div>
+                  <Link
+                    href={item.href}
+                    className={`link ${isActive ? 'active' : ''}`}
+                    onClick={handleNavClick}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
       </div>
     </div>
