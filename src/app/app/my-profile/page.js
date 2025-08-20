@@ -99,7 +99,9 @@ class MyAccount extends Component {
         />}
 
         {showUserRefs &&
-         <UpdateUserRefs onClose={this.toggleUserRefs}/>
+         <div className='mt-5'>
+          <UpdateUserRefs onClose={this.toggleUserRefs}/>
+         </div>
         }
         
       </div>

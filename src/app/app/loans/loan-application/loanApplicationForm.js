@@ -9,7 +9,7 @@ import { isPayloadAllSet } from '../../../../util/checkPayload';
 import { formatCurrency } from '../../../../util/formatedCurrency';
 import sendEmail from '../../../../util/emailService/email';
 import AgreementInfo from './agreementInfo';
-import FeedbackForm from '../../dashboard/util/customerFeedbackForm';
+import FeedbackForm from '../../dashboard/util/customerFeedbacks/customerFeedbackForm';
 import './loanFormStyles.css';
 
 

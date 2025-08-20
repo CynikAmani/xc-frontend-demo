@@ -7,7 +7,7 @@ import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
 import './agreementInfo.css';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com';
+const BASEURL = 'https://xandercreditors-backend.onrender.com'; //this is production backend server BASEURL
 
 class AgreementInfo extends Component {
   constructor(props) {
@@ -50,7 +50,6 @@ class AgreementInfo extends Component {
       this.setState({ agreementRefs: response.data }, this.checkIdImageExists);
     } catch (error) {
       console.error('Error fetching agreement info:', error);
-      throw error;
     }
   };
 
@@ -78,6 +77,7 @@ class AgreementInfo extends Component {
 
   render() {
     const { agreementRefs, idImageExists, loading, userDetails, error } = this.state;
+
     const { loanDetails, onClose } = this.props;
     const returnDate = this.calculateReturnDate(loanDetails?.numWeeks);
 

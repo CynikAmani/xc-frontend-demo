@@ -156,7 +156,7 @@ class InterestRatesForm extends Component {
                 val={normalInterestRate}
                 name='normalInterestRate'
                 changeCallback={this.handleInputChange}
-                placeholder='Normal interest rate'
+                placeholder='current interest rate'
               />
             </div>
             <div className='col-md-6'>
@@ -166,7 +166,7 @@ class InterestRatesForm extends Component {
                 val={standardInterestRate}
                 name='standardInterestRate'
                 changeCallback={this.handleInputChange}
-                placeholder='Overdue interest rate'
+                placeholder='base interest rate'
               />
             </div>
           </div>

@@ -31,6 +31,7 @@ class AdminDashboard extends Component {
         isBlocked: false,
         dp: '/icons/default-avatar.png'
       },
+      numNewFeedbackReplies: 0,
       loading: true,
       showInsights: false,
       showMoreActions: false,
@@ -44,11 +45,23 @@ class AdminDashboard extends Component {
     this.getNumNewNotifications();
     this.fetchUserDetails();
     this.checkMobileView();
+    this.getNumNewFeedbackReplies();
     window.addEventListener('resize', this.checkMobileView);
   }
 
   componentWillUnmount() {
     window.removeEventListener('resize', this.checkMobileView);
+  }
+
+
+  getNumNewFeedbackReplies =  async () => {
+    try {
+      const response = await axios.get('/api/getAdminNumNewFeedbackReplies');
+      this.setState({numNewFeedbackReplies: response.data.unseenFeedbacks + response.data.unseenRepliesFromCustomers});
+      
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   checkMobileView = () => {
@@ -230,13 +243,19 @@ class AdminDashboard extends Component {
               <div className="action-label">New Loan</div>
             </Link>
 
-            {/* Interest Rates */}
-            <Link className="quick-action-card success-action" href={'/app/configurations/loans-and-interests'}>
-              <div className="action-icon">
-                <i className="bi bi-graph-up"></i>
-              </div>
-              <div className="action-label">Interest Rates</div>
-            </Link>
+
+            {/* Feedbacks */}
+           <Link className="quick-action-card info-action" href={'/app/configurations/feedbacks'}>
+             <div className="action-icon">
+               <i className="bi bi-chat-left-text"></i>
+               {this.state.numNewFeedbackReplies > 0 && (
+                 <span className="notification-badge">{this.state.numNewFeedbackReplies}</span>
+               )}
+             </div>
+             <div className="action-label">Feedbacks</div>
+           </Link>
+
+            
           </div>
         </div>
 
@@ -289,13 +308,15 @@ class AdminDashboard extends Component {
                 <div className="action-label">Users</div>
               </Link>
 
-              {/* Feedbacks */}
-              <Link className="quick-action-card info-action" href={'/app/configurations/feedbacks'}>
+
+              {/* Interest Rates */}
+              <Link className="quick-action-card success-action" href={'/app/configurations/loans-and-interests'}>
                 <div className="action-icon">
-                  <i className="bi bi-chat-left-text"></i>
+                  <i className="bi bi-graph-up"></i>
                 </div>
-                <div className="action-label">Feedbacks</div>
+                <div className="action-label">Interest Rates</div>
               </Link>
+
             </div>
           )}
         </div>

@@ -8,15 +8,11 @@ import { formatDate } from '../../../util/formatDate';
 import Link from 'next/link';
 import checkImageAvailability from '../../../util/checkImageAvailability';
 import CustomerQuickActions from './util/customerQuickActions';
-import FeedbackForm from './util/customerFeedbackForm';
+import FeedbackManager from './util/customerFeedbacks/feedbackManager';
 import GetDistrict from './util/setDistrictForm';
 import DollarWaveLoader from '../../../util/loaders/loader';
-import {
-  FiUser, FiCalendar, FiDollarSign, FiFileText,
-  FiCheckCircle, FiPercent, FiHome, FiPhone,
-  FiMail, FiClock
-} from 'react-icons/fi';
-import { motion, AnimatePresence } from 'framer-motion';
+import {FiCalendar, FiDollarSign, FiFileText, FiCheckCircle, FiPercent, FiHome, FiPhone, FiMail } from 'react-icons/fi';
+import { motion } from 'framer-motion';
 import './customerDashboard.css';
 
 const CustomerDashboard = () => {
@@ -56,39 +52,8 @@ const CustomerDashboard = () => {
     dataLoaded: false
   });
 
-  let textSwitchInterval;
-  const typingTimeouts = [];
 
-  const clearTypingTimeouts = () => {
-    typingTimeouts.forEach(timeout => clearTimeout(timeout));
-    typingTimeouts.length = 0;
-  };
 
-  const typeText = (text) => {
-    let typedText = '';
-    setState(prev => ({ ...prev, displayText: '' }));
-
-    for (let i = 0; i < text.length; i++) {
-      typingTimeouts.push(setTimeout(() => {
-        typedText += text[i];
-        setState(prev => ({ ...prev, displayText: typedText }));
-      }, i * 30));
-    }
-  };
-
-  const startTextAnimation = () => {
-    textSwitchInterval = setInterval(() => {
-      clearTypingTimeouts();
-      const nextText = state.currentText === 'systemName' ? 'slogan' : 'systemName';
-      setState(prev => ({ ...prev, currentText: nextText }));
-    }, 5000);
-  };
-
-  useEffect(() => {
-    if (state.systemAttributes && state.currentText) {
-      typeText(state.systemAttributes[state.currentText] || ' ');
-    }
-  }, [state.systemAttributes, state.currentText]);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -103,18 +68,12 @@ const CustomerDashboard = () => {
         ]);
         
         setState(prev => ({ ...prev, dataLoaded: true, loading: false }));
-        startTextAnimation();
       } catch (error) {
         handleApiError(error);
       }
     };
 
     fetchAllData();
-
-    return () => {
-      clearInterval(textSwitchInterval);
-      clearTypingTimeouts();
-    };
   }, []);
 
   const fetchLoanStats = async () => {
@@ -158,7 +117,7 @@ const CustomerDashboard = () => {
         });
       }
     } catch (error) {
-      throw error;
+      console.log(error);
     }
   };
 
@@ -241,11 +200,6 @@ const CustomerDashboard = () => {
     setState(prev => ({ ...prev, districtSet }));
   };
 
-  const formatUserCount = (count) => {
-    if (count < 1000) return `${Math.floor(count / 50) * 50}+`;
-    return `${Math.floor(count / 500) * 500}+ users`;
-  };
-
   if (state.loading) {
     return <DollarWaveLoader />;
   }
@@ -256,7 +210,7 @@ const CustomerDashboard = () => {
   }
 
   if (state.feedbackFormActive) {
-    return <FeedbackForm onClose={toggleFeedbackForm} />;
+    return <FeedbackManager onClose={toggleFeedbackForm} />;
   }
 
   return (
@@ -380,8 +334,8 @@ const CustomerDashboard = () => {
           </div>
           <div className="rates-grid">
             {state.interestRates.length > 0 ? (
-              state.interestRates.map(rate => (
-                <div key={rate.id} className="rate-item">
+              state.interestRates.map((rate, _) => (
+                <div key={ _ } className="rate-item">
                   <span className="rate-label">{rate.label}</span>
                 </div>
               ))

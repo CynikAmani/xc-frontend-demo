@@ -8,6 +8,7 @@ import { handleRedirect } from '../../../../util/redirect';
 import './style.css';
 import NoLoans from './noLoans';
 import DollarWaveLoader from '../../../../util/loaders/loader';
+import {renderLoanCard} from './renderLoanCards';
 
 class MyLoans extends Component {
   state = {
@@ -28,6 +29,7 @@ class MyLoans extends Component {
   fetchLoans = async () => {
     try {
       const response = await axios.get('/api/getCustomerLoans');
+
       this.groupLoansByStatus(response.data);
       this.setState({ loading: false, loans: response.data });
     } catch (error) {
@@ -83,166 +85,8 @@ class MyLoans extends Component {
     this.setState({ groupedLoans });
   };
 
-  copyToClipboard = (loanId) => {
-    navigator.clipboard.writeText(loanId);
-    Swal.fire({
-      title: 'Copied!',
-      text: 'Loan ID copied to clipboard',
-      icon: 'success',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 2000,
-      background: '#4BB543',
-      color: 'white'
-    });
-  };
-
   setActiveTab = (tab) => {
     this.setState({ activeTab: tab });
-  };
-
-  renderStatusBadge = (status) => {
-    const statusLower = status.toLowerCase();
-    let badgeClass = '';
-    let iconClass = '';
-
-    if (statusLower === 'pending') {
-      badgeClass = 'myloans-badge-pending';
-      iconClass = 'bi-clock';
-    } else if (statusLower === 'repaid') {
-      badgeClass = 'myloans-badge-repaid';
-      iconClass = 'bi-check-circle';
-    } else if (statusLower === 'overdue') {
-      badgeClass = 'myloans-badge-overdue';
-      iconClass = 'bi-exclamation-triangle';
-    }
-
-    return (
-      <span className={`myloans-badge ${badgeClass}`}>
-        <i className={`bi ${iconClass} mr-1`}></i>
-        {status}
-      </span>
-    );
-  };
-
-  renderLoanCard = (loan) => {
-    const isOverdue = loan.status.toLowerCase() === 'overdue';
-    const isPending = loan.status.toLowerCase() === 'pending';
-    const isRepaid = loan.status.toLowerCase() === 'repaid';
-
-    return (
-      <div key={loan.loanId} className="myloans-card-container">
-        <div className={`myloans-card   ${isOverdue ? 'myloans-card-overdue' : isPending ? 'myloans-card-pending' : 'myloans-card-repaid'}`}>
-          <div className="myloans-card-header">
-            <div className="myloans-card-header-top">
-              <span className="myloans-loan-id">
-                {loan.loanId.substring(0, 6)}...{loan.loanId.substring(loan.loanId.length - 4)}
-              </span>
-              <button 
-                className="myloans-copy-btn" 
-                onClick={() => this.copyToClipboard(loan.loanId)}
-                aria-label="Copy Loan ID"
-              >
-                <i className="bi bi-clipboard" />
-              </button>
-            </div>
-            <div className="myloans-status-badge">
-              {this.renderStatusBadge(loan.status)}
-            </div>
-          </div>
-
-          <div className="myloans-card-body">
-            <div className="myloans-amount-container">
-              <div className="myloans-amount-item">
-                <span className="myloans-amount-label">Loan Amount</span>
-                <span className="myloans-amount-value">{formatCurrency(loan.loanAmount)}</span>
-              </div>
-              <div className="myloans-amount-item">
-                <span className="myloans-amount-label">Total Repayment</span>
-                <span className="myloans-amount-value">{formatCurrency(loan.returnAmount)}</span>
-              </div>
-            </div>
-
-            <div className="myloans-details-grid">
-              <div className="myloans-detail-item">
-                <i className="bi bi-percent myloans-detail-icon"></i>
-                <div>
-                  <span className="myloans-detail-label">Interest Rate</span>
-                  <span className="myloans-detail-value">{loan.interestRate}%</span>
-                </div>
-              </div>
-              
-              <div className="myloans-detail-item">
-                <i className="bi bi-calendar-week myloans-detail-icon"></i>
-                <div>
-                  <span className="myloans-detail-label">Duration</span>
-                  <span className="myloans-detail-value">{loan.numWeeks} {loan.numWeeks > 1 ? 'weeks' : 'week'}</span>
-                </div>
-              </div>
-              
-              <div className="myloans-detail-item">
-                <i className="bi bi-wallet myloans-detail-icon"></i>
-                <div>
-                  <span className="myloans-detail-label">Amount Paid</span>
-                  <span className="myloans-detail-value">{formatCurrency(loan.amountPaid)}</span>
-                </div>
-              </div>
-              
-              <div className="myloans-detail-item">
-                <i className="bi bi-cash-stack myloans-detail-icon"></i>
-                <div>
-                  <span className="myloans-detail-label">Balance</span>
-                  <span className={`myloans-detail-value ${!loan.balance ? 'myloans-text-success' : 'myloans-text-danger'}`}>
-                    {formatCurrency(loan.balance)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="myloans-dates-container">
-              <div className="myloans-date-item">
-                <i className="bi bi-calendar-day myloans-date-icon"></i>
-                <span className="myloans-date-label">Start:</span>
-                <span className="myloans-date-value">{formatDate(loan.startDate)}</span>
-              </div>
-              <div className="myloans-date-item">
-                <i className="bi bi-calendar-check myloans-date-icon"></i>
-                <span className="myloans-date-label">End:</span>
-                <span className="myloans-date-value">{formatDate(loan.endDate)}</span>
-              </div>
-            </div>
-
-            {loan.timeRemaining && (
-              <div className={`myloans-time-indicator ${loan.timeRemaining.days > 4 ? 'myloans-time-remaining' : 'myloans-time-urgent'}`}>
-                <i className="bi bi-hourglass-split myloans-time-icon"></i>
-                <span>Time Remaining: </span>
-                <span className="myloans-time-value">
-                  {loan.timeRemaining.days}d {loan.timeRemaining.hours}h {loan.timeRemaining.minutes}m
-                </span>
-              </div>
-            )}
-
-            {loan.timeElapsed && (
-              <div className="myloans-time-indicator myloans-time-overdue">
-                <i className="bi bi-clock-history myloans-time-icon"></i>
-                <span>Overdue By: </span>
-                <span className="myloans-time-value">
-                  {loan.timeElapsed.days}d {loan.timeElapsed.hours}h {loan.timeElapsed.minutes}m
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="myloans-card-footer">
-            <div className="myloans-collateral">
-              <i className="bi bi-shield-check myloans-collateral-icon"></i>
-              <span className="myloans-collateral-text">{loan.collateral}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   render() {
@@ -254,7 +98,7 @@ class MyLoans extends Component {
     }
 
     return (
-      <div className="myloans-container pb-5">
+      <div className="container pb-5">
         <div className="myloans-header">
           <h1 className="myloans-title">My Loans</h1>
           <div className="myloans-summary-container ">
@@ -318,7 +162,7 @@ class MyLoans extends Component {
                         Pending Loans
                       </h3>
                       <div className="myloans-cards-grid rounded rounded-4 --bg-themed">
-                        {groupedLoans.pending.map(loan => this.renderLoanCard(loan))}
+                        {groupedLoans.pending.map(loan => renderLoanCard(loan))}
                       </div>
                     </div>
                   )}
@@ -329,7 +173,7 @@ class MyLoans extends Component {
                         Overdue Loans
                       </h3>
                       <div className="myloans-cards-grid rounded rounded-4 --bg-themed">
-                        {groupedLoans.overdue.map(loan => this.renderLoanCard(loan))}
+                        {groupedLoans.overdue.map(loan => renderLoanCard(loan))}
                       </div>
                     </div>
                   )}
@@ -340,14 +184,14 @@ class MyLoans extends Component {
                         Repaid Loans
                       </h3>
                       <div className="myloans-cards-grid rounded rounded-4 --bg-themed">
-                        {groupedLoans.repaid.map(loan => this.renderLoanCard(loan))}
+                        {groupedLoans.repaid.map(loan => renderLoanCard(loan))}
                       </div>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="myloans-cards-grid">
-                  {groupedLoans[activeTab].map(loan => this.renderLoanCard(loan))}
+                  {groupedLoans[activeTab].map(loan => renderLoanCard(loan))}
                 </div>
               )}
             </div>

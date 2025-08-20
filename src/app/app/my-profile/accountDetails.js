@@ -32,7 +32,7 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
   }, [refreshCallback]);
 
   return (
-    <div className="profileContainer mt-5">
+    <div className="profileContainer">
       {/* Preview Modal */}
       {previewVisible && (
         <ProfileImagePreview 

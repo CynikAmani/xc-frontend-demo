@@ -1,16 +1,32 @@
 'use client';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import Link from 'next/link';
 import { FiEdit, FiDollarSign, FiBell, FiGift, FiMail, FiMessageSquare } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './quickActions.module.css';
 
-const CustomerQuickActions = ({
-  numNewNotifications,
-  about,
-  feedbackHandler
-}) => {
+const CustomerQuickActions = ({ numNewNotifications, about, feedbackHandler }) => {
+  const [numFeedbackReplies, setnewFeedbackReplies] = useState(0);
+
+  useEffect(() => {
+    getNumNewFeedbackReplies();
+  }, []);
+
+
+  const getNumNewFeedbackReplies = async () => {
+    try {
+      const response = await axios.get('/api/getNumNewFeedbackReplies');
+      
+      setnewFeedbackReplies(response.data.numNewReplies);
+    } catch (error) {
+      console.log(error);
+      
+    }
+  }
+
+  
   const actions = useMemo(() => [
     {
       icon: <FiEdit size={24} aria-hidden="true" />,
@@ -74,12 +90,30 @@ const CustomerQuickActions = ({
       ariaLabel: 'Send us an email'
     },
     {
-      icon: <FiMessageSquare size={24} aria-hidden="true" />,
-      label: 'Feedback',
-      onClick: feedbackHandler,
-      color: 'var(--primary-light)',
-      ariaLabel: 'Provide feedback'
-    }
+  icon: (
+    <div className={styles.notificationIcon}>
+      <FiMessageSquare size={24} aria-hidden="true" />
+      <AnimatePresence>
+        {numFeedbackReplies > 0 && (
+          <motion.span
+            className={styles.notificationBadge}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+          >
+            {numFeedbackReplies > 9 ? '9+' : numFeedbackReplies}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  ),
+  label: 'Feedback',
+  onClick: feedbackHandler,
+  color: 'var(--primary-light)',
+  ariaLabel: 'Provide feedback'
+}
+
   ], [numNewNotifications, about, feedbackHandler]);
 
   return (
