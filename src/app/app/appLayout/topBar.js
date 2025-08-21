@@ -19,7 +19,7 @@ const logOut = async () => {
   };
 
   const logoUrl = logoImgName
-    ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${logoImgName}`
+    ? `https://xandercreditors-backend.onrender.com/uploads/${logoImgName}`
     : '/icons/logo.png';
 
   return (

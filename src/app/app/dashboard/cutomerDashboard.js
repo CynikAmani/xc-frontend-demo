@@ -111,7 +111,7 @@ const CustomerDashboard = () => {
       
       // Check image availability after setting user data
       if (userData.dp) {
-        const dpURL = `https://xandercreditors-backend.onrender.com/var/data/uploads/${userData.dp}`;
+        const dpURL = `https://xandercreditors-backend.onrender.com/uploads/${userData.dp}`;
         checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
           setState(prev => ({ ...prev, user: { ...prev.user, dp: availableUrl } }));
         });

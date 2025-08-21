@@ -155,7 +155,7 @@ class LandingPage extends Component {
   render() {
     const { systemAttributes, about, interestRates, isCollapsed, currentImageIndex, transitionStyle } = this.state;
     const logoUrl = systemAttributes.logoImgName 
-      ? `https://xandercreditors-backend.onrender.com/var/data/uploads/${systemAttributes.logoImgName}`
+      ? `https://xandercreditors-backend.onrender.com/uploads/${systemAttributes.logoImgName}`
       : '/icons/logo.png';
 
       const containerStyle = {

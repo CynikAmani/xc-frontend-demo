@@ -27,7 +27,6 @@ class UpdateUserRefs extends Component {
   getAgreementRefs = async () => {
     try {
       const { data } = await axios.post('/api/getAgreementRefs');
-      console.log(data);
       
       const { nationalIdImgName, signatureData } = data;
 

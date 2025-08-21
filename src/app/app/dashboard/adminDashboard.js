@@ -72,7 +72,7 @@ class AdminDashboard extends Component {
     try {
       const response = await axios.get('/api/getUserDetails');
       this.setState({ user: {...response.data}}, () => {
-        const dpURL =  `https://xandercreditors-backend.onrender.com/var/data/uploads/${this.state.user.dp}`;
+        const dpURL =  `https://xandercreditors-backend.onrender.com/uploads/${this.state.user.dp}`;
   
         checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
           this.setState({ user: {...this.state.user, dp: availableUrl} });

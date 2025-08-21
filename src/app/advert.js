@@ -23,7 +23,7 @@ class Advert extends Component {
   getAdvert = async () => {
     try {
       const response = await axios.get('/api/getAdvert');
-      const ADvertImageUrl = `https://xandercreditors-backend.onrender.com/var/data/uploads/${response.data.advert_image_name}`
+      const ADvertImageUrl = `https://xandercreditors-backend.onrender.com/uploads/${response.data.advert_image_name}`
       checkImageAvailability(ADvertImageUrl, '/icons/logo.png', (availableUrl) => {
         this.setState({ advertImgUrl: availableUrl});
       });

@@ -50,7 +50,7 @@ class Users extends Component {
       // Create an array of promises to check image availability for each user
       const updatedUsers = await Promise.all(usersData.map((user) => {
         return new Promise((resolve) => {
-          const dpURL = `https://xandercreditors-backend.onrender.com/var/data/uploads/${user.dp}`;
+          const dpURL = `https://xandercreditors-backend.onrender.com/uploads/${user.dp}`;
           
           // Check image availability and return the updated user object
           checkImageAvailability(dpURL, '/icons/default-avatar.png', (availableUrl) => {
