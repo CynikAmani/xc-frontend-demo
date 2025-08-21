@@ -7,7 +7,7 @@ import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
 import './agreementInfo.css';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com'; //this is production backend server BASEURL
+const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads'; //this is production backend server BASEURL
 
 class AgreementInfo extends Component {
   constructor(props) {
@@ -56,7 +56,7 @@ class AgreementInfo extends Component {
   checkIdImageExists = () => {
     const { nationalIdImgName } = this.state.agreementRefs;
     if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImgName}`;
+      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
       axios.head(imageUrl)
         .then(() => this.setState({ idImageExists: true }))
         .catch(() => this.setState({ idImageExists: false }));
@@ -143,7 +143,7 @@ class AgreementInfo extends Component {
                 {idImageExists ? (
                   <div className="document-content">
                     <img
-                      src={`${BASEURL}/var/data/uploads/${agreementRefs.nationalIdImgName}`}
+                      src={`${BASEURL}/${agreementRefs.nationalIdImgName}`}
                       alt="National ID"
                       className="document-image"
                     />

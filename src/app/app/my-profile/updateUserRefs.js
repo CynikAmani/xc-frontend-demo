@@ -5,7 +5,7 @@ import { BeatLoader } from 'react-spinners';
 import AgreementRefs from '../loans/loan-application/agreementRefs';
 import './updateUserRefs.css';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com';
+const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
 
 class UpdateUserRefs extends Component {
   constructor(props) {
@@ -26,8 +26,10 @@ class UpdateUserRefs extends Component {
 
   getAgreementRefs = async () => {
     try {
-      const response = await axios.post('/api/getAgreementRefs');
-      const { nationalIdImgName, signatureData } = response.data;
+      const { data } = await axios.post('/api/getAgreementRefs');
+      console.log(data);
+      
+      const { nationalIdImgName, signatureData } = data;
 
       this.setState(
         {
@@ -50,7 +52,7 @@ class UpdateUserRefs extends Component {
   checkIdImageExists = () => {
     const { nationalIdImgName } = this.state;
     if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImgName}`;
+      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
       axios.head(imageUrl)
         .then(() => this.setState({ idImageExists: true }))
         .catch(() => this.setState({ idImageExists: false }));
@@ -134,7 +136,7 @@ class UpdateUserRefs extends Component {
               {idImageExists ? (
                 <div className="document-preview">
                   <img
-                    src={`${BASEURL}/var/data/uploads/${nationalIdImgName}`}
+                    src={`${BASEURL}/${nationalIdImgName}`}
                     alt="National ID"
                     className="document-image"
                   />

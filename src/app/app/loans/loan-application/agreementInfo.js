@@ -5,7 +5,7 @@ import { BeatLoader } from 'react-spinners';
 import AgreementRefs from './agreementRefs';
 import './agreementInfo.css';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com';
+const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
 
 class AgreementInfo extends Component {
   constructor(props) {
@@ -41,7 +41,7 @@ class AgreementInfo extends Component {
   checkIdImageExists = () => {
     const { nationalIdImageName } = this.state.agreementInfo;
     if (nationalIdImageName) {
-      const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImageName}`;
+      const imageUrl = `${BASEURL}/${nationalIdImageName}`;
       axios.head(imageUrl)
         .then(() => {
           this.setState({ idImageExists: true, loading: false });
@@ -171,7 +171,7 @@ class AgreementInfo extends Component {
                 {idImageExists ? (
                   <div className="document-content">
                     <img
-                      src={`${BASEURL}/var/data/uploads/${agreementInfo.nationalIdImageName}`}
+                      src={`${BASEURL}/${agreementInfo.nationalIdImageName}`}
                       alt="National ID"
                       className="document-image"
                     />

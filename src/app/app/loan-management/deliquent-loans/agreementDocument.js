@@ -6,7 +6,7 @@ import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
 import jsPDF from 'jspdf';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com';
+const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
 
 class AgreementInfo extends Component {
   constructor(props) {
@@ -67,7 +67,7 @@ class AgreementInfo extends Component {
     const key = `${user}AgreementRefs`;
     const { nationalIdImgName } = this.state[key];
     if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/var/data/uploads/${nationalIdImgName}`;
+      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
       axios.head(imageUrl)
         .then(() => {
           if(user.includes('ad'))
@@ -137,8 +137,8 @@ class AgreementInfo extends Component {
     );
 
     // National ID Photos and Signatures
-    const adminIdPath = `${BASEURL}/var/data/uploads/${adminAgreementRefs.nationalIdImgName}`;
-    const clientIdPath = `${BASEURL}/var/data/uploads/${userAgreementRefs.nationalIdImgName}`;
+    const adminIdPath = `${BASEURL}/${adminAgreementRefs.nationalIdImgName}`;
+    const clientIdPath = `${BASEURL}/${userAgreementRefs.nationalIdImgName}`;
     const adminSignature = adminAgreementRefs.signatureData;
     const clientSignature = userAgreementRefs.signatureData;
 
@@ -238,7 +238,7 @@ class AgreementInfo extends Component {
               <h6 className='h6 mb-2'>Admin National ID Photo:</h6>
               {adminImgExists ? (
                 <img
-                  src={`${BASEURL}/var/data/uploads/${adminAgreementRefs.nationalIdImgName}`}
+                  src={`${BASEURL}/${adminAgreementRefs.nationalIdImgName}`}
                   alt="National ID"
                   className="img-fluid rounded"
                   style={{
@@ -257,7 +257,7 @@ class AgreementInfo extends Component {
               <h6 className='h6 mb-2'>{userDetails.fullname} National ID Photo:</h6>
               {clientImgExists ? (
                 <img
-                  src={`${BASEURL}/var/data/uploads/${userAgreementRefs.nationalIdImgName}`}
+                  src={`${BASEURL}/${userAgreementRefs.nationalIdImgName}`}
                   alt="National ID"
                   className="img-fluid rounded"
                   style={{

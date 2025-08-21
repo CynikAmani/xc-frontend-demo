@@ -7,7 +7,7 @@ import ContactSection from './contactSection';
 import Advert from './advert';
 import DollarWaveLoader from '../util/loaders/loader';
 
-const baseURL = 'https://xandercreditors-backend.onrender.com/var/data/uploads';
+const baseURL = 'https://xandercreditors-backend.onrender.com/uploads';
 
 class LandingPage extends Component {
   constructor(props) {
