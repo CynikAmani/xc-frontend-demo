@@ -10,6 +10,12 @@ const Links = ({ isNavVisible, isMobile }) => {
   const pathname = usePathname();
   const [userType, setUserType] = useState('');
   const [loading, setLoading] = useState(true);
+  const [isNavPanelVisible, setIsNavPanelVisible] = useState(isNavVisible);
+
+  // keep state in sync with parent prop
+  useEffect(() => {
+    setIsNavPanelVisible(isNavVisible);
+  }, [isNavVisible]);
 
   // Fetch user type once on mount
   const fetchUserType = useCallback(async () => {
@@ -27,10 +33,11 @@ const Links = ({ isNavVisible, isMobile }) => {
     fetchUserType();
   }, [fetchUserType]);
 
+  // Hide nav after click if on mobile
   const handleNavClick = useCallback(() => {
+    
     if (isMobile) {
-      // Navigation will be handled by RootLayout
-      return;
+      setIsNavPanelVisible(false);
     }
   }, [isMobile]);
 
@@ -49,7 +56,7 @@ const Links = ({ isNavVisible, isMobile }) => {
   ];
 
   return (
-    <div className={`nav-wrapper ${isNavVisible ? 'show' : 'hidden'}`}>
+    <div className={`nav-wrapper ${isNavPanelVisible ? 'show' : 'hidden'}`}>
       <div className="nav-panel d-flex flex-column justify-content-between">
         <ul className="nav-list">
           {navItems
@@ -60,20 +67,20 @@ const Links = ({ isNavVisible, isMobile }) => {
 
               return (
                 <li key={item.href} className={`nav-option ${isActive ? 'active' : ''}`}>
-                  <div className="icon-wrapper">
-                    <Image 
-                      alt={item.label} 
-                      src={item.icon} 
-                      width={30} 
-                      height={30} 
-                      priority
-                    />
-                  </div>
                   <Link
                     href={item.href}
-                    className={`link ${isActive ? 'active' : ''}`}
+                    className={`link d-flex align-items-center ${isActive ? 'active' : ''}`}
                     onClick={handleNavClick}
                   >
+                    <div className="icon-wrapper">
+                      <Image 
+                        alt={item.label} 
+                        src={item.icon} 
+                        width={30} 
+                        height={30} 
+                        priority
+                      />
+                    </div>
                     {item.label}
                   </Link>
                 </li>

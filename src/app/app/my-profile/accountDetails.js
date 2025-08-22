@@ -79,7 +79,7 @@ const AccountDetails = ({ user, onEditProfile, onEditCredentials, toggleUserRefs
             </div>
             <div className={`profileStatus ${user.isBlocked ? 'blocked' : 'active'}`}>
               <span className="statusDot"></span>
-              {user.isBlocked ? 'Account Blocked' : 'Account Active'}
+              {user.isBlocked ? 'Blocked Account' : 'Active Account'}
             </div>
           </div>
         </div>

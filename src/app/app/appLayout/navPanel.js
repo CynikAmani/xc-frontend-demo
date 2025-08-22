@@ -2,8 +2,8 @@
 // NavPanel.js remains the same
 import Links from "./navPanelLinks";
 
-const NavPanel = ({ isNavVisible }) => {
-  return <Links isNavVisible={isNavVisible} />;
+const NavPanel = ({ isNavVisible, isMobile }) => {
+  return <Links isNavVisible={isNavVisible} isMobile={isMobile} />;
 };
 
 export default NavPanel;
