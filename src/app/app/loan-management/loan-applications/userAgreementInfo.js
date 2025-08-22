@@ -54,14 +54,17 @@ class AgreementInfo extends Component {
   };
 
   checkIdImageExists = () => {
-    const { nationalIdImgName } = this.state.agreementRefs;
-    if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
-      axios.head(imageUrl)
-        .then(() => this.setState({ idImageExists: true }))
-        .catch(() => this.setState({ idImageExists: false }));
-    }
-  };
+  const { nationalIdImgName } = this.state.agreementRefs;
+  if (!nationalIdImgName) return;
+
+  const imageUrl = `${BASEURL}/${nationalIdImgName}`;
+  const img = new Image();
+  img.src = imageUrl;
+
+  img.onload = () => this.setState({ idImageExists: true });
+  img.onerror = () => this.setState({ idImageExists: false });
+};
+
 
   calculateReturnDate = (weeks) => {
     if (!weeks || isNaN(weeks)) return 'Invalid Date';

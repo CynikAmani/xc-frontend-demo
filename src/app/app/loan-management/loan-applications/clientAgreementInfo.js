@@ -38,14 +38,17 @@ class ClientAgreementInfo extends Component {
   };
 
   checkIdImageExists = () => {
-    const { nationalIdImageName } = this.state.agreementInfo;
-    if (nationalIdImageName) {
-      const imageUrl = `${BASEURL}/${nationalIdImageName}`;
-      axios.head(imageUrl)
-        .then(() => this.setState({ idImageExists: true }))
-        .catch(() => this.setState({ idImageExists: false }));
-    }
-  };
+  const { nationalIdImageName } = this.state.agreementInfo;
+  if (!nationalIdImageName) return;
+
+  const imageUrl = `${BASEURL}/${nationalIdImageName}`;
+  const img = new Image();
+  img.src = imageUrl;
+
+  img.onload = () => this.setState({ idImageExists: true });
+  img.onerror = () => this.setState({ idImageExists: false });
+};
+
 
   formatCurrency = (amount) => {
     return `MWK${Number(amount).toLocaleString('en-US', { 

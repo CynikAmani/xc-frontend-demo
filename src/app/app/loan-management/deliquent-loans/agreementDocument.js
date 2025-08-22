@@ -63,26 +63,26 @@ class AgreementInfo extends Component {
     }
   };
 
-  checkIdImageExists = (user) => {
-    const key = `${user}AgreementRefs`;
-    const { nationalIdImgName } = this.state[key];
-    if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
-      axios.head(imageUrl)
-        .then(() => {
-          if(user.includes('ad'))
-            this.setState({ adminImgExists: true });
-          else
-            this.setState({ clientImgExists: true });
-        })
-        .catch(() => {
-          if(user.includes('ad'))
-            this.setState({ adminImgExists: false });
-          else
-            this.setState({ clientImgExists: false });
-        });
-    }
+ checkIdImageExists = (user) => {
+  const key = `${user}AgreementRefs`;
+  const { nationalIdImgName } = this.state[key];
+  if (!nationalIdImgName) return;
+
+  const imageUrl = `${BASEURL}/${nationalIdImgName}`;
+  const img = new Image();
+  img.src = imageUrl;
+
+  img.onload = () => {
+    if (user.includes('ad')) this.setState({ adminImgExists: true });
+    else this.setState({ clientImgExists: true });
   };
+
+  img.onerror = () => {
+    if (user.includes('ad')) this.setState({ adminImgExists: false });
+    else this.setState({ clientImgExists: false });
+  };
+};
+
 
   calculateReturnDate = (weeks) => {
     if (!weeks || isNaN(weeks)) {

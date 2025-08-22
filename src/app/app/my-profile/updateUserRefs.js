@@ -12,7 +12,7 @@ class UpdateUserRefs extends Component {
     this.state = {
       nationalIdImgName: null,
       signatureData: null,
-      idImageExists: false,
+      idImageExists: true,
       loading: true,
       error: null,
       viewMode: 'view'
@@ -28,26 +28,13 @@ class UpdateUserRefs extends Component {
       const { data } = await axios.post('/api/getAgreementRefs');
       const { nationalIdImgName, signatureData } = data;
 
-      this.setState(
-        { nationalIdImgName, signatureData, loading: false, error: null },
-        this.checkIdImageExists
-      );
+      this.setState({ nationalIdImgName, signatureData, loading: false, error: null });
     } catch (error) {
       console.error('Error fetching agreement references', error);
       this.setState({ 
         loading: false,
         error: 'Failed to load agreement references. Please try again.'
       });
-    }
-  };
-
-  checkIdImageExists = () => {
-    const { nationalIdImgName } = this.state;
-    if (nationalIdImgName) {
-      const imageUrl = `${BASEURL}/${nationalIdImgName}`;
-      axios.head(imageUrl)
-        .then(() => this.setState({ idImageExists: true }))
-        .catch(() => this.setState({ idImageExists: false }));
     }
   };
 
@@ -71,7 +58,7 @@ class UpdateUserRefs extends Component {
 
     if (error) {
       return (
-        <div className="flex flex-col items-center text-center p-8 bg-white dark:bg-gray-900 rounded-lg shadow-md">
+        <div className="flex flex-col items-center text-center p-8 dark:bg-gray-900 rounded-lg shadow-md">
           <i className="bi bi-exclamation-triangle-fill text-red-500 dark:text-red-400 text-4xl"></i>
           <p className="mt-4 text-gray-700 dark:text-gray-200">{error}</p>
           <button 
@@ -103,7 +90,7 @@ class UpdateUserRefs extends Component {
         </div>
 
         {/* Toggle Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-8">
+        <div className="flex flex-row gap-3 mb-8">
           <button
             className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md border transition
               ${viewMode === 'view' 
@@ -124,26 +111,36 @@ class UpdateUserRefs extends Component {
           </button>
         </div>
 
+
         {/* View Section */}
         {viewMode === 'view' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 ">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* National ID Card */}
             <div className="dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-5 shadow-sm">
               <h3 className="text-lg font-medium flex items-center gap-2 text-gray-900 dark:text-gray-100">
                 <i className="bi bi-person-badge text-indigo-500 dark:text-gray-100"></i> National ID
               </h3>
-              {idImageExists ? (
-                <div className="mt-4 dark:bg-gray-500">
+              {nationalIdImgName ? (
+                <div className="mt-4 dark:bg-gray-500 rounded-md">
                   <img
                     src={`${BASEURL}/${nationalIdImgName}`}
                     alt="National ID"
                     className="w-full max-h-80 object-contain rounded-md border border-gray-200 dark:border-gray-700"
+                    onLoad={() => this.setState({ idImageExists: true })}
+                    onError={() => this.setState({ idImageExists: false })}
                   />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 mt-4 py-10 border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-900">
                   <i className="bi bi-image-alt text-3xl"></i>
                   <p className="mt-3 text-sm">No National ID uploaded</p>
+                </div>
+              )}
+
+              {!idImageExists && nationalIdImgName && (
+                <div className="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 mt-4 py-10 border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-900">
+                  <i className="bi bi-exclamation-triangle text-3xl"></i>
+                  <p className="mt-3 text-sm">Failed to load National ID image</p>
                 </div>
               )}
             </div>
@@ -154,7 +151,7 @@ class UpdateUserRefs extends Component {
                 <i className="bi bi-pen text-indigo-500 dark:text-gray-100"></i> Digital Signature
               </h3>
               {signatureData ? (
-                <div className="mt-4 bg-gray-100">
+                <div className="mt-4 bg-gray-100 rounded-md">
                   <img
                     src={signatureData}
                     alt="Signature"

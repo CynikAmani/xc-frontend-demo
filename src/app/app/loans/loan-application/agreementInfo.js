@@ -39,20 +39,21 @@ class AgreementInfo extends Component {
   };
 
   checkIdImageExists = () => {
-    const { nationalIdImageName } = this.state.agreementInfo;
-    if (nationalIdImageName) {
-      const imageUrl = `${BASEURL}/${nationalIdImageName}`;
-      axios.head(imageUrl)
-        .then(() => {
-          this.setState({ idImageExists: true, loading: false });
-        })
-        .catch(() => {
-          this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
-        });
-    } else {
-      this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
-    }
-  };
+  const { nationalIdImageName } = this.state.agreementInfo;
+
+  if (!nationalIdImageName) {
+    this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
+    return;
+  }
+
+  const imageUrl = `${BASEURL}/${nationalIdImageName}`;
+  const img = new Image();
+  img.src = imageUrl;
+
+  img.onload = () => this.setState({ idImageExists: true, loading: false });
+  img.onerror = () => this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
+};
+
 
   scrollToRefsSection = () => {
     if (this.agreementRefsSection.current) {
