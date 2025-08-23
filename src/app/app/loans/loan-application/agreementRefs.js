@@ -158,7 +158,7 @@ class AgreementRefs extends React.Component {
                 <div className="signature-controls">
                   <button
                     type="button"
-                    className="clear-signature-btn"
+                    className="bg-red-500 rounded-md hover:bg-red-600 px-2"
                     onClick={this.handleClearSignature}
                   >
                     <i className="bi bi-eraser"></i> Clear
