@@ -445,7 +445,7 @@ const LoanApplicationCard = ({
   calculateReturnAmount 
 }) => {
   return (
-    <div className="dark:bg-gray-800 rounded-xl shadow hover:shadow-lg transition-all duration-300">
+    <div className="dark:bg-gray-800 mb-8 rounded-xl shadow hover:shadow-lg transition-all duration-300">
       {/* Card Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex justify-between items-center w-full">
@@ -532,7 +532,7 @@ const LoanApplicationCard = ({
             {loan.applicantDistrict && (
               <DetailItem icon={FiHome} label="APPLICANT DISTRICT" value={loan.applicantDistrict} />
             )}
-            <div className="col-span-1 flex items-start gap-2 p-2 rounded-lg bg-gray-200/80 dark:bg-gray-700/50">
+            <div className="col-span-2 flex items-start gap-2 p-2 rounded-lg bg-gray-200/80 dark:bg-gray-700/50">
               <FiPhone className="text-indigo-500 dark:text-indigo-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block">Phone</span>
@@ -549,7 +549,7 @@ const LoanApplicationCard = ({
                 </div>
               </div>
             </div>
-            <div className="col-span-1 flex items-start gap-2 p-2 rounded-lg bg-gray-200/80 dark:bg-gray-700/50">
+            <div className="col-span-2 flex items-start gap-2 p-2 rounded-lg bg-gray-200/80 dark:bg-gray-700/50">
               <FiMail className="text-indigo-500 dark:text-indigo-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <span className="text-xs text-gray-500 dark:text-gray-400 uppercase block">Email</span>
