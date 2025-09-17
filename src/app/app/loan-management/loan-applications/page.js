@@ -527,7 +527,7 @@ const LoanApplicationCard = ({
             <FiInfo className="text-blue-500" /> Applicant Details
           </h4>
           
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid grid-cols-1 gap-3 text-sm">
             <DetailItem icon={FiMapPin} label="Location OF APPLICATION" value={loan.location} />
             {loan.applicantDistrict && (
               <DetailItem icon={FiHome} label="APPLICANT DISTRICT" value={loan.applicantDistrict} />
