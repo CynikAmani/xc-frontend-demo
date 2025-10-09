@@ -8,15 +8,15 @@ import './navbar.css';
 
 // Role-based route definitions
 const navItems = [
-  { href: '/app/dashboard', icon: '/icons/dashboard.png', label: 'Dashboard', roles: ['admin','customer'] },
-  { href: '/app/loan-management/loan-applications', icon: '/icons/loans.png', label: 'Manage Loans', roles: ['admin'] },
+  { href: '/app/dashboard', icon: '/icons/dashboard.png', label: 'Dashboard', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/loan-management/loan-applications', icon: '/icons/loans.png', label: 'Manage Loans', roles: ['admin', 'root_admin'] },
   { href: '/app/loans/my-loans', icon: '/icons/customer-loans.png', label: 'Loans', roles: ['customer'] },
   { href: '/app/payments/payment-details', icon: '/icons/payment-details.png', label: 'Payment Details', roles: ['customer'] },
-  { href: '/app/configurations/loans-and-interests', icon: '/icons/config.png', label: 'Configurations', roles: ['admin'] },
-  { href: '/app/reports', icon: '/icons/reports.png', label: 'Reports', roles: ['admin'] },
-  { href: '/app/notifications', icon: '/icons/notification.png', label: 'Notifications', roles: ['admin','customer'] },
-  { href: '/app/my-profile', icon: '/icons/profile.png', label: 'My Profile', roles: ['admin','customer'] },
-  { href: '/app/users', icon: '/icons/user-management.png', label: 'Manage Users', roles: ['admin'] },
+  { href: '/app/configurations/loans-and-interests', icon: '/icons/config.png', label: 'Configurations', roles: ['admin', 'root_admin'] },
+  { href: '/app/reports', icon: '/icons/reports.png', label: 'Reports', roles: ['root_admin'] },
+  { href: '/app/notifications', icon: '/icons/notification.png', label: 'Notifications', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/my-profile', icon: '/icons/profile.png', label: 'My Profile', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/users', icon: '/icons/user-management.png', label: 'Manage Users', roles: ['admin', 'root_admin'] },
 ];
 
 const Links = ({ isNavVisible, isMobile }) => {
@@ -34,6 +34,7 @@ const Links = ({ isNavVisible, isMobile }) => {
   const fetchUserType = useCallback(async () => {
     try {
       const { data } = await axios.get('/api/getUserType');
+      
       setUserType(data.userType || '');
     } catch (error) {
       console.error('Error fetching user type:', error);
