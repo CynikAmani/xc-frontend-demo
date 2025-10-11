@@ -181,7 +181,7 @@ class AdminDashboard extends Component {
     }
 
     return (
-      <div className="dashboard-container rounded rounded-5 w-100">
+      <div className="dashboard-container rounded rounded-5 w-100 mb-5 pb-5">
         {/* User Profile Header */}
         <div className="profile-header">
           <div className="profile-info">
