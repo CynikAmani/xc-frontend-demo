@@ -16,7 +16,10 @@ class Notifications extends Component {
       markedNotifications: [], // To store IDs of marked notifications
       unviewedNotificationIds: [], // To store IDs of unviewed notifications
       loading: true,
-       activeTab: 'new'
+      loadingMore: false,
+      activeTab: 'new',
+      hasMore: true,
+      lastId: null
     };
   }
 
@@ -35,35 +38,80 @@ class Notifications extends Component {
         });
     }
   };
-  
 
-  getUserNotifications = async () => {
+  getUserNotifications = async (loadMore = false) => {
     try {
-      const response = await axios.get('/api/getUserNotifications');
-      const notifications = response.data;
-  
-      // Extract IDs of unviewed notifications
-      const unviewedNotificationIds = notifications
+      if (loadMore) {
+        this.setState({ loadingMore: true });
+      } else {
+        this.setState({ loading: true });
+      }
+
+      const { lastId } = this.state;
+      const params = {};
+      
+      if (loadMore && lastId) {
+        params.lastId = lastId;
+      }
+
+      const response = await axios.get('/api/getUserNotifications', { params });
+      const newNotifications = response.data;
+
+      if (newNotifications.length === 0) {
+        this.setState({ hasMore: false });
+        if (loadMore) {
+          this.setState({ loadingMore: false });
+        } else {
+          this.setState({ loading: false });
+        }
+        return;
+      }
+
+      // Extract IDs of unviewed notifications from new data
+      const newUnviewedNotificationIds = newNotifications
         .filter((notification) => !notification.is_viewed)
         .map((notification) => notification.id);
-  
-      this.setState({ 
-        notifications, 
-        unviewedNotificationIds, 
-        loading: false 
+
+      this.setState((prevState) => {
+        const notifications = loadMore 
+          ? [...prevState.notifications, ...newNotifications]
+          : newNotifications;
+
+        const unviewedNotificationIds = loadMore
+          ? [...prevState.unviewedNotificationIds, ...newUnviewedNotificationIds]
+          : newUnviewedNotificationIds;
+
+        // Set lastId to the smallest ID from the new batch (since we're ordering DESC)
+        const newLastId = newNotifications[newNotifications.length - 1].id;
+
+        return {
+          notifications,
+          unviewedNotificationIds,
+          lastId: newLastId,
+          hasMore: newNotifications.length >= 20, // Assuming limit is 20
+          loading: false,
+          loadingMore: false
+        };
       });
+
     } catch (error) {
-      const statusCode = error.response.status;
+      const statusCode = error.response?.status;
       if (statusCode === 401) {
         handleRedirect('/auth/login');
-      }else{
-      console.error('Error fetching notifications:', error.message);
-      Swal.fire('Error!', 'Failed to fetch notifications. Please try again.', 'error');
-      this.setState({ loading: false });
+      } else {
+        console.error('Error fetching notifications:', error.message);
+        Swal.fire('Error!', 'Failed to fetch notifications. Please try again.', 'error');
       }
+      this.setState({ 
+        loading: false, 
+        loadingMore: false 
+      });
     }
   };
-  
+
+  handleLoadMore = () => {
+    this.getUserNotifications(true);
+  };
 
   toggleMarkNotification = (notificationId) => {
     this.setState((prevState) => {
@@ -112,9 +160,14 @@ class Notifications extends Component {
           'success'
         );
 
-        this.setState({ markedNotifications: [] });
+        this.setState({ 
+          markedNotifications: [],
+          // Reset pagination state and reload from beginning
+          lastId: null,
+          hasMore: true
+        });
 
-        this.getUserNotifications();
+        this.getUserNotifications(false);
       }
     } catch (error) {
       console.error(error);
@@ -148,7 +201,13 @@ class Notifications extends Component {
           'The notification has been deleted successfully.',
           'success'
         );
-        this.getUserNotifications();
+        
+        // Reset pagination state and reload from beginning since deletion changes the dataset
+        this.setState({ 
+          lastId: null,
+          hasMore: true
+        });
+        this.getUserNotifications(false);
       }
     } catch (error) {
       console.error(error);
@@ -220,7 +279,14 @@ class Notifications extends Component {
   }
 
   render() {
-    const { notifications, markedNotifications, loading, activeTab } = this.state;
+    const { 
+      notifications, 
+      markedNotifications, 
+      loading, 
+      loadingMore, 
+      activeTab, 
+      hasMore 
+    } = this.state;
 
     if (loading) {
       return <DollarWaveLoader />;
@@ -229,7 +295,9 @@ class Notifications extends Component {
     const newNotifications = notifications.filter((n) => !n.is_viewed);
     const viewedNotifications = notifications.filter((n) => n.is_viewed);
 
-    if (!newNotifications.length && !viewedNotifications.length) {
+    const currentTabNotifications = activeTab === 'new' ? newNotifications : viewedNotifications;
+
+    if (!notifications.length && !loading) {
       return (
         <div className="notifications-empty-state">
           <i className="bi bi-bell-slash"></i>
@@ -282,28 +350,41 @@ class Notifications extends Component {
         )}
 
         <div className="notifications-list">
-          {activeTab === 'new' && (
-            newNotifications.length > 0 ? (
-              newNotifications.map(notification => this.renderNotificationCard(notification))
-            ) : (
-              <div className="notifications-empty-tab">
-                <i className="bi bi-check-circle"></i>
-                <p>No new notifications</p>
-              </div>
-            )
-          )}
-
-          {activeTab === 'viewed' && (
-            viewedNotifications.length > 0 ? (
-              viewedNotifications.map(notification => this.renderNotificationCard(notification))
-            ) : (
-              <div className="notifications-empty-tab">
-                <i className="bi bi-check-circle"></i>
-                <p>No viewed notifications</p>
-              </div>
-            )
+          {currentTabNotifications.length > 0 ? (
+            currentTabNotifications.map(notification => this.renderNotificationCard(notification))
+          ) : (
+            <div className="notifications-empty-tab">
+              <i className="bi bi-check-circle"></i>
+              <p>No {activeTab} notifications</p>
+            </div>
           )}
         </div>
+
+        {hasMore && currentTabNotifications.length ? (
+          <div className="notifications-load-more flex justify-center mt-2">
+            <button
+              className="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+              onClick={this.handleLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? (
+                <>
+                  <i className="bi bi-arrow-repeat spin"></i> Loading...
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-plus-circle"></i> Load More
+                </>
+              )}
+            </button>
+          </div>
+        ) : null }
+
+        {loadingMore && (
+          <div className="notifications-loading-more">
+            <DollarWaveLoader />
+          </div>
+        )}
       </div>
     );
   }
