@@ -308,7 +308,7 @@ class Notifications extends Component {
     }
 
     return (
-      <div className="notifications-container">
+      <div className="notifications-container pb-5">
         <div className="notifications-tabs">
           <button
             className={`notifications-tab ${activeTab === 'new' ? 'active' : ''}`}
@@ -361,7 +361,7 @@ class Notifications extends Component {
         </div>
 
         {hasMore && currentTabNotifications.length ? (
-          <div className="notifications-load-more flex justify-center mt-2">
+          <div className="notifications-load-more flex justify-center mt-2 mb-5">
             <button
               className="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
               onClick={this.handleLoadMore}
