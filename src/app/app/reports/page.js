@@ -193,7 +193,7 @@ class Reports extends Component {
     if (loading) return <DollarWaveLoader />;
   
     return (
-      <div className="container-fluid px-4 py-4 pb-5">
+      <div className="container-fluid px-4 py-4 pb-5 mb-5">
       {/* Dashboard Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>

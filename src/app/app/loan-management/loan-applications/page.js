@@ -452,7 +452,7 @@ const LoanApplicationCard = ({
           <div className="flex items-center gap-2">
             <FiUser className="text-indigo-500 dark:text-indigo-400" />
             <span className="font-semibold text-gray-800 dark:text-gray-200">{loan.applicantName}</span>
-            {loan.discount && <FiClock className="text-amber-500" />}
+            {loan.discount ? <FiClock className="text-amber-500" /> : null}
           </div>
           <div className={`px-2 py-1 rounded-md text-xs flex items-center gap-1 ${
             loan.userSignedAgreementForm 
@@ -484,11 +484,11 @@ const LoanApplicationCard = ({
             value={
               <>
                 {loan.interestRate - loan.discount}% 
-                {loan.discount && (
+                {loan.discount ? (
                   <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded text-xs ml-1">
                     {loan.discount}% discount
                   </span>
-                )}
+                ) : null }
               </>
             } 
           />
@@ -556,7 +556,7 @@ const LoanApplicationCard = ({
                 <div className="flex flex-col items-start gap-2 mt-1">
                   <span className="font-medium text-xs">{loan.applicantEmail}</span>
                   <button 
-                    className="flex items-center block gap-1 px-1 py-0.5 rounded-full bg-blue-200 dark:bg-blue-900/80 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                    className="flex items-center gap-1 px-1 py-0.5 rounded-full bg-blue-200 dark:bg-blue-900/80 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
                     onClick={onEmail}
                   >
                     <FiMail className="text-xs" />

@@ -252,3 +252,37 @@ body {
     text-wrap: balance;
   }
 }
+
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure proper stacking context */
+.sticky {
+  position: sticky;
+}
+
+/* Dark mode enhancements */
+@media (prefers-color-scheme: dark) {
+  .dark\:bg-gray-900 {
+    background-color: #111827;
+  }
+  .dark\:bg-gray-800 {
+    background-color: #1f2937;
+  }
+  .dark\:border-gray-700 {
+    border-color: #374151;
+  }
+  .dark\:text-gray-400 {
+    color: #9ca3af;
+  }
+  .dark\:text-gray-300 {
+    color: #d1d5db;
+  }
+}

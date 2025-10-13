@@ -11,17 +11,20 @@ import {
   FiMail, FiCreditCard, FiAlertCircle, FiFilter,
   FiArrowUp, FiArrowDown
 } from 'react-icons/fi';
+import { FaDownload } from "react-icons/fa";
 
 class DisplayOverdueLoans extends Component {
   constructor(props) {
     super(props);
     this.state = {
       loans: this.props.loans,
+      onLoadMore: this.props.onLoadMore,
       searchTerm: '',
       loanDetails: {},
       showAgreementDoc: false,
       sortConfig: { key: 'endDate', direction: 'asc' },
-      isSortOpen: false
+      isSortOpen: false,
+      loading: false
     };
   }
 
@@ -275,6 +278,10 @@ class DisplayOverdueLoans extends Component {
     // Save the PDF
     doc.save(`Overdue_Loans_Report_${new Date().toISOString().slice(0,10)}.pdf`);
   };
+
+  setLoadingDone = () => {
+    this.setState({ loading: false });
+  }
 
   render() {
     const { searchTerm, loans, showAgreementDoc, loanDetails, sortConfig, isSortOpen } = this.state;
@@ -575,6 +582,27 @@ class DisplayOverdueLoans extends Component {
               </div>
             ))
           )}
+        </div>
+
+        <div className="flex justify-center my-4">
+          <button
+            onClick={() => {
+              this.state.onLoadMore(this.setLoadingDone);
+              this.setState({ loading: true });
+            }}
+            disabled={this.state.loading} // disable when processing
+            className="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700 transition w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {this.state.loading ? (
+              <svg className="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"></path>
+              </svg>
+            ) : (
+              <FaDownload className="mr-2" />
+            )}
+            {this.state.loading ? "Loading..." : "Load More"}
+          </button>
         </div>
       </div>
     );
