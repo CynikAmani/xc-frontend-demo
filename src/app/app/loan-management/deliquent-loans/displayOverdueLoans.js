@@ -325,35 +325,7 @@ class DisplayOverdueLoans extends Component {
 
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300 p-4 md:p-6">
-        {/* Header */}
-        <header className="relative mb-8 md:mb-12 py-6 md:py-8 overflow-hidden">
-          <div className="relative z-10">
-            <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 md:gap-3 mb-2">
-              <FiDollarSign className="text-indigo-600 dark:text-indigo-400 text-2xl md:text-3xl" />
-              Overdue Loans
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 max-w-2xl">
-              Track and manage all overdue loans
-            </p>
-          </div>
-          <div className="absolute top-[-80px] right-[-80px] md:top-[-100px] md:right-[-100px] w-64 h-64 md:w-80 md:h-80 rounded-full bg-gradient-radial from-indigo-300 to-transparent opacity-20 dark:opacity-10 z-0"></div>
-        </header>
 
-        {/* Stats Summary */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-6 mb-6">
-          <div className="dark:bg-gray-800 bg-gray-200/80 rounded-xl p-2 hover:shadow-lg transition-all duration-300 flex flex-col items-center">
-            <div className="text-xs uppercase tracking-wider text-gray-800 dark:text-gray-400">Overdue Loans</div>
-            <div className="text-xl md:text-xl font-bold text-indigo-600 dark:text-indigo-400 mb-2">{totalLoans}</div>
-          </div>
-          <div className="dark:bg-gray-800 bg-gray-200/80 rounded-xl p-2 hover:shadow-lg transition-all duration-300 flex flex-col items-center">
-            <div className="text-xs uppercase tracking-wider text-gray-800 dark:text-gray-400">Total Lent</div>
-            <div className="text-xl md:text-xl font-bold text-indigo-600 dark:text-indigo-400 mb-2">{formatCurrency(totalLent)}</div>
-          </div>
-          <div className="dark:bg-gray-800 bg-gray-200/80 rounded-xl p-2 hover:shadow-lg transition-all duration-300 flex flex-col items-center">
-            <div className="text-xs uppercase tracking-wider text-gray-800 dark:text-gray-400">Outstanding</div>
-            <div className="text-xl md:text-xl font-bold text-indigo-600 dark:text-indigo-400 mb-2">{formatCurrency(totalOutstanding)}</div>
-          </div>
-        </div>
 
         {/* Control Panel */}
         <div className="bg-gray-200/80 dark:bg-gray-800/80 backdrop-blur-md rounded-md p-4 md:p-6 mb-6 border-gray-200 dark:border-gray-700 transition-all duration-300 flex flex-wrap gap-4 items-center">
