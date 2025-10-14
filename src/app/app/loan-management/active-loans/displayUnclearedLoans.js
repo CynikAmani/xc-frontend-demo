@@ -337,7 +337,7 @@ class DisplayUnclearedLoans extends Component {
             <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300" />
             <input
               type="text"
-              placeholder="Search overdue loans here..."
+              placeholder="Search by Name"
               value={searchTerm}
               onChange={this.handleSearch}
               onKeyDown={this.onSearchEnterPressed}
