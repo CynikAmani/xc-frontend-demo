@@ -18,7 +18,8 @@ class DisplayOverdueLoans extends Component {
     super(props);
     this.state = {
       loans: this.props.loans,
-      onLoadMore: this.props.onLoadMore,
+      onLoadAll: this.props.onLoadAll,
+      onSearch: this.props.onSearch,
       searchTerm: '',
       loanDetails: {},
       showAgreementDoc: false,
@@ -27,6 +28,7 @@ class DisplayOverdueLoans extends Component {
       loading: false
     };
   }
+
 
   componentDidUpdate(prevProps) {
     if (prevProps.loans !== this.props.loans) {
@@ -137,7 +139,7 @@ class DisplayOverdueLoans extends Component {
             popup: 'rounded-xl'
           }
         });
-        this.props.fetchOverdueLoans();
+        this.props.onLoanRenewed();
       }
     } catch (error) {
       console.error(error);
@@ -283,6 +285,13 @@ class DisplayOverdueLoans extends Component {
     this.setState({ loading: false });
   }
 
+  onSearchEnterPressed = (e) => {
+    if (e.key === 'Enter') {
+      this.state.onSearch(e.target.value);
+    }
+  };
+
+
   render() {
     const { searchTerm, loans, showAgreementDoc, loanDetails, sortConfig, isSortOpen } = this.state;
 
@@ -348,16 +357,24 @@ class DisplayOverdueLoans extends Component {
 
         {/* Control Panel */}
         <div className="bg-gray-200/80 dark:bg-gray-800/80 backdrop-blur-md rounded-md p-4 md:p-6 mb-6 border-gray-200 dark:border-gray-700 transition-all duration-300 flex flex-wrap gap-4 items-center">
-          <div className="flex-1 min-w-[300px] relative">
+          <div className="flex flex-1 min-w-[300px] relative">
             <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300" />
             <input
               type="text"
               placeholder="Search overdue loans here..."
               value={searchTerm}
               onChange={this.handleSearch}
-              className="w-full pl-10 pr-4 py-2.5 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-300"
+              onKeyDown={this.onSearchEnterPressed}
+              className="w-full pl-10 pr-16 py-2.5 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-300"
             />
+            <button
+              onClick={() => this.state.onSearch(searchTerm)}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm"
+            >
+              Search
+            </button>
           </div>
+
 
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-gray-600 dark:text-gray-400 text-sm">Sort by:</span>
@@ -459,6 +476,28 @@ class DisplayOverdueLoans extends Component {
               <FiDollarSign className="text-5xl text-indigo-400 opacity-50 mx-auto mb-4" />
               <h3 className="text-xl font-semibold mb-2">No overdue loans found</h3>
               <p className="text-gray-600 dark:text-gray-400">Try adjusting your search criteria</p>
+
+
+              <div className="flex justify-center my-4">
+                <button
+                  onClick={() => {
+                    this.state.onLoadAll();
+                    this.setState({ loading: true });
+                  }}
+                  disabled={this.state.loading} // disable when processing
+                  className="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700 transition w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {this.state.loading ? (
+                    <svg className="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"></path>
+                    </svg>
+                  ) : (
+                    <FaDownload className="mr-2" />
+                  )}
+                  {this.state.loading ? "Loading..." : "Load All Data"}
+                </button>
+              </div>
             </div>
           ) : (
             filteredLoans.map((loan, index) => (
@@ -536,7 +575,7 @@ class DisplayOverdueLoans extends Component {
                       className="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs transition-colors"
                       onClick={() => this.props.triggerRepaymentForm(loan.loanId)}
                     >
-                      <FiDollarSign className="text-sm" /> <span>Repay</span>
+                      <FiDollarSign className="text-sm" /> <span>Repayment</span>
                     </button>
                     <button 
                       className="flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-md text-xs transition-colors"
@@ -584,26 +623,7 @@ class DisplayOverdueLoans extends Component {
           )}
         </div>
 
-        <div className="flex justify-center my-4">
-          <button
-            onClick={() => {
-              this.state.onLoadMore(this.setLoadingDone);
-              this.setState({ loading: true });
-            }}
-            disabled={this.state.loading} // disable when processing
-            className="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700 transition w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {this.state.loading ? (
-              <svg className="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z"></path>
-              </svg>
-            ) : (
-              <FaDownload className="mr-2" />
-            )}
-            {this.state.loading ? "Loading..." : "Load More"}
-          </button>
-        </div>
+        
       </div>
     );
   }
