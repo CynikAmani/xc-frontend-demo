@@ -1,87 +1,89 @@
 'use client'
 
-import { Component } from 'react';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import './navbar.css';
-
-class Links extends Component {
-
-  render() {
-    const { pathname } = this.props
-
-    return (
-      <div className='container --container container-fluid bb-thin --bg-themed --top-nav'>
-        <ul className='d-flex'>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/loans-and-interests' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/interest-rates.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/loans-and-interests' ? 'active' : ''}`} href="/app/configurations/loans-and-interests">
-              Loans & Interests
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/promotions' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/promotion.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/promotions' ? 'active' : ''}`} href="/app/configurations/promotions">
-              Promotions
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/special-offers' ? 'active' : ''}`}>
-            <div className='icon ml-1 mr-1'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/special-offers' ? 'active' : ''}`} href="/app/configurations/special-offers">
-              Special Offers
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`}>
-            <div className='icon ml-1 mr-1'><Image alt='icon' src='/icons/payment-details.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/payment-details' ? 'active' : ''}`} href="/app/configurations/payment-details">
-              Payment Details
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/feedbacks' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/system-config.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/feedbacks' ? 'active' : ''}`} href="/app/configurations/feedbacks">
-              Feedbacks 
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/system' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/system-config.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/system' ? 'active' : ''}`} href="/app/configurations/system">
-              System 
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/about' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/info.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/about' ? 'active' : ''}`} href="/app/configurations/about">
-              About 
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/adverts' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/advert.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/adverts' ? 'active' : ''}`} href="/app/configurations/adverts">
-              Adverts 
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/message-management' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/sms.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/message-management' ? 'active' : ''}`} href="/app/configurations/message-management">
-              Manage Messages
-            </Link>
-          </li>
-          <li className={`nav-option p-sides-4 border mb-2 mt-2 mr-3 ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`}>
-            <div className='icon ml-1'><Image alt='icon' src='/icons/terms-and-conditions.png' width={500} height={300}/></div>
-            <Link className={`link ${pathname === '/app/configurations/terms-and-conditions' ? 'active' : ''}`} href="/app/configurations/terms-and-conditions">
-              Terms & Conditions
-            </Link>
-          </li>
-        </ul>
-      </div>
-    )
-  }
-}
+import { useState } from 'react';
+import { 
+  FaPercentage, FaGift, FaMoneyCheckAlt, FaCreditCard, FaCommentDots, 
+  FaCogs, FaInfoCircle, FaBullhorn, FaEnvelope, FaFileContract, FaBars 
+} from 'react-icons/fa';
 
 export default function Navbar() {
-  const pathname = usePathname()
-  return <Links pathname={pathname} />
-}
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navItems = [
+    { href: '/app/configurations/loans-and-interests', label: 'Loans & Interests', icon: FaPercentage },
+    { href: '/app/configurations/promotions', label: 'Promotions', icon: FaGift },
+    { href: '/app/configurations/special-offers', label: 'Special Offers', icon: FaMoneyCheckAlt },
+    { href: '/app/configurations/payment-details', label: 'Payment Details', icon: FaCreditCard },
+    { href: '/app/configurations/feedbacks', label: 'Feedbacks', icon: FaCommentDots },
+    { href: '/app/configurations/system', label: 'System', icon: FaCogs },
+    { href: '/app/configurations/about', label: 'About', icon: FaInfoCircle },
+    { href: '/app/configurations/adverts', label: 'Adverts', icon: FaBullhorn },
+    { href: '/app/configurations/message-management', label: 'Manage Messages', icon: FaEnvelope },
+    { href: '/app/configurations/terms-and-conditions', label: 'Terms & Conditions', icon: FaFileContract }
+  ];
+
+  const activeStyle = 'border-b-4 border-blue-500 text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 font-semibold';
+
+  const defaultStyle = 'border-b-1 bb-thin --bg-themed dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700';
+
+  return (
+    <div className="w-full dark:bg-gray-800 border-b border-gray-200 dark:border-gray-900 sticky top-0 z-50">
+      
+      {/* Mobile Hamburger */}
+      <div className="flex justify-between items-center px-4 py-2 md:hidden">
+        <span className="font-bold text-lg text-gray-800 dark:text-gray-100">Menu</span>
+        <button onClick={() => setMobileOpen(!mobileOpen)} className="text-gray-800 dark:text-gray-100">
+          <FaBars size={24} />
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div className="flex flex-col md:hidden bb-thin text-lg text-gray-800 dark:text-gray-100 rounded-lg px-1 shadow-md">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center px-4 py-3 transition-colors duration-200 whitespace-nowrap ${
+                  isActive ? activeStyle : defaultStyle
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                <Icon className={`w-5 h-5 mr-2 ${isActive ? 'opacity-100' : 'opacity-70'}`} />
+                <span className="font-medium text-sm">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Desktop Menu */}
+      <div className="hidden md:flex overflow-x-auto scrollbar-hide px-4">
+        <div className="flex min-w-max">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center px-4 py-3 transition-colors duration-200 whitespace-nowrap ${
+                  isActive ? activeStyle : defaultStyle
+                }`}
+              >
+                <Icon className={`w-5 h-5 mr-2 ${isActive ? 'opacity-100' : 'opacity-70'}`} />
+                <span className="font-medium text-sm">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
