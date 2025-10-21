@@ -145,12 +145,6 @@ class LoanApplicationForm extends Component {
         return;
     }
 
-    if (parseFloat(loanAmount) > 1000000) {
-      Swal.fire('Policy Violation Error', 'Loan amount must be at most MWK 1,000,000.00, only eligible customers can borrow more', 'error');
-      this.setState({ isLoading: false });
-      return;
-  }
-
   const {offerId, discount} = this.props;
 
     const payload = {
