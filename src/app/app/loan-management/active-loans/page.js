@@ -22,7 +22,8 @@ class ActiveLoans extends Component {
       reminderPayload: null,
       loans: [],
       loading: false,
-      searchTerm: ''
+      searchTerm: '',
+      fetchDataReqIssued: false
     };
   }
 
@@ -57,7 +58,8 @@ class ActiveLoans extends Component {
 
       this.setState({ 
         loans: response.data,
-        loading: false 
+        loading: false,
+        fetchDataReqIssued: true,
       });
 
     } catch (error) {
@@ -106,7 +108,8 @@ class ActiveLoans extends Component {
       reminderPayload,
       loans,
       loading,
-      searchTerm
+      searchTerm,
+      
     } = this.state;
 
     if (loading) {
@@ -148,6 +151,7 @@ class ActiveLoans extends Component {
             onSearch={this.handleSearch}
             onLoadAll={this.handleLoadAll}
             onLoanRenewed={this.onLoanRenewed}
+            fetchDataReqIssued={this.state.fetchDataReqIssued}
           />
         )}
       </div>

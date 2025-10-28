@@ -3,7 +3,6 @@ import axios from 'axios';
 import Swal from 'sweetalert2';
 import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
-import jsPDF from 'jspdf';
 import AgreementInfo from './agreementDocument';
 import { 
   FiDollarSign, FiClock, FiCalendar, FiUser, FiFileText, 
@@ -13,6 +12,9 @@ import {
   FiArrowUp, FiArrowDown, FiX
 } from 'react-icons/fi';
 import { FaDownload } from "react-icons/fa";
+import LoanRecordsHint from './noData';
+import { generatePDF} from './pdfGenerator';
+
 
 
 class DisplayUnclearedLoans extends Component {
@@ -22,12 +24,13 @@ class DisplayUnclearedLoans extends Component {
       loans: this.props.loans,
       onLoadAll: this.props.onLoadAll,
       onSearch: this.props.onSearch,
+      fetchDataReqIssued: this.props.fetchDataReqIssued,
       searchTerm: '',
       loanDetails: {},
       showAgreementDoc: false,
       sortConfig: { key: 'endDate', direction: 'asc' },
       isSortOpen: false,
-      loading: false
+      loading: false, 
     };
   }
 
@@ -157,134 +160,6 @@ class DisplayUnclearedLoans extends Component {
     }
   };
 
-  generatePDF = () => {
-    const { loans } = this.state;
-    const doc = new jsPDF();
-    
-    // Set document properties
-    doc.setProperties({
-      title: 'Active Loans Report',
-      subject: 'Loan Management System Report',
-      author: 'Loan Management System',
-      keywords: 'loans, report, financial',
-      creator: 'Loan Management System'
-    });
-
-    // Add header with logo and title
-    doc.setFontSize(20);
-    doc.setTextColor(40, 53, 147); // Dark blue
-    doc.setFont(undefined, 'bold');
-    doc.text('ACTIVE LOANS REPORT', 105, 20, { align: 'center' });
-    
-    // Add generation info
-    doc.setFontSize(10);
-    doc.setTextColor(100, 100, 100); // Gray
-    doc.text(`Generated on: ${formatDate(new Date().toLocaleString())}`, 14, 30);
-    doc.text(`Total Loans: ${loans.length}`, 180, 30, { align: 'right' });
-
-    // Set initial position
-    let yOffset = 40;
-    const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
-    const cardWidth = pageWidth - 28;
-    const cardHeight = 50; // More compact cards
-    const cardPadding = 8;
-
-    // Add summary statistics
-    const totalAmount = loans.reduce((sum, loan) => sum + loan.loanAmount, 0);
-    const totalBalance = loans.reduce((sum, loan) => sum + loan.balance, 0);
-    
-    doc.setFontSize(11);
-    doc.setTextColor(40, 53, 147);
-    doc.text('Summary Statistics:', 14, yOffset);
-    yOffset += 7;
-    
-    doc.setFontSize(10);
-    doc.setTextColor(0, 0, 0);
-    doc.text(`Total Loan Amount: ${formatCurrency(totalAmount)}`, 20, yOffset);
-    doc.text(`Total Outstanding: ${formatCurrency(totalBalance)}`, 100, yOffset);
-    yOffset += 15;
-
-    // Loan cards
-    loans.forEach((loan, index) => {
-      // Add new page if needed
-      if (yOffset + cardHeight > pageHeight - 20) {
-        doc.addPage();
-        yOffset = 20;
-        
-        // Add header on new pages
-        doc.setFontSize(12);
-        doc.setTextColor(100, 100, 100);
-        doc.text('Active Loans Report (continued)', 105, 15, { align: 'center' });
-        doc.text(`Page ${doc.internal.getNumberOfPages()}`, 195, 15, { align: 'right' });
-        yOffset = 25;
-      }
-
-      // Card styling
-      doc.setDrawColor(200, 200, 200); // Light gray border
-      doc.setFillColor(245, 245, 245); // Light gray background
-      doc.roundedRect(14, yOffset, cardWidth, cardHeight, 3, 3, 'FD'); // Filled rounded rectangle
-      
-      // Set text styles for headers
-      doc.setFontSize(11);
-      doc.setTextColor(40, 53, 147); // Dark blue
-      doc.setFont(undefined, 'bold');
-      
-      // Customer name and loan ID (top row)
-      doc.text(loan.customerName, 20, yOffset + 8);
-      doc.text(`ID: ${loan.loanId}`, 180, yOffset + 8, { align: 'right' });
-      
-      // Main content (2 columns)
-      const col1 = 20;
-      const col2 = 100;
-      const lineHeight = 7;
-      let contentY = yOffset + 18;
-      
-      // Reset text style for content
-      doc.setFontSize(9);
-      doc.setTextColor(0, 0, 0);
-      doc.setFont(undefined, 'normal');
-      
-      // Column 1
-      doc.text(`Username: ${loan.customerId}`, col1, contentY);
-      doc.text(`Amount: ${formatCurrency(loan.loanAmount)}`, col1, contentY + lineHeight);
-      doc.text(`Paid: ${formatCurrency(loan.amountPaid)}`, col1, contentY + lineHeight * 2);
-      
-      // Column 2
-      doc.text(`Type: ${loan.loanTypeName}`, col2, contentY);
-      doc.text(`Duration: ${loan.numWeeks} weeks`, col2, contentY + lineHeight);
-      doc.text(`Interest: ${loan.interestRate}%`, col2, contentY + lineHeight * 2);
-      
-      // Bottom row (full width)
-      contentY = yOffset + cardHeight - 8;
-      doc.text(`Start: ${formatDate(loan.startDate)}`, col1, contentY);
-      doc.text(`End: ${formatDate(loan.endDate)}`, col1 + 60, contentY);
-      
-      // Status indicator
-      const statusColor = loan.status.toLowerCase() === 'active' ? [198, 40, 40] : [46, 125, 50];
-      doc.setTextColor(...statusColor);
-      doc.text(`Status: ${loan.status}`, 180, contentY, { align: 'right' });
-      
-      // Reset color for next card
-      doc.setTextColor(0, 0, 0);
-      
-      yOffset += cardHeight + cardPadding;
-    });
-
-    // Add footer to each page
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setFontSize(8);
-      doc.setTextColor(100, 100, 100);
-      doc.text('Confidential - Xander Creditors', 105, 287, { align: 'center' });
-      doc.text(`Page ${i} of ${pageCount}`, 195, 287, { align: 'right' });
-    }
-
-    // Save the PDF
-    doc.save(`Active_Loans_Report_${new Date().toISOString().slice(0,10)}.pdf`);
-  };
-
 
   setLoadingDone = () => {
     this.setState({ loading: false });
@@ -292,13 +167,13 @@ class DisplayUnclearedLoans extends Component {
 
 
   onSearchEnterPressed = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && this.state.searchTerm.trim() !== '') {
       this.state.onSearch(e.target.value);
     }
   };
 
   render() {
-    const { searchTerm, loans, showAgreementDoc, loanDetails, sortConfig, isSortOpen } = this.state;
+    const { searchTerm, loans, showAgreementDoc, loanDetails, sortConfig, isSortOpen, fetchDataReqIssued } = this.state;
 
     const filteredLoans = loans
       .filter(loan => {
@@ -344,7 +219,12 @@ class DisplayUnclearedLoans extends Component {
               className="w-full pl-10 pr-16 py-2.5 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-300"
             />
             <button
-              onClick={() => this.state.onSearch(searchTerm)}
+              onClick={() => {
+                if(searchTerm.trim() !== ''){
+                this.state.onSearch(searchTerm)
+                }
+              }
+              }
               className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm"
             >
               Search
@@ -437,7 +317,7 @@ class DisplayUnclearedLoans extends Component {
 
           <button 
             className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors duration-300"
-            onClick={this.generatePDF}
+            onClick={ () => generatePDF(filteredLoans)}
           >
             <FiDownload className="text-lg" />
             <span>Export PDF</span>
@@ -450,9 +330,7 @@ class DisplayUnclearedLoans extends Component {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
           {filteredLoans.length === 0 ? (
             <div className="col-span-full  dark:bg-gray-800/80 backdrop-blur-md rounded-xl shadow-lg p-8 text-center">
-              <FiDollarSign className="text-5xl text-indigo-400 opacity-50 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No active loans found</h3>
-              <p className="text-gray-600 dark:text-gray-400">Try adjusting your search criteria</p>
+              <LoanRecordsHint fetchDataReqIssued={fetchDataReqIssued} />
 
               <div className="flex justify-center my-4">
                 <button
