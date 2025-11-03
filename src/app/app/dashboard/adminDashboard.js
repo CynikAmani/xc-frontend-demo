@@ -180,6 +180,26 @@ class AdminDashboard extends Component {
       return <GetDistrict onSuccess={this.isDistrictSet}/>
     }
 
+
+    if(showInsights) {
+  return (
+    <div className="w-full insights-section p-0 relative">
+      {/* Sticky Close Button */}
+      <button
+        onClick={this.toggleInsights} 
+        className="fixed top-16 right-6 bg-red-500 hover:bg-red-600 text-white rounded-md w-10 h-10 flex items-center justify-center shadow-lg z-50 text-lg font-bold"
+        title="Close Insights"
+      >
+        X
+      </button>
+  
+      <InsightsBarCharts />
+      <DashAnalysis />
+    </div>
+  )
+}
+
+
     return (
       <div className="dashboard-container rounded rounded-5 w-100 mb-5 pb-5">
         {/* User Profile Header */}
@@ -329,13 +349,6 @@ class AdminDashboard extends Component {
           </button>
         </div>
 
-        {/* Insights Section */}
-        {showInsights && (
-          <div className="insights-section p-0">
-            <InsightsBarCharts />
-            <DashAnalysis />
-          </div>
-        )}
 
         {/* Stats Section */}
         <div className="stats-section">

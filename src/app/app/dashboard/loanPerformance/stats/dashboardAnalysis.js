@@ -6,6 +6,35 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 
+// Collapsible Section Component - Preserving original styling
+const CollapsibleSection = ({ title, children, defaultOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  return (
+    <section style={{ marginBottom: '30px' }}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="btn btn-outline-primary"
+        style={{ 
+          marginBottom: '10px',
+          width: '100%',
+          textAlign: 'left'
+        }}
+      >
+        <span style={{ marginRight: '10px' }}>
+          {isOpen ? '▼' : '►'}
+        </span>
+        {title}
+      </button>
+      {isOpen && (
+        <div>
+          {children}
+        </div>
+      )}
+    </section>
+  );
+};
+
 const DashAnalysis = () => {
   const [loading, setLoading] = useState(true);
   const [genderData, setGenderData] = useState(null);
@@ -15,7 +44,7 @@ const DashAnalysis = () => {
 
   // Check for dark mode preference
   useEffect(() => {
-    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)'); // <-- This line
+    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)'); 
     setIsDarkMode(darkModeMediaQuery.matches);
     
     const handler = (e) => setIsDarkMode(e.matches);
@@ -136,239 +165,227 @@ const DashAnalysis = () => {
   return (
     <div className="container-fluid p-0 m-0 mt-5" style={{ color: textColor }}>
       
-      {/* Gender Analysis */}
-      <div className="card mb-4 border-none rounded-2" style={{ 
-        backgroundColor: cardBg
-      }}>
-        <div className="card-header mb-0" style={{ 
-          backgroundColor: isDarkMode ? '#1e293b' : '#f8f9fa',
-          borderBottomColor: borderColor,
-          color: textColor,
-          borderBottom: '.5px solid rgba(193, 202, 222, 0.25)'
+      {/* Gender Analysis Section */}
+      <CollapsibleSection title="Customer Gender Distribution" defaultOpen={false}>
+        <div className="card mb-4 border-none rounded-2" style={{ 
+          backgroundColor: cardBg
         }}>
-          <h2 className="h5 mb-0 ">Customer Gender Distribution</h2>
-        </div>
-        <div className="card-body">
-          {genderData ? (
-            <div className="row p-0 m-0">
-              <div className="col-md-6 mb-4 mb-md-0 rounded-2" style={{ border: '1px solid rgba(255, 255, 255, 0.2)' }}>
-                <div style={{ height: '300px' }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={genderData.breakdown}
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={80}
-                        innerRadius={60}
-                        paddingAngle={2}
-                        dataKey="count"
-                      >
-                        {genderData.breakdown.map((entry, index) => (
-                          <Cell 
-                            key={`cell-${index}`} 
-                            fill={COLORS[index % COLORS.length]} 
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip content={<GenderTooltip />} />
-                      <Legend 
-                        layout="vertical" 
-                        verticalAlign="middle" 
-                        align="right"
-                        wrapperStyle={{ color: textColor }}
-                        formatter={(value, entry) => {
-                          // entry.payload contains the original data object for this legend item
-                          return <span style={{ color: textColor }}>{entry.payload.gender}</span>;
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-              <div className="col-md-6">
-                <div className="d-flex flex-column h-100 justify-content-center">
-                  <div className="mb-4">
-                    <h3 className="h6" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Summary</h3>
-                    <div className="d-flex align-items-center">
-                      <div className="p-3 rounded me-3" style={{ 
-                        backgroundColor: isDarkMode ? 'rgba(58, 134, 255, 0.1)' : 'rgba(13, 110, 253, 0.1)'
-                      }}>
-                        <i className="bi bi-people-fill" style={{
-                          color: isDarkMode ? '#3a86ff' : '#0d6efd',
-                          fontSize: '1.5rem'
-                        }}></i>
-                      </div>
-                      <div>
-                        <p className="mb-0 h5" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Total Customers</p>
-                        <h4 className="mb-0" style={{ color: isDarkMode ? 'whitesmoke' : '#6c757d' }}>{genderData.summary.count.toLocaleString()}</h4>
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className="h6 mb-3" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Gender Breakdown</h3>
-                    <div className="table-responsive">
-                      <table className={`table ${isDarkMode ? 'table-dark' : ''}`}>
-                        <thead>
-                          <tr>
-                            <th>Gender</th>
-                            <th className="text-end">Customers</th>
-                            <th className="text-end">Percentage</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {genderData.breakdown.map((item, index) => (
-                            <tr key={item.gender}>
-                              <td>
-                                <span 
-                                  className="rounded-circle me-2 d-inline-block"
-                                  style={{
-                                    width: '10px',
-                                    height: '10px',
-                                    backgroundColor: COLORS[index % COLORS.length]
-                                  }}
-                                />
-                                {item.gender}
-                              </td>
-                              <td className="text-end">{item.count.toLocaleString()}</td>
-                              <td className="text-end">{item.percentage}%</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                        <tfoot>
-                          <tr>
-                            <th>Total</th>
-                            <th className="text-end">{genderData.summary.count.toLocaleString()}</th>
-                            <th className="text-end">100%</th>
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-4" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>
-              No gender data available
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* District Distribution */}
-      <div className="card mb-4 rounded-2 border-none mt-5" style={{ 
-        backgroundColor: cardBg
-      }}>
-        <div className="card-header mb-0" style={{ 
-          backgroundColor: isDarkMode ? '#1e293b' : '#f8f9fa',
-          borderBottomColor: borderColor,
-          color: textColor,
-          borderBottom: '.5px solid rgba(193, 202, 222, 0.25)'
-        }}>
-          <h2 className="h5 mb-0">Customer Distribution by District</h2>
-        </div>
-        <div className="card-body">
-          {districtData ? (
-            <div className="row">
-              <div className="col-lg-6 mb-4 mb-lg-0 rounded-2" style={{ border: '1px solid rgba(255, 255, 255, 0.2)' }}>
-                <div style={{ height: '300px' }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={districtData.topDistricts}
-                      layout="vertical"
-                      margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
-                    >
-                      <CartesianGrid 
-                        strokeDasharray="3 3" 
-                        stroke={gridColor} 
-                        horizontal={false}
-                      />
-                      <XAxis 
-                        type="number" 
-                        stroke={textColor}
-                        tickFormatter={(value) => value.toLocaleString()}
-                      />
-                      <YAxis 
-                        dataKey="district" 
-                        type="category" 
-                        width={120}
-                        stroke={textColor}
-                        tickFormatter={value => value || 'Unknown'}
-                      />
-                      <Tooltip 
-                        content={<DistrictTooltip />}
-                        cursor={{ fill: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' }}
-                      />
-                      <Bar 
-                        dataKey="user_count" 
-                        name="Users"
-                        radius={[0, 4, 4, 0]}
-                      >
-                        {districtData.topDistricts.map((entry, index) => (
-                          <Cell 
-                            key={`cell-${index}`} 
-                            fill={COLORS[index % COLORS.length]} 
-                          />
-                        ))}
-                        <LabelList 
-                          dataKey="user_count" 
-                          position="right" 
-                          formatter={(value) => value.toLocaleString()}
-                          fill={textColor}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="table-responsive">
-                  <table className={`table ${isDarkMode ? 'table-dark' : ''}`}>
-                    <thead>
-                      <tr>
-                        <th>District</th>
-                        <th className="text-end">Users</th>
-                        <th className="text-end">Percentage</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {districtData.topDistricts.map((district, index) => (
-                        <tr key={index}>
-                          <td>
-                            <span 
-                              className="rounded-circle me-2 d-inline-block"
-                              style={{
-                                width: '10px',
-                                height: '10px',
-                                backgroundColor: COLORS[index % COLORS.length]
-                              }}
+          <div className="card-body">
+            {genderData ? (
+              <div className="row p-0 m-0">
+                <div className="col-md-6 mb-4 mb-md-0 rounded-2" style={{ border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+                  <div style={{ height: '300px' }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={genderData.breakdown}
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={80}
+                          innerRadius={60}
+                          paddingAngle={2}
+                          dataKey="count"
+                        >
+                          {genderData.breakdown.map((entry, index) => (
+                            <Cell 
+                              key={`cell-${index}`} 
+                              fill={COLORS[index % COLORS.length]} 
                             />
-                            {district.district || 'Unknown'}
-                          </td>
-                          <td className="text-end">{district.user_count?.toLocaleString()}</td>
-                          <td className="text-end">{district.percentage}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <th>Total Users</th>
-                        <th className="text-end">{districtData.totalUsers.toLocaleString()}</th>
-                        <th className="text-end">100%</th>
-                      </tr>
-                    </tfoot>
-                  </table>
+                          ))}
+                        </Pie>
+                        <Tooltip content={<GenderTooltip />} />
+                        <Legend 
+                          layout="vertical" 
+                          verticalAlign="middle" 
+                          align="right"
+                          wrapperStyle={{ color: textColor }}
+                          formatter={(value, entry) => {
+                            // entry.payload contains the original data object for this legend item
+                            return <span style={{ color: textColor }}>{entry.payload.gender}</span>;
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="col-md-6">
+                  <div className="d-flex flex-column h-100 justify-content-center">
+                    <div className="mb-4">
+                      <h3 className="h6" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Summary</h3>
+                      <div className="d-flex align-items-center">
+                        <div className="p-3 rounded me-3" style={{ 
+                          backgroundColor: isDarkMode ? 'rgba(58, 134, 255, 0.1)' : 'rgba(13, 110, 253, 0.1)'
+                        }}>
+                          <i className="bi bi-people-fill" style={{
+                            color: isDarkMode ? '#3a86ff' : '#0d6efd',
+                            fontSize: '1.5rem'
+                          }}></i>
+                        </div>
+                        <div>
+                          <p className="mb-0 h5" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Total Customers</p>
+                          <h4 className="mb-0" style={{ color: isDarkMode ? 'whitesmoke' : '#6c757d' }}>{genderData.summary.count.toLocaleString()}</h4>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="h6 mb-3" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Gender Breakdown</h3>
+                      <div className="table-responsive">
+                        <table className={`table ${isDarkMode ? 'table-dark' : ''}`}>
+                          <thead>
+                            <tr>
+                              <th>Gender</th>
+                              <th className="text-end">Customers</th>
+                              <th className="text-end">Percentage</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {genderData.breakdown.map((item, index) => (
+                              <tr key={item.gender}>
+                                <td>
+                                  <span 
+                                    className="rounded-circle me-2 d-inline-block"
+                                    style={{
+                                      width: '10px',
+                                      height: '10px',
+                                      backgroundColor: COLORS[index % COLORS.length]
+                                    }}
+                                  />
+                                  {item.gender}
+                                </td>
+                                <td className="text-end">{item.count.toLocaleString()}</td>
+                                <td className="text-end">{item.percentage}%</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot>
+                            <tr>
+                              <th>Total</th>
+                              <th className="text-end">{genderData.summary.count.toLocaleString()}</th>
+                              <th className="text-end">100%</th>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="text-center py-4" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>
-              No district data available
-            </div>
-          )}
+            ) : (
+              <div className="text-center py-4" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>
+                No gender data available
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </CollapsibleSection>
+
+      {/* District Distribution Section */}
+      <CollapsibleSection title="Customer Distribution by District">
+        <div className="card mb-4 rounded-2 border-none" style={{ 
+          backgroundColor: cardBg
+        }}>
+          <div className="card-body">
+            {districtData ? (
+              <div className="row">
+                <div className="col-lg-6 mb-4 mb-lg-0 rounded-2" style={{ border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+                  <div style={{ height: '300px' }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={districtData.topDistricts}
+                        layout="vertical"
+                        margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
+                      >
+                        <CartesianGrid 
+                          strokeDasharray="3 3" 
+                          stroke={gridColor} 
+                          horizontal={false}
+                        />
+                        <XAxis 
+                          type="number" 
+                          stroke={textColor}
+                          tickFormatter={(value) => value.toLocaleString()}
+                        />
+                        <YAxis 
+                          dataKey="district" 
+                          type="category" 
+                          width={120}
+                          stroke={textColor}
+                          tickFormatter={value => value || 'Unknown'}
+                        />
+                        <Tooltip 
+                          content={<DistrictTooltip />}
+                          cursor={{ fill: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' }}
+                        />
+                        <Bar 
+                          dataKey="user_count" 
+                          name="Users"
+                          radius={[0, 4, 4, 0]}
+                        >
+                          {districtData.topDistricts.map((entry, index) => (
+                            <Cell 
+                              key={`cell-${index}`} 
+                              fill={COLORS[index % COLORS.length]} 
+                            />
+                          ))}
+                          <LabelList 
+                            dataKey="user_count" 
+                            position="right" 
+                            formatter={(value) => value.toLocaleString()}
+                            fill={textColor}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="table-responsive">
+                    <table className={`table ${isDarkMode ? 'table-dark' : ''}`}>
+                      <thead>
+                        <tr>
+                          <th>District</th>
+                          <th className="text-end">Users</th>
+                          <th className="text-end">Percentage</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {districtData.topDistricts.map((district, index) => (
+                          <tr key={index}>
+                            <td>
+                              <span 
+                                className="rounded-circle me-2 d-inline-block"
+                                style={{
+                                  width: '10px',
+                                  height: '10px',
+                                  backgroundColor: COLORS[index % COLORS.length]
+                                }}
+                              />
+                              {district.district || 'Unknown'}
+                            </td>
+                            <td className="text-end">{district.user_count?.toLocaleString()}</td>
+                            <td className="text-end">{district.percentage}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th>Total Users</th>
+                          <th className="text-end">{districtData.totalUsers.toLocaleString()}</th>
+                          <th className="text-end">100%</th>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-4" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>
+                No district data available
+              </div>
+            )}
+          </div>
+        </div>
+      </CollapsibleSection>
 
       {/* Custom styles for mobile devices */}
       <style jsx>{`

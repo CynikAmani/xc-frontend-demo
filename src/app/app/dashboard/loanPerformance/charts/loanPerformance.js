@@ -29,6 +29,181 @@ ChartJS.register(
   ChartDataLabels
 );
 
+// New ProfitChart component with its own state
+const ProfitChart = ({ isDarkMode, windowWidth }) => {
+  const [profitData, setProfitData] = useState(null);
+  const [selectedProfitYear, setSelectedProfitYear] = useState(new Date().getFullYear());
+  const [loading, setLoading] = useState(false);
+
+  // Generate years from 2024 to current year
+  const currentYear = new Date().getFullYear();
+  const profitYears = Array.from({ length: currentYear - 2024 + 1 }, (_, i) => {
+    const year = 2024 + i;
+    return { id: year, label: year.toString() };
+  });
+
+  const handleProfitYearChange = (year) => {
+    setSelectedProfitYear(Number(year));
+  };
+
+  const fetchProfits = async (year = null) => {
+    try {
+      setLoading(true);
+      const response = await axios.post('/api/getMonthlyProfits', { year });
+      setProfitData(response.data.profits || []);
+    } catch (error) {
+      console.error('Error fetching profits:', error);
+      setProfitData([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Pass null/undefined if no year selected to use backend default (current year)
+    fetchProfits(selectedProfitYear);
+  }, [selectedProfitYear]);
+
+  const formatLargeNumber = (value) => {
+    if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + 'B';
+    if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + 'M';
+    if (value >= 1_000) return (value / 1_000).toFixed(1) + 'K';
+    return value.toString();
+  };
+
+  const primaryColor = '#0b5ed7';
+
+  const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false, label = 'Value') => ({
+    labels: data?.map((entry) => formatFn(entry[xKey])) || [],
+    datasets: [
+      {
+        type: 'bar',
+        label,
+        data: data?.map((entry) => entry[yKey]) || [],
+        backgroundColor: primaryColor,
+        borderColor: primaryColor,
+        borderWidth: 1,
+        datalabels: {
+          display: true,
+          color: isDarkMode ? '#fff' : '#000',
+          anchor: 'end',
+          align: 'end',
+          font: { size: windowWidth < 768 ? 8 : 10 },
+          formatter: (value) => (isCurrency ? formatLargeNumber(value) : value),
+        },
+      },
+      {
+        type: 'line',
+        label: `${label} Trend`,
+        data: data?.map((entry) => entry[yKey]) || [],
+        borderColor: '#f39c12',
+        borderWidth: 2,
+        fill: false,
+        tension: 0.4,
+        pointBackgroundColor: '#f39c12',
+        pointBorderColor: '#f39c12',
+        datalabels: { display: false },
+      },
+    ],
+  });
+
+  const getChartOptions = (isCurrency = false) => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        ticks: {
+          color: isDarkMode ? '#fff' : '#000',
+          font: { size: windowWidth < 768 ? 10 : 12 },
+        },
+        grid: { color: isDarkMode ? '#444' : '#ccc' },
+      },
+      y: {
+        ticks: {
+          color: isDarkMode ? '#fff' : '#000',
+          callback: (value) => (isCurrency ? formatLargeNumber(value) : value),
+        },
+        grid: { color: isDarkMode ? '#444' : '#ccc' },
+      },
+    },
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { color: isDarkMode ? '#fff' : '#000', boxWidth: 12 },
+      },
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            let label = context.dataset.label || '';
+            label += label ? ': ' : '';
+            return isCurrency
+              ? new Intl.NumberFormat('en-US', {
+                  style: 'currency',
+                  currency: 'USD',
+                  maximumFractionDigits: 0,
+                }).format(context.raw)
+              : context.raw;
+          },
+        },
+      },
+    },
+  });
+
+  return (
+    <div>
+      <h2 className="h5">Monthly Cleared Loan Profits - {selectedProfitYear}</h2>
+      <DropdownMenu 
+        options={profitYears} 
+        onSelect={handleProfitYearChange} 
+        value={selectedProfitYear} 
+      />
+      <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+            <BeatLoader color="#0b5ed7" loading={loading} size={15} />
+          </div>
+        ) : profitData && profitData.length > 0 ? (
+          <Bar
+            data={prepareChartData(profitData, 'month', 'total_profit', (m) => m, true, 'Profit')}
+            options={getChartOptions(true)}
+          />
+        ) : (
+          <p>No profit data available for this year</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Collapsible Section Component - Keeping original colors
+const CollapsibleSection = ({ title, children, defaultOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  return (
+    <section style={{ marginBottom: '30px' }}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="btn btn-outline-primary"
+        style={{ 
+          marginBottom: '10px',
+          width: '100%',
+          textAlign: 'left'
+        }}
+      >
+        <span style={{ marginRight: '10px' }}>
+          {isOpen ? '▼' : '►'}
+        </span>
+        {title}
+      </button>
+      {isOpen && (
+        <div>
+          {children}
+        </div>
+      )}
+    </section>
+  );
+};
+
 const BarCharts = () => {
   const [monthlyData, setMonthlyData] = useState(null);
   const [annualData, setAnnualData] = useState(null);
@@ -42,66 +217,42 @@ const BarCharts = () => {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
   const months = [
-    { id: 1, label: 'January' },
-    { id: 2, label: 'February' },
-    { id: 3, label: 'March' },
-    { id: 4, label: 'April' },
-    { id: 5, label: 'May' },
-    { id: 6, label: 'June' },
-    { id: 7, label: 'July' },
-    { id: 8, label: 'August' },
-    { id: 9, label: 'September' },
-    { id: 10, label: 'October' },
-    { id: 11, label: 'November' },
-    { id: 12, label: 'December' },
+    { id: 1, label: 'January' }, { id: 2, label: 'February' },
+    { id: 3, label: 'March' }, { id: 4, label: 'April' },
+    { id: 5, label: 'May' }, { id: 6, label: 'June' },
+    { id: 7, label: 'July' }, { id: 8, label: 'August' },
+    { id: 9, label: 'September' }, { id: 10, label: 'October' },
+    { id: 11, label: 'November' }, { id: 12, label: 'December' },
   ];
 
   const onFocusMonth = months.find(m => m.id === selectedMonth)?.label || '';
-
   const years = Array.from({ length: 10 }, (_, i) => {
     const year = new Date().getFullYear() - i;
     return { id: year, label: year.toString() };
   });
-
   const onFocusYear = years.find(y => y.id === selectedYear)?.label || '';
 
-  const handleMonthChange = (month) => {
-    setSelectedMonth(Number(month));
-  };
-
-  const handleYearChange = (year) => {
-    setSelectedYear(Number(year));
-  };
+  const handleMonthChange = (month) => setSelectedMonth(Number(month));
+  const handleYearChange = (year) => setSelectedYear(Number(year));
 
   useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
+    const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
-    // Detect theme
     const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     setIsDarkMode(darkModeQuery.matches);
-
-    const darkModeListener = (event) => {
-      setIsDarkMode(event.matches);
-    };
-
+    const darkModeListener = (event) => setIsDarkMode(event.matches);
     darkModeQuery.addEventListener('change', darkModeListener);
 
-    // Fetch data
     const fetchInsights = async () => {
       const payload = { selectedMonth, selectedYear };
-      
       try {
         setLoading(true);
         const response = await axios.post('/api/getInsights', payload);
         const { monthly, annual, annual_amount } = response.data.data;
-        
         setMonthlyData(monthly);
         setAnnualData(annual);
         setAnnualAmountData(annual_amount);
@@ -113,48 +264,34 @@ const BarCharts = () => {
     };
 
     fetchInsights();
-
-    return () => {
-      darkModeQuery.removeEventListener('change', darkModeListener);
-    };
+    return () => darkModeQuery.removeEventListener('change', darkModeListener);
   }, [selectedMonth, selectedYear]);
 
-  // Format date for x-axis for monthly insights (e.g., '2 Aug', '3 Aug')
   const formatDate = (dateString) => {
     const options = { day: 'numeric', month: 'short' };
     return new Intl.DateTimeFormat('en-GB', options).format(new Date(dateString));
   };
 
-  // Convert full month name to short month name for annual data (e.g., 'January' -> 'Jan')
   const formatMonth = (monthName) => {
     const date = new Date(Date.parse(monthName + ' 1, 2020'));
-    const options = { month: 'short' };
-    return new Intl.DateTimeFormat('en-GB', options).format(date);
+    return new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date);
   };
 
-  // Format large numbers with K/M/B suffixes
   const formatLargeNumber = (value) => {
-    if (value >= 1000000000) {
-      return (value / 1000000000).toFixed(1) + 'B';
-    }
-    if (value >= 1000000) {
-      return (value / 1000000).toFixed(1) + 'M';
-    }
-    if (value >= 1000) {
-      return (value / 1000).toFixed(1) + 'K';
-    }
+    if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + 'B';
+    if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + 'M';
+    if (value >= 1_000) return (value / 1_000).toFixed(1) + 'K';
     return value.toString();
   };
 
   const primaryColor = '#0b5ed7';
 
-  // Prepare chart data with consistent colors
-  const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false) => ({
+  const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false, label = 'Value') => ({
     labels: data?.map((entry) => formatFn(entry[xKey])) || [],
     datasets: [
       {
         type: 'bar',
-        label: isCurrency ? 'Amount Disbursed' : 'Loans Issued',
+        label,
         data: data?.map((entry) => entry[yKey]) || [],
         backgroundColor: primaryColor,
         borderColor: primaryColor,
@@ -164,19 +301,13 @@ const BarCharts = () => {
           color: isDarkMode ? '#fff' : '#000',
           anchor: 'end',
           align: 'end',
-          offset: 0,
-          font: {
-            size: windowWidth < 768 ? 8 : 10
-          },
-          formatter: (value) => {
-            if (isCurrency) return formatLargeNumber(value);
-            return value;
-          }
-        }
+          font: { size: windowWidth < 768 ? 8 : 10 },
+          formatter: (value) => (isCurrency ? formatLargeNumber(value) : value),
+        },
       },
       {
         type: 'line',
-        label: isCurrency ? 'Amount Trend' : 'Loans Trend',
+        label: `${label} Trend`,
         data: data?.map((entry) => entry[yKey]) || [],
         borderColor: '#f39c12',
         borderWidth: 2,
@@ -184,14 +315,11 @@ const BarCharts = () => {
         tension: 0.4,
         pointBackgroundColor: '#f39c12',
         pointBorderColor: '#f39c12',
-        datalabels: {
-          display: false // Disabled for line chart
-        }
+        datalabels: { display: false },
       },
     ],
   });
 
-  // Enhanced chart options with mobile responsiveness
   const getChartOptions = (isCurrency = false) => ({
     responsive: true,
     maintainAspectRatio: false,
@@ -199,128 +327,95 @@ const BarCharts = () => {
       x: {
         ticks: {
           color: isDarkMode ? '#fff' : '#000',
-          maxRotation: windowWidth < 768 ? 45 : 0,
-          minRotation: windowWidth < 768 ? 45 : 0,
-          font: {
-            size: windowWidth < 768 ? 10 : 12
-          }
+          font: { size: windowWidth < 768 ? 10 : 12 },
         },
-        grid: {
-          color: isDarkMode ? '#444' : '#ccc',
-        },
+        grid: { color: isDarkMode ? '#444' : '#ccc' },
       },
       y: {
         ticks: {
           color: isDarkMode ? '#fff' : '#000',
-          font: {
-            size: windowWidth < 768 ? 10 : 12
-          },
-          callback: function(value) {
-            if (isCurrency) {
-              return formatLargeNumber(value);
-            }
-            return value;
-          }
+          callback: (value) => (isCurrency ? formatLargeNumber(value) : value),
         },
-        grid: {
-          color: isDarkMode ? '#444' : '#ccc',
-        },
+        grid: { color: isDarkMode ? '#444' : '#ccc' },
       },
     },
     plugins: {
       legend: {
         position: 'top',
-        labels: {
-          color: isDarkMode ? '#fff' : '#000',
-          font: {
-            size: windowWidth < 768 ? 10 : 12
-          },
-          boxWidth: 12,
-          padding: 20
-        },
+        labels: { color: isDarkMode ? '#fff' : '#000', boxWidth: 12 },
       },
       tooltip: {
         callbacks: {
-          label: function(context) {
+          label: (context) => {
             let label = context.dataset.label || '';
-            if (label) label += ': ';
-            if (isCurrency) {
-              label += new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                maximumFractionDigits: 0
-              }).format(context.raw);
-            } else {
-              label += context.raw;
-            }
-            return label;
-          }
-        }
-      }
-    }
+            label += label ? ': ' : '';
+            return isCurrency
+              ? new Intl.NumberFormat('en-US', {
+                  style: 'currency',
+                  currency: 'USD',
+                  maximumFractionDigits: 0,
+                }).format(context.raw)
+              : context.raw;
+          },
+        },
+      },
+    },
   });
 
-  if (loading) {
+  if (loading)
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '15vh' }}>
         <BeatLoader color="#0b5ed7" loading={loading} size={15} />
       </div>
     );
-  }
 
   return (
-    <div className='m-2 mt-4 p-0'>
-      {/* Annual Loan Distribution */}
-      <div style={{ marginBottom: '40px' }}>
-        <h2 className='h5'>Annual Loan Distribution - {onFocusYear}</h2>
-        <div>
-          <DropdownMenu
-            options={years}
-            onSelect={handleYearChange}
-            value={selectedYear}
-          />
-        </div>
-        
-        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
-          <Bar
-            data={prepareChartData(annualData, 'month', 'loan_count', formatMonth)}
-            options={getChartOptions()}
-          />
-        </div>
-      </div>
-      
-      {/* Annual Disbursement Amounts */}
-      <div style={{ marginBottom: '40px' }}>
-        <h2 className='h5'>Annual Disbursement Amounts - {onFocusYear}</h2>
-        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
-          {annualAmountData && annualAmountData.length > 0 ? (
-            <Bar
-              data={prepareChartData(annualAmountData, 'month', 'total_disbursed', formatMonth, true)}
-              options={getChartOptions(true)}
-            />
-          ) : (
-            <p>No disbursement data available for this year</p>
-          )}
-        </div>
-      </div>
-      
-      {/* Monthly Loan Performance */}
-      <div style={{ marginBottom: '40px' }}>
-        <h2 className='h5'>Monthly Loan Performance - {onFocusMonth.slice(0, 3) + ', ' + onFocusYear}</h2>
-        <div>
-          <DropdownMenu
-            options={months}
-            onSelect={handleMonthChange}
-            value={selectedMonth}
-          />
-        </div>
-        <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
-          <Bar
-            data={prepareChartData(monthlyData, 'date', 'loan_count', formatDate)}
-            options={getChartOptions()}
-          />
-        </div>
-      </div>
+    <div className="m-2 mt-4 p-0">
+      {/* Annual Analytics Section */}
+      <CollapsibleSection title="Annual Analytics" defaultOpen={true}>
+        {/* Annual Loan Distribution */}
+        <section style={{ marginBottom: '40px' }}>
+          <h2 className="h6">Annual Loan Distribution By Month - {onFocusYear}</h2>
+          <DropdownMenu options={years} onSelect={handleYearChange} value={selectedYear} />
+          <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
+            <Bar data={prepareChartData(annualData, 'month', 'loan_count', formatMonth)} options={getChartOptions()} />
+          </div>
+        </section>
+
+        {/* Annual Disbursement Amounts */}
+        <section style={{ marginBottom: '40px' }}>
+          <h2 className="h5">Monthly Disbursed Amounts - {onFocusYear}</h2>
+          <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
+            {annualAmountData?.length ? (
+              <Bar
+                data={prepareChartData(annualAmountData, 'month', 'total_disbursed', formatMonth, true, 'Disbursed')}
+                options={getChartOptions(true)}
+              />
+            ) : (
+              <p>No disbursement data available for this year</p>
+            )}
+          </div>
+        </section>
+      </CollapsibleSection>
+
+      {/* Monthly Analytics Section */}
+      <CollapsibleSection title="Monthly Analytics">
+        {/* Monthly Loan Performance */}
+        <section style={{ marginBottom: '40px' }}>
+          <h2 className="h6">
+            Daily Loan Performance - {onFocusMonth.slice(0, 3)}, {onFocusYear}
+          </h2>
+          <DropdownMenu options={months} onSelect={handleMonthChange} value={selectedMonth} />
+          <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
+            <Bar data={prepareChartData(monthlyData, 'date', 'loan_count', formatDate)} options={getChartOptions()} />
+          </div>
+        </section>
+      </CollapsibleSection>
+
+      {/* Profit Analysis Section */}
+      <CollapsibleSection title="Profit Analysis">
+        <ProfitChart isDarkMode={isDarkMode} windowWidth={windowWidth} />
+      </CollapsibleSection>
     </div>
   );
 };
