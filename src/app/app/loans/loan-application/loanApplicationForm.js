@@ -260,7 +260,7 @@ class LoanApplicationForm extends Component {
 
    render() {
     const { numWeeks, loanAmount, collateral, location, returnAmount, isLoading, showAgreementPanel, onEditNumWeeks, showFeedbackPopUp } = this.state;
-    const isValidAmount = parseFloat(loanAmount) >= 20000;
+    const isValidAmount = parseFloat(loanAmount) >= 50000;
     const { loading } = this.state;
 
     if (loading) {
@@ -331,7 +331,7 @@ class LoanApplicationForm extends Component {
                {loanAmount && (
                 <div className={`amount-validation ${isValidAmount ? 'valid' : 'invalid'}`}>
                   <i className={`bi ${isValidAmount ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2`}></i>
-                  {isValidAmount ? 'Valid amount' : 'Minimum MWK 20,000'}
+                  {isValidAmount ? 'Valid amount' : 'Minimum MWK 50,000'}
                 </div>
               )}
               {returnAmount && loanAmount && (
