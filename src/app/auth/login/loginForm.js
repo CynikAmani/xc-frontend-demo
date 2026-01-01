@@ -32,9 +32,9 @@ class LoginForm extends Component {
         systemName: "",
         logoImgName: ""
       },
-      isLoading: false, // New state for loading
+      isLoading: false,
       fetchLoading: true,
-      showPassword: false // New state to toggle password visibility
+      showPassword: false
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -68,7 +68,7 @@ class LoginForm extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
-    this.setState({ isLoading: true }); // Set loading state to true when form is submitted
+    this.setState({ isLoading: true });
     
     const { userID, password } = this.state;
   
@@ -108,15 +108,14 @@ class LoginForm extends Component {
           visible: true,
           message: errorMessage,
         },
-        isLoading: false // Reset loading state if there's an error
+        isLoading: false
       });
     }
   
-    // Reset form fields after submission
     this.setState({
       userID: { ...this.state.userID, value: '' },
       password: { ...this.state.password, value: '' },
-      isLoading: false // Reset loading state when done
+      isLoading: false
     });
   };
 
@@ -138,7 +137,7 @@ class LoginForm extends Component {
 
   render() {
     const { userID, password, alert, showResetPassword, systemAttributes, isLoading, fetchLoading, showPassword } = this.state;
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''; // Default to empty string if not set
+    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
     const logoUrl = systemAttributes.logoImgName ? `https://xandercreditors-backend.onrender.com/uploads/${systemAttributes.logoImgName}` : '/icons/logo.png';
 
     return (
@@ -150,13 +149,13 @@ class LoginForm extends Component {
             ) : (
               <form onSubmit={this.handleSubmit} className="form-group p-4 rounded-3 --bg-themed">
                 <div className="p-0 mb-4 bb-thin pb-2 d-flex align-items-center">
-                  <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo' />
+                  <Image src={'/icons/logo.png'} width={100} height={100} alt='logo' className='--bg-themed logo'  />
                   <div className="flex-grow-1">
-                    <span className=' h6 sys-name'>{systemAttributes.systemName ||  <ServerBootingAnimation />}</span>
+                    <span className=' h6 sys-name' style={{ color: '#FFD700' }}>{systemAttributes.systemName ||  <ServerBootingAnimation />}</span>
                   </div>
                 </div>
 
-                <div className='mb-5 h5'>Sign in to your account</div>
+                <div className='mb-5 h5' style={{ color: '#FFD700' }}>Sign in to your account</div>
 
                 <div className="input-group mb-3 w-100">  
                   <InputField
@@ -170,7 +169,7 @@ class LoginForm extends Component {
                 <div className="input-group mb-3 w-100">
                   <InputField
                     label={password.value ? password.label : ''}
-                    type={showPassword ? "text" : "password"} // Toggle the input type based on the showPassword state
+                    type={showPassword ? "text" : "password"}
                     val={password.value}
                     placeholder={password.placeHolder}
                     changeCallback={(e) => this.handleInputChange('password', e.target.value)}
@@ -178,14 +177,14 @@ class LoginForm extends Component {
                   {
                     password.value &&
                     <div className='container d-flex justify-content-end cursor-pointer' onClick={this.togglePasswordVisibility}>
-                      <span className='btn btn-outline-primary'> {<i className={`bi bi-eye${showPassword ? '-slash' : ''} mr-2`} ></i>} {showPassword ? 'Hide' : 'Show'} </span> 
+                      <span className='btn btn-outline-primary' style={{ borderColor: '#FFD700', color: '#FFD700' }}> {<i className={`bi bi-eye${showPassword ? '-slash' : ''} mr-2`} style={{ color: '#FFD700' }}></i>} {showPassword ? 'Hide' : 'Show'} </span> 
                     </div>
                   }
                   
                 </div>
                 
                 <div className="mb-3">
-                  <button type="button" className="btn btn-link" onClick={this.handleResetPasswordToggle}>
+                  <button type="button" className="btn btn-link" onClick={this.handleResetPasswordToggle} style={{ color: '#FFD700' }}>
                     <i className="bi bi-lock me-2"></i>Forgot Password?
                   </button>
                 </div>
@@ -199,6 +198,7 @@ class LoginForm extends Component {
                     type="submit"
                     className="btn btn-primary w-100 mt-3 mb-5"
                     disabled={isLoading || fetchLoading}
+                    style={{ backgroundColor: '#FFD700', borderColor: '#FFD700', color: '#000' }}
                   >
                     {isLoading ? (
                       <>
@@ -212,8 +212,9 @@ class LoginForm extends Component {
                     )}
                   </button>
                   <div
-                    className="btn btn-lg btn-outline-secondary --bg-themed  toggle-form w-100 mt-2 mb-2"
+                    className="btn btn-lg btn-outline-secondary --bg-themed toggle-form w-100 mt-2 mb-2"
                     onClick={this.props.callback}
+                    style={{ borderColor: '#FFD700', color: '#FFD700' }}
                   >
                     <i className="bi bi-person-plus-fill me-2"></i>Create Account
                   </div>

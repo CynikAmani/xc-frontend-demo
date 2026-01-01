@@ -1,20 +1,20 @@
 :root {
-  --primary-color: #1a73e8;
-  --secondary-color: #fbbc05;
+  --primary-color: #FFD700; /* Changed to gold */
+  --secondary-color: #B8860B; /* Changed to dark gold */
   --text-color: #333;
   --bg-color: #fff;
   --shadow-light: rgba(255, 255, 255, 0.8);
   --shadow-dark: rgba(0, 0, 0, 0.2);
-  --hover-color: rgba(26, 115, 232, 0.1);
+  --hover-color: rgba(255, 215, 0, 0.1); /* Updated to gold with transparency */
 
   /* Dark mode variables */
   --dark-bg-color: #121212;
   --dark-text-color: #e0e0e0;
-  --dark-primary-color: #8ab4f8;
-  --dark-secondary-color: #fbbc05;
+  --dark-primary-color: #FFD700; /* Changed to gold */
+  --dark-secondary-color: #FFF8DC; /* Changed to light gold */
   --dark-shadow-light: rgba(0, 0, 0, 0.8);
   --dark-shadow-dark: rgba(255, 255, 255, 0.2);
-  --dark-hover-color: rgba(138, 180, 248, 0.1);
+  --dark-hover-color: rgba(255, 215, 0, 0.1); /* Updated to gold with transparency */
 }
 
 .toggle-form {
@@ -81,6 +81,4 @@
   50% {
     color: var(--secondary-color);
   }
-
-  
 }

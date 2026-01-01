@@ -225,7 +225,7 @@ const CustomerDashboard = () => {
             transition={{ duration: 0.5 }}
             className="header-text"
           >
-            <p className="header-subtitle">Welcome, {state.user.fullname.split(' ')[0] || 'Customer'}</p>
+            <p className="header-subtitle text-amber-500">Welcome, {state.user.fullname.split(' ')[0] || 'Customer'}</p>
           </motion.div>
         </div>
       </header>
@@ -251,7 +251,7 @@ const CustomerDashboard = () => {
             <h3>Total Balance</h3>
             <p className="stat-value">{formatCurrency(state.totalBalance)}</p>
             <p className="stat-meta">{state.numActiveLoans} {state.numActiveLoans === 1 ? 'Active Loan' : 'Active Loans'}</p>
-            <Link href="/app/loans/my-loans" className="stat-action">
+            <Link href="/app/loans/my-loans" className="stat-action text-amber-500">
               View Loans →
             </Link>
           </div>
@@ -268,7 +268,7 @@ const CustomerDashboard = () => {
           <div className="stat-content">
             <h3>Applied Loans</h3>
             <p className="stat-value">{state.numApplications}</p>
-            <Link href="/app/loans/loan-application" className="stat-action">
+            <Link href="/app/loans/loan-application" className="stat-action text-amber-500">
               Apply Now →
             </Link>
           </div>
@@ -285,7 +285,7 @@ const CustomerDashboard = () => {
           <div className="stat-content">
             <h3>Completed Loans</h3>
             <p className="stat-value">{state.numCompletedLoans}</p>
-            <Link href="/app/loans/my-loans" className="stat-action">
+            <Link href="/app/loans/my-loans" className="stat-action text-amber-500">
               View History →
             </Link>
           </div>
@@ -335,8 +335,8 @@ const CustomerDashboard = () => {
           <div className="rates-grid">
             {state.interestRates.length > 0 ? (
               state.interestRates.map((rate, _) => (
-                <div key={ _ } className="rate-item">
-                  <span className="rate-label">{rate.label}</span>
+                <div key={ _ } className="rate-item ">
+                  <span className="rate-label text-amber-600">{rate.label}</span>
                 </div>
               ))
             ) : (
@@ -372,7 +372,7 @@ const CustomerDashboard = () => {
                 </p>
               )}
             </div>
-            <Link href="/app/my-profile" className="edit-profile">
+            <Link href="/app/my-profile" className="edit-profile text-amber-500">
               Edit Profile
             </Link>
           </div>

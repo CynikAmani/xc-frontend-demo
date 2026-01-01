@@ -133,7 +133,6 @@ html, body {
 
 .card-header {
   cursor: pointer;
-  background-color: var(--cardHeaderBgColor, #f8f9fa); /* Adapt to dark mode */
   color: var(--textColor, #333); /* Adjust text color */
 }
 
@@ -171,7 +170,6 @@ html, body {
   }
 
   .card-header {
-    background-color: var(--cardHeaderBgColor); /* Darker header background */
     color: var(--textColor); /* Lighter text color */
   }
 

@@ -1,40 +1,42 @@
 /* Light Theme */
 :root {
-    --system-name-color: #6096ba;
-    --system-name-shadow-light: rgb(0, 34, 70);
-    --system-name-shadow-dark: rgba(0, 123, 255, 0.5);
-    --color1: #bcd3f2; /* Bright Blue */
-    --color2: #002261; /* Deep Blue */
-    --color3: #80a4ed; /* Blue-Grey */
-    --color4: #4f518c; /* Charcoal */
-    --color5: #e9f0ff; /* Dark Plum */
-    --color6: #cdd6f4; /* Deep Magenta */
-    --color7: #8d99ae; /* Purple */
-    --color8: #a599b5; /* Dark Red */
-    --color9: #1a936f; /* Dark Gray */
-    --color10: #bcd3f2; /* Fresh Green */
+    --system-name-color: #d4af37; /* Gold primary */
+    --system-name-shadow-light: rgba(212, 175, 55, 0.3); /* Gold shadow */
+    --system-name-shadow-dark: rgba(184, 134, 11, 0.5); /* Dark gold shadow */
+    --color1: #ffd700; /* Bright Gold */
+    --color2: #daa520; /* Goldenrod */
+    --color3: #f5c518; /* Sunglow */
+    --color4: #b8860b; /* Dark Goldenrod */
+    --color5: #ffdf00; /* Golden Yellow */
+    --color6: #e6be8a; /* Pale Gold */
+    --color7: #cfb53b; /* Old Gold */
+    --color8: #c5b358; /* Vegas Gold */
+    --color9: #aa6c39; /* Dark Gold */
+    --color10: #fada5e; /* Naples Yellow */
 }
-  
+
 /* Dark Theme */
 @media (prefers-color-scheme: dark) {
     :root {
-        --system-name-color: #e0e0e0;
-        --system-name-shadow-light: rgb(238, 238, 238);
-        --system-name-shadow-dark: rgb(0, 0, 0);
-        --color1: #bcd3f2; /* Bright Blue */
-        --color2: #edae49; /* Deep Blue */
-        --color3: #80a4ed; /* Blue-Grey */
-        --color4: #eab5a5; /* Charcoal */
-        --color5: #e9f0ff; /* Dark Plum */
-        --color6: #cdd6f4; /* Deep Magenta */
-        --color7: #8d99ae; /* Purple */
-        --color8: #daf2da; /* Dark Red */
-        --color9: #1a936f; /* Dark Gray */
-        --color10: #bcd3f2; /* Fresh Green */
+        --system-name-color: #ffd700; /* Bright Gold */
+        --system-name-shadow-light: rgba(255, 215, 0, 0.4); /* Gold shadow */
+        --system-name-shadow-dark: rgba(184, 134, 11, 0.6); /* Dark gold shadow */
+        --color1: #ffd700; /* Bright Gold */
+        --color2: #daa520; /* Goldenrod */
+        --color3: #f5c518; /* Sunglow */
+        --color4: #b8860b; /* Dark Goldenrod */
+        --color5: #ffdf00; /* Golden Yellow */
+        --color6: #e6be8a; /* Pale Gold */
+        --color7: #cfb53b; /* Old Gold */
+        --color8: #c5b358; /* Vegas Gold */
+        --color9: #aa6c39; /* Dark Gold */
+        --color10: #fada5e; /* Naples Yellow */
     }
 }
+
+/* Rest remains untouched - all other CSS stays exactly the same */
   
-  @keyframes colorChange {
+@keyframes colorChange {
     0% { color: var(--color1); }
     10% { color: var(--color2); }
     20% { color: var(--color3); }
@@ -43,105 +45,103 @@
     50% { color: var(--color6); }
     60% { color: var(--color7); }
     70% { color: var(--color8); }
-    80% { color: var(--color19); }
-    90% { color: var(--color110); }
-    100% { color: var(--color5); }
-  }
+    80% { color: var(--color9); }
+    90% { color: var(--color10); }
+    100% { color: var(--color1); }
+}
   
-  .logo-wrapper {
+.logo-wrapper {
     width: 110px;
     height: 110px;
     display: flex;
     align-items: center;
     justify-content: center; 
     border-radius: 8px;
-  }
+}
   
-  .logo-img, .profile-img {
+.logo-img, .profile-img {
     width: 100%;
     height: 100%;
     border-radius: 8px;
-  }
+}
   
-  .system-name {
+.system-name {
     color: var(--system-name-color);
     font-size: 1.3rem; 
     font-weight: bold;
     text-shadow: 1px 1px 2px var(--system-name-shadow-light), 0 0 5px var(--system-name-shadow-dark);
     transition: all 0.3s ease;
     text-align: center; 
-    animation: colorChange 300s infinite; /* 600 seconds = 10 minutes */
-  }
+    animation: colorChange 300s infinite;
+}
 
-  @media (min-width: 992px) {
+@media (min-width: 992px) {
     .system-name {
-      font-size: 2rem;
+        font-size: 2rem;
     }
-  }
+}
   
-
-  
-  .header {
+.header {
     display: flex;
     align-items: center;
     position: relative;
     padding: 0 4px;
     z-index: 10; 
-  }
+}
   
-  /* Only move the account icon to the far right */
-  .account-icon-wrapper {
+/* Only move the account icon to the far right */
+.account-icon-wrapper {
     position: absolute;
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-  }
+}
   
-  .account-icon {
+.account-icon {
     width: 40px;
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-  }
+}
   
- /* Fixed Dropdown Style */
+/* Fixed Dropdown Style */
 .--dropdown-menu {
-  position: absolute;
-  top: 55px; /* a little more breathing space */
-  right: 0;
-  min-width: 220px;
-  background: linear-gradient(to right, #020708, #0d1c20, #0e222b);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px; /* softer corners */
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); /* stronger and wider shadow */
-  z-index: 1000000;
-  padding: 10px 0;
-  backdrop-filter: blur(8px); /* frosted glass effect */
-  overflow: hidden; /* keep border-radius clean */
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    position: absolute;
+    top: 55px;
+    right: 0;
+    min-width: 220px;
+    background: linear-gradient(to right, #020708, #0d1c20, #0e222b);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 1000000;
+    padding: 10px 0;
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* Dropdown Items */
 .dropdown-item {
-  width: 98%;
-  padding: 12px 20px;
-  text-align: left;
-  border: none;
-  background: transparent;
-  color: #f0f0f0;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-  border-radius: 5px;
+    width: 98%;
+    padding: 12px 20px;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #f0f0f0;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    border-radius: 5px;
 }
 
 /* Hover Effect */
 .dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgb(0, 255, 170);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgb(0, 255, 170);
 }

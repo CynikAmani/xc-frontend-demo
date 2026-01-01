@@ -28,7 +28,7 @@ const logOut = async () => {
       <div className="d-flex align-items-center">
         <div
           onClick={() => onMenuClick(!menuState)}
-          className="cursor-pointer p-2 rounded bg-blue-300 hover:bg-green-600 flex items-center justify-center w-10 h-10 mr-2"
+          className="cursor-pointer p-2 rounded bg-amber-500 hover:bg-amber-600 flex items-center justify-center w-10 h-10 mr-2"
         >
           <div className="w-6 h-6 relative">
             <Image

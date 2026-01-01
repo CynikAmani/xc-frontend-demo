@@ -1,8 +1,10 @@
 import "./globals.css";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata = {
   title: "Xander Creditors",
-  description: "Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.",
+  description:
+    "Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.",
 };
 
 export default function RootLayout({ children }) {
@@ -20,7 +22,12 @@ export default function RootLayout({ children }) {
         {/* Favicon */}
         <link rel="icon" href="/icons/logo.png" type="image/png" />
       </head>
-      <body className="">{children}</body>
+      <body>
+        {children}
+
+        {/* Vercel Speed Insights */}
+        <SpeedInsights />
+      </body>
     </html>
   );
 }

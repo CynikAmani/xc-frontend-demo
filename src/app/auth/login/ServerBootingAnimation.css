@@ -6,9 +6,9 @@
 
 .dollar-wave-loader span {
   font-size: 1.5rem;
-  color: rgb(0, 140, 255);
+  color: #FFD700; /* Changed from rgb(0, 140, 255) to gold */
   font-family: 'Courier New', Courier, monospace;
-  text-shadow: 0 0 4px #000853, 0 0 10px #00084d;
+  text-shadow: 0 0 4px #856404, 0 0 10px #B8860B; /* Changed to gold-ish shadows */
   animation: pulseWave 1.2s ease-in-out infinite;
   display: inline-block;
 }
@@ -16,7 +16,7 @@
 /* Dark mode override */
 @media (prefers-color-scheme: dark) {
   .dollar-wave-loader span {
-    text-shadow: 0 0 6px #000000, 0 0 12px #000000;
+    text-shadow: 0 0 6px #FFD700, 0 0 12px rgba(255, 215, 0, 0.3); /* Changed to gold shadows */
   }
 }
 
