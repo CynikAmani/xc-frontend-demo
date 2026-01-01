@@ -139,8 +139,8 @@ class LoanApplicationForm extends Component {
 
     const { loanApplicationId, loanAmount, collateral, location, numWeeks } = this.state;
 
-    if (parseFloat(loanAmount) < 20000) {
-        Swal.fire('Policy Violation Error', 'Loan amount must be at least MWK 20,000.00', 'error');
+    if (parseFloat(loanAmount) < 50000) {
+        Swal.fire('Policy Violation Error', 'Loan amount must be at least MWK 50,000.00', 'error');
         this.setState({ isLoading: false });
         return;
     }
