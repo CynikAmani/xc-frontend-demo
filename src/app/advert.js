@@ -83,9 +83,6 @@ const Advert = () => {
 
         {/* Text Content Section */}
         <div className="col-12 col-md-7 advert-content">
-          <h2 className="advert-title mb-3 mt-2 h5 text-amber-500"> {/* GOLD BRAND COLOR ADDED */}
-            <i className="bi bi-megaphone me-2"></i>Special Offer
-          </h2>
           <p className="advert-text fs-5 text-justifified text-themed">{typedText}</p>
         </div>
       </div>
