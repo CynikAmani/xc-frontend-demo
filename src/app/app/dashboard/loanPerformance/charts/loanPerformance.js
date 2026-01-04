@@ -71,7 +71,7 @@ const ProfitChart = ({ isDarkMode, windowWidth }) => {
     return value.toString();
   };
 
-  const primaryColor = '#0b5ed7';
+  const primaryColor = '#f59e0b';
 
   const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false, label = 'Value') => ({
     labels: data?.map((entry) => formatFn(entry[xKey])) || [],
@@ -96,12 +96,12 @@ const ProfitChart = ({ isDarkMode, windowWidth }) => {
         type: 'line',
         label: `${label} Trend`,
         data: data?.map((entry) => entry[yKey]) || [],
-        borderColor: '#f39c12',
+        borderColor: '#f59e0b',
         borderWidth: 2,
         fill: false,
         tension: 0.4,
-        pointBackgroundColor: '#f39c12',
-        pointBorderColor: '#f39c12',
+        pointBackgroundColor: '#f59e0b',
+        pointBorderColor: '#f59e0b',
         datalabels: { display: false },
       },
     ],
@@ -160,7 +160,7 @@ const ProfitChart = ({ isDarkMode, windowWidth }) => {
       <div style={{ height: windowWidth < 768 ? '450px' : '380px' }}>
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-            <BeatLoader color="#0b5ed7" loading={loading} size={15} />
+            <BeatLoader color="#f59e0b" loading={loading} size={15} />
           </div>
         ) : profitData && profitData.length > 0 ? (
           <Bar
@@ -183,7 +183,7 @@ const CollapsibleSection = ({ title, children, defaultOpen = false }) => {
     <section style={{ marginBottom: '30px' }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="btn btn-outline-primary"
+        className="btn btn-outline-warning"
         style={{ 
           marginBottom: '10px',
           width: '100%',
@@ -284,7 +284,7 @@ const BarCharts = () => {
     return value.toString();
   };
 
-  const primaryColor = '#0b5ed7';
+  const primaryColor = '#f59e0b';
 
   const prepareChartData = (data, xKey, yKey, formatFn = (val) => val, isCurrency = false, label = 'Value') => ({
     labels: data?.map((entry) => formatFn(entry[xKey])) || [],
@@ -309,12 +309,12 @@ const BarCharts = () => {
         type: 'line',
         label: `${label} Trend`,
         data: data?.map((entry) => entry[yKey]) || [],
-        borderColor: '#f39c12',
+        borderColor: '#f59e0b',
         borderWidth: 2,
         fill: false,
         tension: 0.4,
-        pointBackgroundColor: '#f39c12',
-        pointBorderColor: '#f39c12',
+        pointBackgroundColor: '#f59e0b',
+        pointBorderColor: '#f59e0b',
         datalabels: { display: false },
       },
     ],
@@ -365,7 +365,7 @@ const BarCharts = () => {
   if (loading)
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '15vh' }}>
-        <BeatLoader color="#0b5ed7" loading={loading} size={15} />
+        <BeatLoader color="#f59e0b" loading={loading} size={15} />
       </div>
     );
 

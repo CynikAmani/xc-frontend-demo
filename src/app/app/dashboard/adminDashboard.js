@@ -9,7 +9,6 @@ import { BeatLoader } from 'react-spinners';
 import InsightsBarCharts from './loanPerformance/charts/loanPerformance';
 import GetDistrict from './util/setDistrictForm';
 import checkImageAvailability from '../../../util/checkImageAvailability';
-import './adminDashboard.css';
 import DashAnalysis from './loanPerformance/stats/dashboardAnalysis';
 
 class AdminDashboard extends Component {
@@ -167,10 +166,10 @@ class AdminDashboard extends Component {
 
     if(loading){
       return (
-        <div className="loading-overlay">
-          <div className="loading-content">
-            <BeatLoader color="#6366f1" loading={loading} size={25} />
-            <p className="mt-3">Loading dashboard...</p>
+        <div className="fixed inset-0 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex justify-center items-center z-50">
+          <div className="text-center">
+            <BeatLoader color="#f59e0b" loading={loading} size={25} />
+            <p className="mt-3 text-amber-700 dark:text-amber-300">Loading dashboard...</p>
           </div>
         </div>
       )
@@ -183,11 +182,11 @@ class AdminDashboard extends Component {
 
     if(showInsights) {
   return (
-    <div className="w-full insights-section p-0 relative">
+    <div className="w-full p-0 relative">
       {/* Sticky Close Button */}
       <button
         onClick={this.toggleInsights} 
-        className="fixed top-16 right-6 bg-red-500 hover:bg-red-600 text-white rounded-md w-10 h-10 flex items-center justify-center shadow-lg z-50 text-lg font-bold"
+        className="fixed top-16 right-6 bg-amber-500 hover:bg-amber-600 text-white rounded-md w-10 h-10 flex items-center justify-center shadow-lg z-50 text-lg font-bold"
         title="Close Insights"
       >
         X
@@ -201,229 +200,234 @@ class AdminDashboard extends Component {
 
 
     return (
-      <div className="dashboard-container rounded rounded-5 w-100 mb-5 pb-5">
+      <div className="bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 p-8 rounded-lg w-full mb-5 pb-5 min-h-screen transition-colors duration-300">
         {/* User Profile Header */}
-        <div className="profile-header">
-          <div className="profile-info">
-            <img src={user.dp} alt="Profile" className="profile-avatar" />
+        <div className="flex justify-between items-center mb-8 pb-6 border-b border-amber-200 dark:border-amber-500">
+          <div className="flex items-center gap-4">
+            <img src={user.dp} alt="Profile" className="w-16 h-16 rounded-full object-cover border-4 border-amber-500 dark:border-amber-600" />
             <div>
-              <h3 className="profile-name">{user.fullname}</h3>
-              <p className="profile-email">{user.email}</p>
+              <h3 className="font-semibold text-gray-800 dark:text-amber-100 text-xl">{user.fullname}</h3>
+              <p className="text-gray-600 dark:text-amber-200/80 text-sm">{user.email}</p>
             </div>
           </div>
         </div>
 
         {/* Quick Actions Section */}
-        <div className="quick-actions-section">
-          <h4 className="section-title">Quick Actions</h4>
-          <div className={`quick-actions-grid ${isMobile ? 'mobile-grid' : ''}`}>
-            {/* Notification Button */}
-            <Link className="quick-action-card notification-action" href={'/app/notifications'}>
-              <div className="action-icon">
-                <i className="bi bi-bell-fill"></i>
-                {numNewNotifications > 0 && (
-                  <span className="notification-badge">{numNewNotifications}</span>
-                )}
-              </div>
-              <div className="action-label">Notifications</div>
-            </Link>
+        <div className="mb-10">
+          <h4 className="text-gray-800 dark:text-amber-100 font-semibold mb-6 relative pl-4 inline-block">
+            Quick Actions
+            <span className="absolute left-0 top-1/2 transform -translate-y-1/2 h-[70%] w-1 bg-amber-500 dark:bg-amber-600 rounded"></span>
+          </h4>
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2 ${isMobile ? 'grid-cols-2' : ''}`}>
+           {/* Notification Button */}
+           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/50" href={'/app/notifications'}>
+             <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 relative">
+               <i className="bi bi-bell-fill"></i>
+               {numNewNotifications > 0 && (
+                 <span className="absolute -top-3 -right-3 bg-gradient-to-br from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 text-white rounded-full min-w-[24px] h-6 px-1.5 flex items-center justify-center text-xs font-bold whitespace-nowrap">
+                   {numNewNotifications > 999 ? '999+' : numNewNotifications}
+                 </span>
+               )}
+             </div>
+             <div className="font-medium text-sm">Notifications</div>
+           </Link>
+        
+           {/* Loan Applications */}
+           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/50" href={'/app/loan-management/loan-applications'}>
+             <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 relative">
+               <i className="bi bi-file-earmark-text"></i>
+               {loanApplications > 0 && (
+                 <span className="absolute -top-3 -right-3 bg-gradient-to-br from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 text-white rounded-full min-w-[24px] h-6 px-1.5 flex items-center justify-center text-xs font-bold whitespace-nowrap">
+                   {loanApplications > 999 ? '999+' : loanApplications}
+                 </span>
+               )}
+             </div>
+             <div className="font-medium text-sm">Loan Applications</div>
+           </Link>
 
-            {/* Loan Applications */}
-            <Link className="quick-action-card primary-action" href={'/app/loan-management/loan-applications'}>
-              <div className="action-icon">
-                <i className="bi bi-file-earmark-text"></i>
-                {loanApplications > 0 && (
-                  <span className="notification-badge">{loanApplications}</span>
-                )}
-              </div>
-              <div className="action-label">Loan Applications</div>
-            </Link>
 
             {/* Reports */}
-            <Link className="quick-action-card info-action" href={'/app/reports'}>
-              <div className="action-icon">
+            <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/reports'}>
+              <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                 <i className="bi bi-bar-chart"></i>
               </div>
-              <div className="action-label">Reports</div>
+              <div className="font-medium text-sm">Reports</div>
             </Link>
 
             {/* Payment Details */}
-            <Link className="quick-action-card info-action" href={'/app/configurations/payment-details'}>
-              <div className="action-icon">
+            <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/payment-details'}>
+              <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                 <i className="bi bi-credit-card"></i>
               </div>
-              <div className="action-label">Payment Details</div>
+              <div className="font-medium text-sm">Payment Details</div>
             </Link>
 
             {/* New Loan */}
-            <Link className="quick-action-card success-action" href={'/app/loan-management/new-loan'}>
-              <div className="action-icon">
+            <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/loan-management/new-loan'}>
+              <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                 <i className="bi bi-plus-circle"></i>
               </div>
-              <div className="action-label">New Loan</div>
+              <div className="font-medium text-sm">New Loan</div>
             </Link>
 
-
             {/* Feedbacks */}
-           <Link className="quick-action-card info-action" href={'/app/configurations/feedbacks'}>
-             <div className="action-icon">
+           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/feedbacks'}>
+             <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 relative">
                <i className="bi bi-chat-left-text"></i>
                {this.state.numNewFeedbackReplies > 0 && (
-                 <span className="notification-badge">{this.state.numNewFeedbackReplies}</span>
+                 <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{this.state.numNewFeedbackReplies}</span>
                )}
              </div>
-             <div className="action-label">Feedbacks</div>
+             <div className="font-medium text-sm">Feedbacks</div>
            </Link>
-
-            
           </div>
         </div>
 
         {/* More Actions Section */}
-        <div className="more-actions-section">
-          <div className="section-header" onClick={this.toggleMoreActions}>
-            <h4 className="section-title">More Actions</h4>
-            <i className={`bi ${showMoreActions ? 'bi-chevron-up' : 'bi-chevron-down'} toggle-icon`}></i>
+        <div className="mb-10">
+          <div className="flex justify-between items-center cursor-pointer py-2 mb-4" onClick={this.toggleMoreActions}>
+            <h4 className="text-gray-800 dark:text-amber-100 font-semibold relative pl-4 inline-block">
+              More Actions
+              <span className="absolute left-0 top-1/2 transform -translate-y-1/2 h-[70%] w-1 bg-amber-500 dark:bg-amber-600 rounded"></span>
+            </h4>
+            <i className={`bi ${showMoreActions ? 'bi-chevron-up' : 'bi-chevron-down'} text-amber-600 dark:text-amber-400 text-xl transition-transform duration-300`}></i>
           </div>
           
           {showMoreActions && (
-            <div className={`quick-actions-grid ${isMobile ? 'mobile-grid' : ''}`}>
+            <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2 ${isMobile ? 'grid-cols-2' : ''}`}>
               {/* Promotions */}
-              <Link className="quick-action-card primary-action" href={'/app/configurations/promotions'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/promotions'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-stars"></i>
                 </div>
-                <div className="action-label">Promotions</div>
+                <div className="font-medium text-sm">Promotions</div>
               </Link>
 
               {/* Special Offers */}
-              <Link className="quick-action-card primary-action" href={'/app/configurations/special-offers'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/special-offers'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-gift"></i>
                 </div>
-                <div className="action-label">Special Offers</div>
+                <div className="font-medium text-sm">Special Offers</div>
               </Link>
 
               {/* Adverts */}
-              <Link className="quick-action-card accent-action" href={'/app/configurations/adverts'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/adverts'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-megaphone"></i>
                 </div>
-                <div className="action-label">Adverts</div>
+                <div className="font-medium text-sm">Adverts</div>
               </Link>
 
               {/* About */}
-              <Link className="quick-action-card success-action" href={'/app/configurations/about'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/about'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-info-circle-fill"></i>
                 </div>
-                <div className="action-label">About</div>
+                <div className="font-medium text-sm">About</div>
               </Link>
 
               {/* Users */}
-              <Link className="quick-action-card info-action" href={'/app/users'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/users'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-people"></i>
                 </div>
-                <div className="action-label">Users</div>
+                <div className="font-medium text-sm">Users</div>
               </Link>
-
 
               {/* Interest Rates */}
-              <Link className="quick-action-card success-action" href={'/app/configurations/loans-and-interests'}>
-                <div className="action-icon">
+              <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-900/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/30" href={'/app/configurations/loans-and-interests'}>
+                <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300">
                   <i className="bi bi-graph-up"></i>
                 </div>
-                <div className="action-label">Interest Rates</div>
+                <div className="font-medium text-sm">Interest Rates</div>
               </Link>
-
             </div>
           )}
         </div>
 
-        {/* Insights Toggle - Now positioned after More Actions */}
-        <div className="insights-toggle-container">
-          <button className="insights-toggle-btn" onClick={this.toggleInsights}>
+        {/* Insights Toggle */}
+        <div className="flex justify-end mb-8">
+          <button className=" dark:bg-gray-800/90 border border-gray-300 dark:border-amber-900/50 text-gray-800 dark:text-amber-100 px-6 py-3 rounded-lg font-medium cursor-pointer transition-all duration-300 flex items-center hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-600 dark:hover:border-amber-600 shadow-sm hover:shadow-xl" onClick={this.toggleInsights}>
             <i className={`bi ${showInsights ? 'bi-eye-slash' : 'bi-eye'} mr-2`}></i> 
             {showInsights ? 'Hide Quick Insights' : 'Show Quick Insights'}
           </button>
         </div>
 
-
         {/* Stats Section */}
-        <div className="stats-section">
-          <div className="stats-grid">
-            {/* Total Uncleared Loans */}
-            <div className="stats-card primary-card">
-              <div className="stats-header">
-                <i className="bi bi-bank stats-icon"></i>
-                <h5 className="stats-title">Total Uncleared Loans</h5>
+        <div className="mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Total Uncleared Loans - Amber Theme */}
+            <div className="bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/50 dark:to-amber-800/50 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-amber-300 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-400 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-bank text-2xl text-amber-600 dark:text-amber-400 mr-3"></i>
+                <h5 className="font-semibold text-amber-900 dark:text-amber-100 text-base">Total Uncleared Loans</h5>
               </div>
-              <div className="stats-value">{totalActiveLoans}</div>
-              <Link className="stats-link" href={'/app/loan-management/active-loans'}>
-                <i className="bi bi-eye mr-2"></i>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-50 my-2">{totalActiveLoans}</div>
+              <Link className="inline-flex items-center mt-4 text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 text-sm no-underline group" href={'/app/loan-management/active-loans'}>
+                <i className="bi bi-eye mr-2 group-hover:scale-110 transition-transform"></i>
                 View Details
               </Link>
             </div>
 
-            {/* Total Outstanding Balance */}
-            <div className="stats-card accent-card">
-              <div className="stats-header">
-                <i className="bi bi-wallet2 stats-icon"></i>
-                <h5 className="stats-title">Total Outstanding Balance</h5>
+            {/* Total Outstanding Balance - Golden Theme */}
+            <div className="bg-gradient-to-br from-amber-500 via-yellow-500 to-orange-500 dark:from-amber-600 dark:via-yellow-600 dark:to-orange-600 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-amber-400/30 dark:border-amber-500/30 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-wallet2 text-2xl text-white mr-3"></i>
+                <h5 className="font-semibold text-white text-base">Total Outstanding Balance</h5>
               </div>
-              <div className="stats-value">{formatCurrency(totalCustomerBalance)}</div>
-              <div className="stats-subtext">{numActiveLoans} {numActiveLoans === 1 ? 'Loan' : 'Loans'}</div>
+              <div className="text-3xl font-bold text-white my-2">{formatCurrency(totalCustomerBalance)}</div>
+              <div className="text-white/90 text-sm">{numActiveLoans} {numActiveLoans === 1 ? 'Loan' : 'Loans'}</div>
             </div>
 
-            {/* Total Collected Interest */}
-            <div className="stats-card success-card">
-              <div className="stats-header">
-                <i className="bi bi-currency-dollar stats-icon"></i>
-                <h5 className="stats-title">Total Collected Interest</h5>
+            {/* Total Collected Interest - Amber/Gold Theme */}
+            <div className="bg-gradient-to-br from-yellow-100 to-amber-100 dark:from-yellow-900/40 dark:to-amber-900/40 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-yellow-300 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-400 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-currency-dollar text-2xl text-amber-600 dark:text-amber-400 mr-3"></i>
+                <h5 className="font-semibold text-amber-900 dark:text-amber-100 text-base">Total Collected Interest</h5>
               </div>
-              <div className="stats-value">{formatCurrency(totalInterest)}</div>
-              <Link className="stats-link" href={'/app/reports'}>
-                <i className="bi bi-list-ul mr-2"></i>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-50 my-2">{formatCurrency(totalInterest)}</div>
+              <Link className="inline-flex items-center mt-4 text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 text-sm no-underline group" href={'/app/reports'}>
+                <i className="bi bi-list-ul mr-2 group-hover:scale-110 transition-transform"></i>
                 Complete Analysis
               </Link>
             </div>
 
-            {/* Total Registered Customers */}
-            <div className="stats-card">
-              <div className="stats-header">
-                <i className="bi bi-person stats-icon"></i>
-                <h5 className="stats-title">Total Registered Customers</h5>
+            {/* Total Registered Customers - Amber Theme */}
+            <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-gray-800/70 dark:to-amber-900/30 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-amber-200 dark:border-amber-800/50 hover:border-amber-500 dark:hover:border-amber-400 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-person text-2xl text-amber-600 dark:text-amber-400 mr-3"></i>
+                <h5 className="font-semibold text-amber-900 dark:text-amber-100 text-base">Total Registered Customers</h5>
               </div>
-              <div className="stats-value">{totalUsers}</div>
-              <Link className="stats-link" href={'/app/users'}>
-                <i className="bi bi-eye mr-2"></i>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-50 my-2">{totalUsers}</div>
+              <Link className="inline-flex items-center mt-4 text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 text-sm no-underline group" href={'/app/users'}>
+                <i className="bi bi-eye mr-2 group-hover:scale-110 transition-transform"></i>
                 View Customers
               </Link>
             </div>
 
-            {/* Delinquent Loans */}
-            <div className="stats-card danger-card">
-              <div className="stats-header">
-                <i className="bi bi-exclamation-triangle stats-icon"></i>
-                <h5 className="stats-title">Delinquent Loans</h5>
+            {/* Delinquent Loans - Amber/Red Theme */}
+            <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/30 dark:to-amber-900/30 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-red-200 dark:border-amber-800/50 hover:border-amber-500 dark:hover:border-amber-400 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-exclamation-triangle text-2xl text-amber-600 dark:text-amber-400 mr-3"></i>
+                <h5 className="font-semibold text-amber-900 dark:text-amber-100 text-base">Delinquent Loans</h5>
               </div>
-              <div className="stats-value">{numDelinquentLoans}</div>
-              <Link className="stats-link" href={'/app/loan-management/deliquent-loans'}>
-                <i className="bi bi-eye mr-2"></i>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-50 my-2">{numDelinquentLoans}</div>
+              <Link className="inline-flex items-center mt-4 text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 text-sm no-underline group" href={'/app/loan-management/deliquent-loans'}>
+                <i className="bi bi-eye mr-2 group-hover:scale-110 transition-transform"></i>
                 View Details
               </Link>
             </div>
 
-            {/* Pending Loan Applications */}
-            <div className="stats-card light-card">
-              <div className="stats-header">
-                <i className="bi bi-file-earmark-text stats-icon"></i>
-                <h5 className="stats-title">Pending Loan Applications</h5>
+            {/* Pending Loan Applications - Light Amber Theme */}
+            <div className="bg-gradient-to-br from-amber-50/50 to-yellow-50/50 dark:from-gray-800/50 dark:to-amber-900/20 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-amber-100 dark:border-amber-800/30 hover:border-amber-500 dark:hover:border-amber-400 relative overflow-hidden">
+              <div className="flex items-center mb-4">
+                <i className="bi bi-file-earmark-text text-2xl text-amber-600 dark:text-amber-400 mr-3"></i>
+                <h5 className="font-semibold text-amber-900 dark:text-amber-100 text-base">Pending Loan Applications</h5>
               </div>
-              <div className="stats-value">{loanApplications}</div>
-              <Link className="stats-link" href={'/app/loan-management/loan-applications'}>
-                <i className="bi bi-eye mr-2"></i>
+              <div className="text-3xl font-bold text-amber-900 dark:text-amber-50 my-2">{loanApplications}</div>
+              <Link className="inline-flex items-center mt-4 text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 text-sm no-underline group" href={'/app/loan-management/loan-applications'}>
+                <i className="bi bi-eye mr-2 group-hover:scale-110 transition-transform"></i>
                 View Applications
               </Link>
             </div>

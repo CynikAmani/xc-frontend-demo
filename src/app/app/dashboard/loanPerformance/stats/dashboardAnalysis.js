@@ -14,7 +14,7 @@ const CollapsibleSection = ({ title, children, defaultOpen = false }) => {
     <section style={{ marginBottom: '30px' }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="btn btn-outline-primary"
+        className="btn btn-outline-warning"
         style={{ 
           marginBottom: '10px',
           width: '100%',
@@ -52,12 +52,12 @@ const DashAnalysis = () => {
     return () => darkModeMediaQuery.removeListener(handler);
   }, []);
 
-  // Color schemes that adapt to dark/light mode
+  // Color schemes that adapt to dark/light mode - Updated to amber colors
   const COLORS = isDarkMode 
-    ? ['#3a86ff', '#4cc9f0', '#f8961e', '#f94144', '#8338ec']
-    : ['#105fff', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+    ? ['#f59e0b', '#fbbf24', '#d97706', '#f97316', '#ea580c']
+    : ['#f59e0b', '#fbbf24', '#d97706', '#f97316', '#ea580c'];
 
-  const textColor = isDarkMode ? '#e2e8f0' : '#1e293b'; 
+  const textColor = isDarkMode ? '#f59e0b' : '#1e293b'; 
   const gridColor = isDarkMode ? '#495057' : '#dee2e6';
   const cardBg = isDarkMode ? '#1e293b' : '#ffffff';
   const borderColor = isDarkMode ? '#2b2d42' : '#dee2e6';
@@ -148,7 +148,7 @@ const DashAnalysis = () => {
   if (loading) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: '50vh' }}>
-        <BeatLoader color={isDarkMode ? '#3a86ff' : '#0d6efd'} size={15} />
+        <BeatLoader color="#f59e0b" size={15} />
       </div>
     );
   }
@@ -214,10 +214,10 @@ const DashAnalysis = () => {
                       <h3 className="h6" style={{ color: isDarkMode ? '#adb5bd' : '#6c757d' }}>Summary</h3>
                       <div className="d-flex align-items-center">
                         <div className="p-3 rounded me-3" style={{ 
-                          backgroundColor: isDarkMode ? 'rgba(58, 134, 255, 0.1)' : 'rgba(13, 110, 253, 0.1)'
+                          backgroundColor: isDarkMode ? 'rgba(245, 158, 11, 0.1)' : 'rgba(245, 158, 11, 0.1)'
                         }}>
                           <i className="bi bi-people-fill" style={{
-                            color: isDarkMode ? '#3a86ff' : '#0d6efd',
+                            color: '#f59e0b',
                             fontSize: '1.5rem'
                           }}></i>
                         </div>

@@ -1,22 +1,32 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import axios from 'axios';
-import './navbar.css';
+import {
+  Home,
+  FileText,
+  CreditCard,
+  Settings,
+  BarChart3,
+  Bell,
+  User,
+  Users,
+  DollarSign,
+  Wallet
+} from 'lucide-react';
 
-// Role-based route definitions
+// Role-based route definitions with icons
 const navItems = [
-  { href: '/app/dashboard', icon: '/icons/dashboard.png', label: 'Dashboard', roles: ['admin','customer', 'root_admin'] },
-  { href: '/app/loan-management/loan-applications', icon: '/icons/loans.png', label: 'Manage Loans', roles: ['admin', 'root_admin'] },
-  { href: '/app/loans/my-loans', icon: '/icons/customer-loans.png', label: 'Loans', roles: ['customer'] },
-  { href: '/app/payments/payment-details', icon: '/icons/payment-details.png', label: 'Payment Details', roles: ['customer'] },
-  { href: '/app/configurations/loans-and-interests', icon: '/icons/config.png', label: 'Configurations', roles: ['admin', 'root_admin'] },
-  { href: '/app/reports', icon: '/icons/reports.png', label: 'Reports', roles: ['root_admin'] },
-  { href: '/app/notifications', icon: '/icons/notification.png', label: 'Notifications', roles: ['admin','customer', 'root_admin'] },
-  { href: '/app/my-profile', icon: '/icons/profile.png', label: 'My Profile', roles: ['admin','customer', 'root_admin'] },
-  { href: '/app/users', icon: '/icons/user-management.png', label: 'Manage Users', roles: ['admin', 'root_admin'] },
+  { href: '/app/dashboard', icon: Home, label: 'Dashboard', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/loan-management/loan-applications', icon: FileText, label: 'Manage Loans', roles: ['admin', 'root_admin'] },
+  { href: '/app/loans/my-loans', icon: CreditCard, label: 'Loans', roles: ['customer'] },
+  { href: '/app/payments/payment-details', icon: DollarSign, label: 'Payment Details', roles: ['customer'] },
+  { href: '/app/configurations/loans-and-interests', icon: Settings, label: 'Configurations', roles: ['admin', 'root_admin'] },
+  { href: '/app/reports', icon: BarChart3, label: 'Reports', roles: ['root_admin'] },
+  { href: '/app/notifications', icon: Bell, label: 'Notifications', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/my-profile', icon: User, label: 'My Profile', roles: ['admin','customer', 'root_admin'] },
+  { href: '/app/users', icon: Users, label: 'Manage Users', roles: ['admin', 'root_admin'] },
 ];
 
 const Links = ({ isNavVisible, isMobile }) => {
@@ -34,7 +44,6 @@ const Links = ({ isNavVisible, isMobile }) => {
   const fetchUserType = useCallback(async () => {
     try {
       const { data } = await axios.get('/api/getUserType');
-      
       setUserType(data.userType || '');
     } catch (error) {
       console.error('Error fetching user type:', error);
@@ -52,43 +61,69 @@ const Links = ({ isNavVisible, isMobile }) => {
     if (isMobile) setIsNavPanelVisible(false);
   }, [isMobile]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className={`fixed md:relative top-[7vh] md:top-0 left-0 h-[93vh] md:h-screen w-72 z-50 bg-gradient-to-br from-amber-50 to-amber-100 dark:from-gray-900 dark:to-gray-800 transition-transform duration-300 ease-in-out ${
+        isNavVisible ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+      }`}>
+        <div className="flex items-center justify-center h-full">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500"></div>
+        </div>
+      </div>
+    );
+  }
 
   const userHasAccess = navItem => navItem.roles.includes(userType.toLowerCase());
-
-  // Filter routes based on role
   const filteredNav = navItems.filter(item => userHasAccess(item));
 
   return (
-    <div className={`nav-wrapper ${isNavPanelVisible ? 'show' : 'hidden'}`}>
-      <div className="nav-panel d-flex flex-column justify-content-between">
-        <ul className="nav-list">
+    <div className={`fixed md:relative top-[7vh] md:top-0 left-0 h-[93vh] md:h-screen w-72 z-50 transition-transform duration-300 ease-in-out ${
+      isNavVisible ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+    }`}>
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-orange-50/80 to-yellow-50/60 dark:from-amber-900/20 dark:via-gray-900 dark:to-gray-900"></div>
+      
+      {/* Nav panel */}
+      <div className="relative h-full flex flex-col justify-between bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-xl shadow-amber-500/10 dark:shadow-gray-900/50 p-4">
+        <ul className="space-y-2">
           {filteredNav.map(item => {
+            const IconComponent = item.icon;
             const baseHref = item.href.split('/').slice(0, 3).join('/');
             const isActive = pathname.startsWith(baseHref);
 
             return (
-              <li key={item.href} className={`nav-option ${isActive ? 'active' : ''}`}>
+              <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`link d-flex align-items-center ${isActive ? 'active' : ''}`}
                   onClick={handleNavClick}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+                    isActive 
+                      ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-l-4 border-amber-500' 
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-200 hover:translate-x-1'
+                  }`}
                 >
-                  <div className="icon-wrapper">
-                    <Image 
-                      alt={item.label} 
-                      src={item.icon} 
-                      width={30} 
-                      height={30} 
-                      priority
-                    />
+                  <div className={`p-2 rounded-lg transition-colors ${
+                    isActive 
+                      ? 'bg-amber-500 text-white' 
+                      : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  }`}>
+                    <IconComponent size={22} />
                   </div>
-                  {item.label}
+                  <span className={`font-medium ${isActive ? 'font-semibold' : ''}`}>
+                    {item.label}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
+
+        {/* Optional: Add logout button or other footer content here */}
+        <div className="mt-auto pt-4 border-t border-amber-500/20 dark:border-gray-700">
+          <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
+            <p>© {new Date().getFullYear()} Your Brand</p>
+          </div>
+        </div>
       </div>
     </div>
   );
