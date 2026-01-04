@@ -60,7 +60,7 @@ const logOut = async () => {
         ref={accountRef}
         onClick={onDropdownToggle}
       >
-        <img src="/icons/human.png" alt="account-icon" className="account-icon" />
+        <img src="/icons/human-avatar.png" alt="account-icon" className="account-icon" />
         {isDropdownVisible && (
           <div className="--dropdown-menu fixed">
             <Link href="/app/my-profile" className="dropdown-item">
