@@ -21,9 +21,11 @@ const AppLayout = ({ children }) => {
     const checkIfMobile = () => {
       const mobile = window.innerWidth <= 768;
       setIsMobile(mobile);
-      // Only update visibility if it's the initial load or we're switching to mobile
-      if (mobile !== isMobile) {
-        setIsNavVisible(!mobile);
+      // On mobile, hide nav by default. On desktop, show by default.
+      if (mobile) {
+        setIsNavVisible(false);
+      } else {
+        setIsNavVisible(true);
       }
     };
 
@@ -36,8 +38,26 @@ const AppLayout = ({ children }) => {
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isMobile]);
+  }, []);
   
+  // Close nav when clicking outside on mobile
+  useEffect(() => {
+    if (!isMobile || !isNavVisible) return;
+    
+    const handleClickOutside = () => {
+      setIsNavVisible(false);
+    };
+    
+    // Small delay to avoid immediate closure when clicking menu button
+    const timer = setTimeout(() => {
+      document.addEventListener('click', handleClickOutside);
+    }, 100);
+    
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, [isMobile, isNavVisible]);
 
   const fetchAttributes = useCallback(async () => {
     try {
@@ -65,10 +85,15 @@ const AppLayout = ({ children }) => {
   }, [fetchAttributes]);
 
   const toggleNavVisibility = useCallback(() => {
-    setIsNavVisible(prev => {
-      return !prev;
-    });
+    setIsNavVisible(prev => !prev);
   }, []);
+
+  // Function to hide nav (for mobile link clicks)
+  const hideNavOnMobile = useCallback(() => {
+    if (isMobile) {
+      setIsNavVisible(false);
+    }
+  }, [isMobile]);
 
   const toggleDropdown = useCallback(() => {
     setIsDropdownVisible(prev => !prev);
@@ -87,7 +112,11 @@ const AppLayout = ({ children }) => {
       />
 
       <div className="main">
-        <NavPanel isNavVisible={isNavVisible} isMobile={isMobile} />
+        <NavPanel 
+          isNavVisible={isNavVisible} 
+          isMobile={isMobile} 
+          onNavItemClick={hideNavOnMobile}
+        />
         {isMobile && isNavVisible && (
           <div 
             className="mobile-menu-overlay"

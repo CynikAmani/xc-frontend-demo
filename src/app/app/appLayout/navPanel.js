@@ -1,9 +1,8 @@
 'use client';
-// NavPanel.js remains the same
 import Links from "./navPanelLinks";
 
-const NavPanel = ({ isNavVisible, isMobile }) => {
-  return <Links isNavVisible={isNavVisible} isMobile={isMobile} />;
+const NavPanel = ({ isNavVisible, isMobile, onNavItemClick }) => {
+  return <Links isNavVisible={isNavVisible} isMobile={isMobile} onNavItemClick={onNavItemClick} />;
 };
 
 export default NavPanel;

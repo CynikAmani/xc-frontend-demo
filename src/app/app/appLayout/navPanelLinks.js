@@ -13,7 +13,8 @@ import {
   User,
   Users,
   DollarSign,
-  Wallet
+  Wallet,
+  ChevronLeft
 } from 'lucide-react';
 
 // Role-based route definitions with icons
@@ -29,7 +30,7 @@ const navItems = [
   { href: '/app/users', icon: Users, label: 'Manage Users', roles: ['admin', 'root_admin'] },
 ];
 
-const Links = ({ isNavVisible, isMobile }) => {
+const Links = ({ isNavVisible, isMobile, onNavItemClick }) => {
   const pathname = usePathname();
   const [userType, setUserType] = useState('');
   const [loading, setLoading] = useState(true);
@@ -58,8 +59,10 @@ const Links = ({ isNavVisible, isMobile }) => {
 
   // Hide nav after click if on mobile
   const handleNavClick = useCallback(() => {
-    if (isMobile) setIsNavPanelVisible(false);
-  }, [isMobile]);
+    if (isMobile && onNavItemClick) {
+      onNavItemClick();
+    }
+  }, [isMobile, onNavItemClick]);
 
   if (loading) {
     return (
@@ -85,7 +88,20 @@ const Links = ({ isNavVisible, isMobile }) => {
       
       {/* Nav panel */}
       <div className="relative h-full flex flex-col justify-between bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-xl shadow-amber-500/10 dark:shadow-gray-900/50 p-4">
-        <ul className="space-y-2">
+        {/* Close button for desktop (optional) */}
+        {!isMobile && (
+          <div className="absolute -right-3 top-4 z-50">
+            <button
+              onClick={onNavItemClick}
+              className="p-2 bg-amber-500 text-white rounded-full hover:bg-amber-600 transition-colors shadow-lg"
+              title="Toggle navigation"
+            >
+              <ChevronLeft size={20} />
+            </button>
+          </div>
+        )}
+        
+        <ul className="space-y-2 mt-2">
           {filteredNav.map(item => {
             const IconComponent = item.icon;
             const baseHref = item.href.split('/').slice(0, 3).join('/');
