@@ -94,15 +94,12 @@ export default function SavingsApplicationsList() {
   if (applications.length === 0) {
     return (
       <div className="w-full max-w-2xl mx-auto p-4">
-        <div className="dark:bg-gray-800 bg-white rounded-xl p-8 text-center border dark:border-gray-700 border-gray-200 shadow-sm">
+        <div className="dark:!bg-gray-800 bg-white rounded-xl p-8 text-center border dark:!border-gray-700 border-gray-200 shadow-sm">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full dark:bg-gray-700/50 bg-gray-100 flex items-center justify-center">
             <FaMoneyBillWave className="w-8 h-8 dark:text-gray-400 text-gray-500" />
           </div>
           <h3 className="dark:text-gray-300 text-gray-700 font-medium mb-2">No Applications Yet</h3>
           <p className="dark:text-gray-500 text-gray-600 text-sm mb-4">You haven't submitted any savings applications yet.</p>
-          <button className="text-sm dark:text-amber-400 text-amber-600 hover:underline">
-            Apply for savings
-          </button>
         </div>
       </div>
     );

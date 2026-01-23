@@ -28,7 +28,7 @@ export default function SavingsApplicationsManager() {
               className="px-4 py-2 bg-amber-600/20 dark:bg-amber-500/30 text-amber-700 dark:text-amber-400 rounded flex items-center gap-2"
             >
               <FilePlus className="w-5 h-5" />
-              Apply Now
+              Apply to Save
             </button>
           </div>
           <SavingsApplicationsList onEdit={handleEdit} />
