@@ -73,7 +73,7 @@ class LoanApplication extends Component {
       <div className='conatainer'>
         <div className='d-flex justify-content-end'>
           <button 
-            className={`btn btn-primary mt-2 ${showForm && 'd-none'} mr-4`} 
+            className={`bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-medium py-2.5 px-6 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl shadow-amber-600/20 hover:shadow-amber-600/30 flex items-center justify-center mt-2 ${showForm && 'd-none'} mr-4`} 
             onClick={() => this.triggerForm(null, false, '', '')}
             data-bs-toggle="tooltip" 
             data-bs-placement="top" 

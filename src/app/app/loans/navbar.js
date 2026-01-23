@@ -1,130 +1,215 @@
 'use client'
 
-import { Component } from 'react';
+import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { 
+  FileText, 
+  FilePlus, 
+  Gift, 
+  Menu, 
+  X
+} from 'lucide-react';
 
 const navOptions = [
-  { href: '/app/loans/my-loans', label: 'My Loans', icon: 'bi-file-earmark-text' },
-  { href: '/app/loans/loan-application', label: 'Loan Application', icon: 'bi-file-earmark-plus' },
-  { href: '/app/loans/special-offers', label: 'Special Offers', icon: 'bi-gift' }
+  { href: '/app/loans/my-loans', label: 'My Loans', icon: FileText },
+  { href: '/app/loans/loan-application', label: 'Loan Application', icon: FilePlus },
+  { href: '/app/loans/special-offers', label: 'Special Offers', icon: Gift }
 ];
-
-class Links extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { mobileOpen: false };
-  }
-
-  toggleMobileMenu = () => {
-    this.setState({ mobileOpen: !this.state.mobileOpen });
-  };
-
-  closeMobileMenu = () => {
-    this.setState({ mobileOpen: false });
-  };
-
-  render() {
-    const { pathname } = this.props;
-    const { mobileOpen } = this.state;
-
-    return (
-      <div className="w-full --bg-themed border-b border-gray-200 dark:border-gray-700">
-        {/* Desktop Nav - UNCHANGED */}
-        <ul className="hidden md:flex flex-row gap-4 px-4 py-2">
-          {navOptions.map((opt) => (
-            <li
-              key={opt.href}
-              className={`flex items-center px-3 py-2 rounded-lg transition-colors cursor-pointer ${
-                pathname === opt.href
-                  ? 'bg-indigo-200 dark:bg-blue-200 text-indigo-700 dark:text-indigo-900'
-                  : 'hover:bg-gray-100 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300'
-              }`}
-            >
-              <i className={`bi ${opt.icon} mr-2 text-lg`}></i>
-              <Link href={opt.href} className="text-sm font-medium">
-                {opt.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        {/* Mobile Nav - IMPROVED */}
-        <div className="md:hidden">
-          {/* Mobile Header */}
-          <div className="p-2">
-            <button
-              onClick={this.toggleMobileMenu}
-              className="flex items-center gap-2 px-4 py-3 w-full justify-end rounded-xl text-gray-700 dark:text-gray-200 shadow-sm hover:shadow-md transition-all duration-200"
-              aria-expanded={mobileOpen}
-              aria-label="Navigation menu"
-            >
-              <div className="flex items-center">
-                <span className="font-semibold mr-2">Menu</span>
-                <i className="bi bi-list text-xl text-indigo-600 dark:text-indigo-200"></i>
-              </div>
-            </button>
-          </div>
-
-          {/* Mobile Dropdown */}
-          {mobileOpen && (
-            <div className="absolute left-2 right-2 mx-auto z-50 animate-in fade-in-0 zoom-in-95 duration-200">
-              <div className="dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-50 overflow-hidden backdrop-blur-sm bg-white/95 dark:bg-gray-800/95">
-                <div className="p-3 border-b border-gray-100 dark:border-gray-900 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-gray-800 dark:text-gray-200 text-sm">Navigation Menu</h3>
-                    <button
-                      onClick={this.closeMobileMenu}
-                      className="p-1 rounded-lg hover:bg-white dark:hover:bg-gray-700 transition-colors"
-                      aria-label="Close menu"
-                    >
-                      <i className="bi bi-x-lg text-gray-900 bg-red-200 p-2 rounded-md text-sm"></i>
-                    </button>
-                  </div>
-                </div>
-                
-                <div className="p-2">
-                  {navOptions.map((opt, index) => (
-                    <Link
-                      key={opt.href}
-                      href={opt.href}
-                      onClick={this.closeMobileMenu}
-                      className={`flex items-center gap-4 px-4 py-4 rounded-xl transition-all duration-200 group ${
-                        pathname === opt.href
-                          ? 'bg-indigo-100 dark:bg-gray-700 text-indigo-700 dark:text-blue-300 shadow-sm'
-                          : 'hover:bg-gray-50 dark:hover:bg-gray-700/80 text-gray-700 dark:text-gray-300 hover:shadow-sm'
-                      } ${index < navOptions.length - 1 ? 'mb-1' : ''}`}
-                    >
-                      <div className={`flex items-center justify-center w-10 h-10 rounded-lg ${
-                        pathname === opt.href 
-                          ? 'bg-blue-500 text-white' 
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 group-hover:bg-indigo-100 group-hover:text-indigo-600 dark:group-hover:bg-indigo-900/40'
-                      } transition-colors duration-200`}>
-                        <i className={`bi ${opt.icon} text-lg`}></i>
-                      </div>
-                      <div className="flex-1">
-                        <span className="font-medium text-sm">{opt.label}</span>
-                      </div>
-                      
-                    </Link>
-                  ))}
-                </div>
-              </div>
-              
-              {/* Backdrop */}
-              <div 
-                className="fixed inset-0 bg-black/20 dark:bg-black/40 -z-10 backdrop-blur-sm animate-in fade-in-0 duration-200"
-                onClick={this.closeMobileMenu}
-              />
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-}
 
 export default function Navbar() {
   const pathname = usePathname();
-  return <Links pathname={pathname} />;
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile menu when clicking outside or pressing ESC
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (mobileMenuOpen && !event.target.closest('.mobile-menu-container')) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [mobileMenuOpen]);
+
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [mobileMenuOpen]);
+
+  return (
+    <>
+      {/* Desktop Navigation - ORIGINAL LAYOUT (only styling updated) */}
+      <div className="!hidden md:!flex !flex-row !gap-4 !px-4 !py-2 !w-full !border-b !border-gray-200 dark:!border-gray-700 dark:!bg-gray-900 !bg-white">
+        {navOptions.map((opt) => {
+          const Icon = opt.icon;
+          const isActive = pathname === opt.href;
+          
+          return (
+            <Link
+              key={opt.href}
+              href={opt.href}
+              className={`
+                !flex !items-center !px-3 !py-2 !rounded-lg !transition-colors
+                ${isActive
+                  ? 'dark:!bg-amber-600/20 !bg-amber-600/20 dark:!text-amber-400 !text-amber-700'
+                  : 'dark:!text-gray-300 !text-gray-700 dark:hover:!bg-gray-800 hover:!bg-gray-100'
+                }
+              `}
+            >
+              <Icon className="!text-lg !mr-2" size={18} />
+              <span className="!text-sm !font-medium">{opt.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Mobile Navigation */}
+      <div className="md:!hidden !w-full !border-b !border-gray-200 dark:!border-gray-700 dark:!bg-gray-900 !bg-white">
+        {/* Mobile Menu Button - Fixed */}
+        <div className="mobile-menu-container !fixed  !right-0 mt-2 mr-1 !z-50">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="!p-3 !rounded-md dark:!bg-amber-600/30 dark:!border-amber-500 !bg-amber-600/30 !border !border-amber-600 !shadow-lg hover:!shadow-xl !transition-all !duration-200"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileMenuOpen ? (
+              <X className="!w-5 !h-5 dark:!text-amber-500 !text-amber-300" />
+            ) : (
+              <Menu className="!w-5 !h-5 dark:!text-amber-500 !text-amber-700" />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Current Page Indicator */}
+        <div className="!flex !items-center !justify-center !py-4">
+          <div className="!flex !items-center !space-x-3">
+            <div className="!p-2 !rounded-lg dark:!bg-amber-900/30 !bg-amber-100 opacity-0">
+              {navOptions.find(opt => opt.href === pathname) && (() => {
+                const activeOption = navOptions.find(opt => opt.href === pathname);
+                const Icon = activeOption?.icon;
+                return Icon ? <Icon className="!w-5 !h-5 dark:!text-amber-400 !text-amber-600" /> : null;
+              })()}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu Overlay - SAME GRID LAYOUT AS SAVINGS APPLICATIONS */}
+        {mobileMenuOpen && (
+          <div className="mobile-menu-container !fixed !inset-0 !z-40">
+            {/* Backdrop */}
+            <div 
+              className="!absolute !inset-0 dark:!bg-gray-900/90 !bg-gray-900/80 !backdrop-blur-sm"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            
+            {/* Menu Panel - EXACT SAME GRID LAYOUT */}
+            <div className="!absolute !inset-x-0 !bottom-0 dark:!bg-gray-800 !bg-white !rounded-t-2xl !shadow-2xl animate-slide-up">
+              {/* Close handle */}
+              <div className="!flex !justify-center !py-3">
+                <div className="!w-12 !h-1.5 dark:!bg-gray-700 !bg-gray-300 !rounded-full" />
+              </div>
+              
+              {/* Title */}
+              <div className="!px-6 !py-4 !border-b dark:!border-gray-700 !border-gray-200">
+                <h2 className="!text-lg !font-semibold dark:!text-white !text-gray-900">
+                  Navigation Menu
+                </h2>
+              </div>
+              
+              {/* Tab Grid - EXACT SAME 3×1 GRID LAYOUT */}
+              <div className="!p-4">
+                <div className="!grid !grid-cols-3 !gap-3">
+                  {navOptions.map(opt => {
+                    const Icon = opt.icon;
+                    const isActive = pathname === opt.href;
+                    
+                    return (
+                      <Link
+                        key={opt.href}
+                        href={opt.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`!flex !flex-col !items-center !justify-center !p-4 !rounded-xl !transition-all !duration-200 ${
+                          isActive
+                            ? 'dark:!bg-amber-900/30 !bg-amber-100 dark:!border-amber-500/50 !border-amber-200 !border'
+                            : 'dark:!bg-gray-700/50 !bg-gray-100 dark:hover:!bg-gray-700 hover:!bg-gray-200'
+                        }`}
+                      >
+                        <div className={`!mb-2 !p-3 !rounded-full ${
+                          isActive
+                            ? 'dark:!bg-amber-900/50 !bg-amber-200'
+                            : 'dark:!bg-gray-600/50 !bg-gray-200'
+                        }`}>
+                          <Icon className={`!w-5 !h-5 ${
+                            isActive
+                              ? 'dark:!text-amber-400 !text-amber-700'
+                              : 'dark:!text-gray-400 !text-gray-600'
+                          }`} />
+                        </div>
+                        <span className={`!text-xs !font-medium !text-center ${
+                          isActive
+                            ? 'dark:!text-amber-400 !text-amber-700'
+                            : 'dark:!text-gray-300 !text-gray-700'
+                        }`}>
+                          {opt.label}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+                
+                {/* Current Active Tab Display */}
+                <div className="!mt-6 !p-4 dark:!bg-gray-900/50 !bg-gray-100 !rounded-lg">
+                  <div className="!flex !items-center !space-x-3">
+                    <div className="!p-2 !rounded-lg dark:!bg-amber-900/30 !bg-amber-100">
+                      {navOptions.find(opt => opt.href === pathname) && (() => {
+                        const activeOption = navOptions.find(opt => opt.href === pathname);
+                        const Icon = activeOption?.icon;
+                        return Icon ? <Icon className="!w-5 !h-5 dark:!text-amber-400 !text-amber-600" /> : null;
+                      })()}
+                    </div>
+                    <div>
+                      <p className="!text-sm dark:!text-gray-400 !text-gray-600">Currently viewing</p>
+                      <p className="!font-semibold dark:!text-white !text-gray-900">
+                        {navOptions.find(opt => opt.href === pathname)?.label || 'Navigation'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Close Button */}
+              <div className="!p-4 !border-t dark:!border-gray-700 !border-gray-200">
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="!w-full !py-3 !px-4 dark:!bg-gray-700 !bg-gray-200 dark:!text-gray-300 !text-gray-700 !rounded-lg !font-medium hover:dark:!bg-gray-600 hover:!bg-gray-300 !transition-colors"
+                >
+                  Close Menu
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
 }

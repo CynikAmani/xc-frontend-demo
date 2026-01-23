@@ -10,6 +10,7 @@ import InsightsBarCharts from './loanPerformance/charts/loanPerformance';
 import GetDistrict from './util/setDistrictForm';
 import checkImageAvailability from '../../../util/checkImageAvailability';
 import DashAnalysis from './loanPerformance/stats/dashboardAnalysis';
+import { PiggyBank } from 'lucide-react';
 
 class AdminDashboard extends Component {
   constructor(props) {
@@ -23,6 +24,7 @@ class AdminDashboard extends Component {
       totalInterest: 0,
       numActiveLoans: 0,
       numNewNotifications: 0,
+      numSavingsApplications: 0,
       user: {
         fullname: '',
         phone: '',
@@ -45,6 +47,7 @@ class AdminDashboard extends Component {
     this.fetchUserDetails();
     this.checkMobileView();
     this.getNumNewFeedbackReplies();
+    this.getNumSavingsApplications(); 
     window.addEventListener('resize', this.checkMobileView);
   }
 
@@ -103,6 +106,17 @@ class AdminDashboard extends Component {
     }
   }
 
+
+  getNumSavingsApplications = async () => { 
+    try {
+      const { data } = await axios.get('/api/getNumSavingsApplications');
+      this.setState({numSavingsApplications: data.count});
+    } catch (error) {
+      console.log(`failed to load data:`, error);
+      
+    }
+  }
+
   fetchAdminStats = async () => {
     try {
       const response = await axios.get('/api/getAdminLoanStats');
@@ -156,6 +170,7 @@ class AdminDashboard extends Component {
       totalInterest,
       numActiveLoans,
       numNewNotifications,
+      numSavingsApplications,
       user,
       districtSet,
       loading,
@@ -243,6 +258,21 @@ class AdminDashboard extends Component {
                )}
              </div>
              <div className="font-medium text-sm">Loan Applications</div>
+           </Link>
+
+
+
+           {/* Savings Applications */}
+           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/50" href={'/app/savings-management/savings-applications'}>
+             <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 relative">
+               <PiggyBank className="w-8 h-8"/>
+               {numSavingsApplications > 0 && (
+                 <span className="absolute -top-3 -right-3 bg-gradient-to-br from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 text-white rounded-full min-w-[24px] h-6 px-1.5 flex items-center justify-center text-xs font-bold whitespace-nowrap">
+                   {numSavingsApplications > 999 ? '999+' : numSavingsApplications}
+                 </span>
+               )}
+             </div>
+             <div className="font-medium text-sm">Savings Applications</div>
            </Link>
 
 
