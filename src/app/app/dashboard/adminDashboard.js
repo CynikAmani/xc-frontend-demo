@@ -263,7 +263,7 @@ class AdminDashboard extends Component {
 
 
            {/* Savings Applications */}
-           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/50" href={'/app/savings-management/savings-applications'}>
+           <Link className="dark:bg-amber-950/30 rounded-xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-200 dark:border-amber-700/50 hover:border-amber-500 dark:hover:border-amber-500 no-underline text-gray-800 dark:text-amber-100 flex flex-col items-center relative overflow-hidden group hover:bg-amber-50 dark:hover:bg-amber-950/50" href={'/app/savings-management'}>
              <div className="text-2xl mb-3 text-amber-500 dark:text-amber-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 relative">
                <PiggyBank className="w-8 h-8"/>
                {numSavingsApplications > 0 && (
