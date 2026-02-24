@@ -1,12 +1,12 @@
 'use client';
 import React, { Component } from 'react';
 import axios from 'axios';
-import moment from 'moment'; // Import Moment.js
+import moment from 'moment';
 import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
-import jsPDF from 'jspdf';
+import { generateAgreementPDF } from './printAgreement';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const BASEURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
 class AgreementInfo extends Component {
   constructor(props) {
@@ -14,9 +14,9 @@ class AgreementInfo extends Component {
 
     this.state = {
       agreementRefs: {},
-      adminImgExists: null, // To track if ID image exists
+      adminImgExists: null,
       clientImgExists: null,
-      loading: true,       // Loading state for the whole component
+      loading: true,
       userDetails: {},
       adminAgreementRefs: {},
       userAgreementRefs: {},
@@ -43,7 +43,6 @@ class AgreementInfo extends Component {
     try {
       const response = await axios.post('/api/getAgreementRefs');
       this.setState({ adminAgreementRefs: response.data }, () => {
-        
         this.checkIdImageExists('admin');
       });
     } catch (error) {
@@ -52,7 +51,6 @@ class AgreementInfo extends Component {
   };
 
   getClientAgreementRefs = async () => {
-    
     try {
       const response = await axios.post('/api/getAgreementRefs', {userId: this.props.loanDetails.clientUsername});
       this.setState({ userAgreementRefs: response.data }, () => {
@@ -64,141 +62,53 @@ class AgreementInfo extends Component {
   };
 
   checkIdImageExists = (user) => {
-  const key = `${user}AgreementRefs`;
-  const { nationalIdImgName } = this.state[key];
-  if (!nationalIdImgName) return;
+    const key = `${user}AgreementRefs`;
+    const { nationalIdImgName } = this.state[key];
+    if (!nationalIdImgName) return;
 
-  const imageUrl = `${BASEURL}/${nationalIdImgName}`;
+    const imageUrl = `${BASEURL}/${nationalIdImgName}`;
 
-  const img = new Image();
-  img.src = imageUrl;
+    const img = new Image();
+    img.src = imageUrl;
 
-  img.onload = () => {
-    if (user.includes('ad')) this.setState({ adminImgExists: true });
-    else this.setState({ clientImgExists: true });
+    img.onload = () => {
+      if (user.includes('ad')) this.setState({ adminImgExists: true });
+      else this.setState({ clientImgExists: true });
+    };
+
+    img.onerror = () => {
+      if (user.includes('ad')) this.setState({ adminImgExists: false });
+      else this.setState({ clientImgExists: false });
+    };
   };
-
-  img.onerror = () => {
-    if (user.includes('ad')) this.setState({ adminImgExists: false });
-    else this.setState({ clientImgExists: false });
-  };
-};
-
 
   calculateReturnDate = (weeks) => {
     if (!weeks || isNaN(weeks)) {
-      return 'Invalid Date'; // Handle invalid inputs gracefully
+      return 'Invalid Date';
     }
-    const returnDate = moment().add(weeks, 'weeks'); // Add weeks using Moment.js
-    return returnDate.format('D MMM, YYYY'); // Format the date as desired
+    const returnDate = moment().add(weeks, 'weeks');
+    return returnDate.format('D MMM, YYYY');
   };
 
-
-
-
-
-  handlePrint = () => {
+  handlePrint = async () => {
     const { adminAgreementRefs, userAgreementRefs, userDetails } = this.state;
     const { loanDetails } = this.props;
-    const returnDate = loanDetails.duration
-      ? this.calculateReturnDate(parseInt(loanDetails.duration, 10))
-      : 'Invalid Date';
-
-    const doc = new jsPDF();
-
-    // Header
-    doc.setFontSize(18);
-    doc.text('XANDER CREDITORS', 105, 20, null, null, 'center');
-    doc.setFontSize(16);
-    doc.text('AGREEMENT LETTER', 105, 30, null, null, 'center');
-
-    // Agreement Details
-    doc.setFontSize(12);
-    doc.text(
-      `I/WE, ${loanDetails.clientName}, saw the need to borrow money from Xander Creditors amounting to ${formatCurrency(
-        loanDetails.loanAmount
-      )} on ${formatDate(loanDetails.loanGrantDate)}, which is to be paid back on ${returnDate} in a total of (including interest of ${
-        loanDetails.interestRate
-      }%) ${formatCurrency(loanDetails.returnAmount)} repayable in a space of ${loanDetails.duration} ${
-        loanDetails.duration > 1 ? 'weeks' : 'week'
-      }.`,
-      10,
-      50,
-      { maxWidth: 190 }
-    );
-    doc.text(
-      `On behalf of Xander Creditors, I, ${userDetails.fullname}, on ${formatDate(
-        loanDetails.loanGrantDate
-      )}, approved and authorized the payment of ${formatCurrency(loanDetails.loanAmount)} to ${
-        loanDetails.clientName
-      }, which is to be paid back in full including interest (of ${loanDetails.interestRate}%) no later than ${returnDate}.`,
-      10,
-      80,
-      { maxWidth: 190 }
-    );
-
-    // National ID Photos and Signatures
-    const adminIdPath = `${BASEURL}/${adminAgreementRefs.nationalIdImgName}`;
-    const clientIdPath = `${BASEURL}/${userAgreementRefs.nationalIdImgName}`;
-    const adminSignature = adminAgreementRefs.signatureData;
-    const clientSignature = userAgreementRefs.signatureData;
-
-    const loadImage = async (src, x, y, width, height) => {
-      const img = new Image();
-      img.src = src;
-      return new Promise((resolve) => {
-        img.onload = () => {
-          doc.addImage(img, 'JPEG', x, y, width, height);
-          resolve();
-        };
-        img.onerror = resolve; // Skip if the image fails
-      });
-    };
-
-    const generateDocument = async () => {
-      // Admin National ID
-      doc.text(`${userDetails.fullname}`, 15, 105);
-      await loadImage(adminIdPath, 15, 110, 80, 65); // Slightly increased width and height
-      
-
-      // Client National ID
-      doc.text(`${loanDetails.clientName}`, 105, 105);
-      await loadImage(clientIdPath, 105, 110, 80, 65); // Slightly increased width and height
-
-      // Admin Signature
-      if (adminSignature) {
-        await loadImage(adminSignature, 15, 190, 35, 15); // Further reduced width and height
-        doc.text(`${userDetails.fullname}'s Signature`, 15, 215);
-      }
-
-      // Client Signature
-      if (clientSignature) {
-        await loadImage(clientSignature, 105, 190, 35, 15); // Further reduced width and height
-        doc.text(`${loanDetails.clientName}'s Signature`, 105, 215);
-      }
-
-      doc.save('Agreement_Letter.pdf');
-    };
-
-    generateDocument();
-};
-
-
+    
+    await generateAgreementPDF(loanDetails, userDetails, adminAgreementRefs, userAgreementRefs);
+  };
 
   render() {
     const { adminImgExists, clientImgExists, loading, userDetails, adminAgreementRefs, userAgreementRefs } = this.state;
     const { loanDetails } = this.props;
 
-    // Calculate return date based on loan details
     const returnDate = loanDetails.duration
       ? this.calculateReturnDate(parseInt(loanDetails.duration, 10))
       : 'Invalid Date';
 
-    // Show loading spinner until all data is loaded
     if (loading) {
       return (
         <div className="container my-4 p-0 text-center">
-          <div className="spinner-border text-primary" role="status">
+          <div className="spinner-border text-amber-500 dark:!text-amber-500" role="status">
             <span className="visually-hidden">Loading...</span>
           </div>
         </div>
@@ -207,108 +117,159 @@ class AgreementInfo extends Component {
 
     return (
       <div className="container my-4 p-0">
-        <div className='container d-flex justify-content-end'>
-            <span className='btn btn-sm btn-outline-primary mr-5' onClick={this.handlePrint}>
-              <i className='bi bi-printer-fill'></i> Print
-            </span>
-            <span className='btn btn-sm btn-outline-danger' onClick={this.props.onClose}><i className='bi bi-x-circle-fill'></i> Close</span>
-        </div>
-        <div className="text-center">
-          <h3 className='h5'>XANDER CREDITORS</h3>
-          <h5>AGREEMENT LETTER</h5>
-        </div>
-        <div className="mt-4">
-          <p className='mb-2 text-justified'>
-            I/WE, <strong>{loanDetails.clientName}</strong>, saw the need to money borrow from Xander Creditors
-            amounting to <strong>{formatCurrency(loanDetails.loanAmount)}</strong> on{' '}
-            <strong>{formatDate(loanDetails.loanGrantDate)}</strong>, which is to be paid back on{' '}
-            <strong>{returnDate}</strong> in a total of (including interest of {loanDetails.interestRate}%) <strong>{formatCurrency(loanDetails.returnAmount)}</strong> {' '}
-            repayable in a space of <strong>{loanDetails.duration}</strong> {loanDetails.duration > 1 ? ' weeks' : ' week'}.
-          </p>
-          <p className='mb-2 text-justified'>
-            On behalf of Xander Creditors, I, <strong>{userDetails.fullname}</strong>, on <strong>{formatDate(loanDetails.loanGrantDate)}</strong>, 
-            approved and authorized the payment of <strong>{formatCurrency(loanDetails.loanAmount)}</strong> to <strong>{loanDetails.clientName}</strong>, 
-            which is to be paid back in full including interest (of <strong>{loanDetails.interestRate}%</strong>) no later than <strong>{formatDate(loanDetails.returnDate)}</strong>.
-          </p>
+        <div className="d-flex justify-content-end gap-2 mb-3">
+          <button 
+            className="btn btn-sm btn-amber-500 dark:!bg-amber-500 dark:!text-white dark:hover:!bg-amber-600 border-0" 
+            onClick={this.handlePrint}
+          >
+            <i className="bi bi-printer-fill me-1"></i> Print
+          </button>
+          <button 
+            className="btn btn-sm btn-outline-secondary dark:!text-gray-300 dark:!border-gray-600" 
+            onClick={this.props.onClose}
+          >
+            <i className="bi bi-x-circle-fill me-1"></i> Close
+          </button>
         </div>
 
-        {/* ID Image and Signature Section */}
-        <div className="mt-4">
-          <div className="row justify-content-center">
-            <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>Admin National ID Photo:</h6>
-              {adminImgExists ? (
-                <img
-                  src={`${BASEURL}/${adminAgreementRefs.nationalIdImgName}`}
-                  alt="National ID"
-                  className="img-fluid rounded"
-                  style={{
-                    width: '100%',
-                    maxWidth: '400px',
-                    height: 'auto',
-                  }}
-                />
-              ) : (
-                <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>The National ID photo for {userDetails.fullname} is missing or expired, as such, another photo should be uploaded</p>
+        {/* Agreement Card */}
+        <div className="card border-0 shadow-sm dark:!bg-gray-800">
+          {/* Header with gold theme */}
+          <div className="card-header bg-amber-500 dark:!bg-amber-600 text-white py-3 border-0 ">
+            <h3 className="h5 text-center mb-0 fw-bold">XANDER CREDITORS</h3>
+            <p className="text-center mb-0 small text-amber-100 dark:!text-amber-200">AGREEMENT LETTER</p>
+          </div>
+
+          <div className="card-body p-4 dark:!bg-gray-900 rounded">
+            {/* Agreement Text */}
+            <div className="mb-4">
+              <p className="text-justify mb-3 dark:!text-gray-200 dark:!bg-gray-900 p-3 rounded">
+                I/WE, <strong className="text-amber-700 dark:!text-amber-400">{loanDetails.clientName}</strong>, saw the need to borrow money from Xander Creditors
+                amounting to <strong className="text-amber-700 dark:!text-amber-400">{formatCurrency(loanDetails.loanAmount)}</strong> on{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{formatDate(loanDetails.loanGrantDate)}</strong>, meant to be paid back on{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{returnDate}</strong> in a total of {' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{formatCurrency(loanDetails.returnAmount)}</strong> ( <strong className="text-amber-700 dark:!text-amber-400">{loanDetails.interestRate}%</strong> interest) repayable in a space of{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{loanDetails.duration}</strong> {loanDetails.duration > 1 ? 'weeks' : 'week'}.
+              </p>
+              <p className="text-justify mb-0 dark:!text-gray-200">
+                On behalf of Xander Creditors, I, <strong className="text-amber-700 dark:!text-amber-400">{userDetails.fullname}</strong>, on{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{formatDate(loanDetails.loanGrantDate)}</strong>, approved and authorized the payment of{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{formatCurrency(loanDetails.loanAmount)}</strong> to{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{loanDetails.clientName}</strong>, which is to be paid back in full including interest 
+                (of <strong className="text-amber-700 dark:!text-amber-400">{loanDetails.interestRate}%</strong>) no later than{' '}
+                <strong className="text-amber-700 dark:!text-amber-400">{formatDate(loanDetails.returnDate)}</strong>.
+              </p>
+            </div>
+
+            {/* ID Images Section */}
+            <div className="mt-4">
+              <h5 className="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom border-amber-200 dark:!border-amber-700 dark:!text-gray-400">
+                <i className="bi bi-card-image me-2 text-amber-500 dark:!text-amber-400"></i>
+                National ID Photos
+              </h5>
+              
+              <div className="row g-4">
+                <div className="col-12 col-md-6">
+                  <div className="bg-light dark:!bg-gray-800 p-3 rounded">
+                    <p className="fw-medium mb-2 dark:!text-gray-200">{userDetails.fullname}</p>
+                    {adminImgExists ? (
+                      <div className="d-flex justify-content-center bg-white dark:!bg-gray-900 p-3 rounded">
+                        <img
+                          src={`${BASEURL}/${adminAgreementRefs.nationalIdImgName}`}
+                          alt="National ID"
+                          className="img-fluid rounded"
+                          style={{ maxWidth: '300px', height: 'auto', aspectRatio: '4/3', objectFit: 'contain' }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="bg-white dark:!bg-gray-900 rounded d-flex align-items-center justify-content-center p-4 border border-dashed dark:!border-gray-600" style={{ minHeight: '180px' }}>
+                        <p className="text-muted dark:!text-gray-400 text-center small mb-0">
+                          The National ID photo for {userDetails.fullname} is missing or expired.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-            <div className="col-12 col-md-6 mb-3 border border-secondary p-2 rounded">
-              <h6 className='h6 mb-2'>{userDetails.fullname} National ID Photo:</h6>
-              {clientImgExists ? (
-                <img
-                  src={`${BASEURL}/${userAgreementRefs.nationalIdImgName}`}
-                  alt="National ID"
-                  className="img-fluid rounded"
-                  style={{
-                    width: '100%',
-                    maxWidth: '400px',
-                    height: 'auto',
-                  }}
-                />
-              ) : (
-                <div style={{ width: '100%', height: '150px', border: '1px dashed #ccc', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <p>Customer National ID Photo is missing or expired</p>
+                
+                <div className="col-12 col-md-6">
+                  <div className="bg-light dark:!bg-gray-800 p-3 rounded">
+                    <p className="fw-medium mb-2 dark:!text-gray-200">{loanDetails.clientName}</p>
+                    {clientImgExists ? (
+                      <div className="d-flex justify-content-center bg-white dark:!bg-gray-900 p-3 rounded">
+                        <img
+                          src={`${BASEURL}/${userAgreementRefs.nationalIdImgName}`}
+                          alt="National ID"
+                          className="img-fluid rounded"
+                          style={{ maxWidth: '300px', height: 'auto', aspectRatio: '4/3', objectFit: 'contain' }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="bg-white dark:!bg-gray-900 rounded d-flex align-items-center justify-content-center p-4 border border-dashed dark:!border-gray-600" style={{ minHeight: '180px' }}>
+                        <p className="text-muted dark:!text-gray-400 text-center small mb-0">
+                          Customer National ID Photo is missing or expired.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
-            <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>{userDetails.fullname} - Digital Signature:</h6>
-              {adminAgreementRefs.signatureData ? (
-                <img
-                  src={adminAgreementRefs.signatureData}
-                  alt="Signature"
-                  className="img-fluid bg-light"
-                  style={{
-                    width: '250px',
-                    height: '100px',
-                    border: '1px solid #ccc',
-                    padding: '5px',
-                  }}
-                />
-              ) : (
-                <p>N/A</p>
-              )}
+
+            {/* Signatures Section */}
+            <div className="mt-4">
+              <h5 className="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom border-amber-200 dark:!border-amber-700 dark:!text-gray-400">
+                <i className="bi bi-pencil-square me-2 text-amber-500 dark:!text-amber-400"></i>
+                Digital Signatures
+              </h5>
+              
+              <div className="row g-4">
+                <div className="col-12 col-md-6">
+                  <div className="bg-light dark:!bg-gray-800 p-3 rounded">
+                    <p className="fw-medium mb-2 dark:!text-gray-200">{userDetails.fullname}</p>
+                    {adminAgreementRefs.signatureData ? (
+                      <div className="bg-gray-300 rounded border dark:!border-gray-600 p-3 d-inline-block">
+                        <img
+                          src={adminAgreementRefs.signatureData}
+                          alt="Signature"
+                          className="img-fluid"
+                          style={{ width: '200px', height: '80px', objectFit: 'contain' }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="bg-white dark:!bg-gray-900 rounded d-flex align-items-center justify-content-center border border-dashed dark:!border-gray-600" style={{ width: '200px', height: '80px' }}>
+                        <p className="text-muted dark:!text-gray-400 small mb-0">N/A</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="col-12 col-md-6">
+                  <div className="bg-light dark:!bg-gray-800 p-3 rounded">
+                    <p className="fw-medium mb-2 dark:!text-gray-200">{loanDetails.clientName}</p>
+                    {userAgreementRefs.signatureData ? (
+                      <div className="bg-gray-300 rounded border dark:!border-gray-600 p-3 d-inline-block">
+                        <img
+                          src={userAgreementRefs.signatureData}
+                          alt="Signature"
+                          className="img-fluid"
+                          style={{ width: '200px', height: '80px', objectFit: 'contain' }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="bg-white dark:!bg-gray-900 rounded d-flex align-items-center justify-content-center border border-dashed dark:!border-gray-600" style={{ width: '200px', height: '80px' }}>
+                        <p className="text-muted dark:!text-gray-400 small mb-0">N/A</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="col-12 col-md-6">
-              <h6 className='h6 mb-2'>{loanDetails.clientName} - Digital Signature:</h6>
-              {userAgreementRefs.signatureData ? (
-                <img
-                  src={userAgreementRefs.signatureData}
-                  alt="Signature"
-                  className="img-fluid bg-light"
-                  style={{
-                    width: '250px',
-                    height: '100px',
-                    border: '1px solid #ccc',
-                    padding: '5px',
-                  }}
-                />
-              ) : (
-                <p>N/A</p>
-              )}
-            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="card-footer bg-white dark:!bg-gray-900 border-top-0 text-muted dark:!text-gray-400 small py-3 text-center">
+            <i className="bi bi-dot me-1 text-amber-500 dark:!text-amber-400"></i>
+            This is a computer generated document. Valid without signature.
           </div>
         </div>
       </div>

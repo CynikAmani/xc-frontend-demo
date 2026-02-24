@@ -6,7 +6,7 @@ import { formatCurrency } from '../../../../util/formatedCurrency';
 import { formatDate } from '../../../../util/formatDate';
 import jsPDF from 'jspdf';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const BASEURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
 class AgreementInfo extends Component {
   constructor(props) {

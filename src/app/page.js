@@ -7,7 +7,7 @@ import ContactSection from './contactSection';
 import Advert from './advert';
 import DollarWaveLoader from '../util/loaders/loader';
 
-const baseURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const baseURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
 const LandingPage = () => {
   const [systemAttributes, setSystemAttributes] = useState({

@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { BeatLoader } from 'react-spinners';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const BASEURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
 class ClientAgreementInfo extends Component {
   constructor(props) {

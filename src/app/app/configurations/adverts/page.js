@@ -4,7 +4,7 @@ import axios from 'axios';
 import Swal from 'sweetalert2';
 import DollarWaveLoader from '../../../../util/loaders/loader'; // Importing the loader
 
-const baseURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const baseURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
 class AdvertsAndBrandImages extends Component {
   constructor(props) {

@@ -9,7 +9,9 @@ import { isPayloadAllSet } from '../../../../util/checkPayload';
 import { formatCurrency } from '../../../../util/formatedCurrency';
 import sendEmail from '../../../../util/emailService/email';
 import AgreementInfo from './agreementInfo';
+import AgreementRefs from './agreementRefs';
 import FeedbackForm from '../../dashboard/util/customerFeedbacks/customerFeedbackForm';
+import DollarWaveLoader from '../../../../util/loaders/loader';
 
 const LoanApplicationForm = (props) => {
   const {
@@ -30,15 +32,17 @@ const LoanApplicationForm = (props) => {
     options: []
   });
   const [returnAmount, setReturnAmount] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [showAgreementPanel, setShowAgreementPanel] = useState(false);
   const [onEditNumWeeks, setOnEditNumWeeks] = useState(null);
   const [showFeedbackPopUp, setShowFeedbackPopUp] = useState(false);
+  const [hasAgreementRefs, setHasAgreementRefs] = useState(false);
 
   useEffect(() => {
     const initializeForm = async () => {
       setLoading(true);
+      await checkAgreementRefs();
       await fetchNumWeeks();
 
       if (editMode && payload) {
@@ -91,6 +95,23 @@ const LoanApplicationForm = (props) => {
     }
   };
 
+
+
+  const checkAgreementRefs = async () => {
+  try {
+    await axios.post('/api/getAgreementRefs');  
+    setHasAgreementRefs(true);
+  } catch (error) {
+    if (error.response?.status === 404) {
+      setHasAgreementRefs(false);
+    } else {
+      console.error('Agreement check failed:', error);
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
+
   const fetchNumWeeks = async () => {
     try {
       const response = await axios.get('/api/getNumWeeks');
@@ -120,10 +141,11 @@ const LoanApplicationForm = (props) => {
 
   const toggleAgreementInfo = () => {
     setShowAgreementPanel(prev => {
+
       const newValue = !prev;
       if (!newValue) {
-        const randomNumber = Math.floor(Math.random() * 7);
-        if (randomNumber === 3) {
+        const randomNumber = Math.floor(Math.random() * 3) + 1; // Generates a number between 1 and 3
+        if (randomNumber === 2) {
           setShowFeedbackPopUp(true);
         }
       }
@@ -212,9 +234,7 @@ const LoanApplicationForm = (props) => {
       if (editMode) {
         refreshCallback();
         onClose();
-      }
-
-      if (!editMode) {
+      } else {
         const adminEmailData = {
           to_name: 'Admin',
           subject: 'New Loan Application Alert',
@@ -256,7 +276,18 @@ const LoanApplicationForm = (props) => {
   };
 
   if (loading) {
-    return null;
+    return <DollarWaveLoader />;
+  }
+
+  if (!hasAgreementRefs) {
+  return (
+    <AgreementRefs
+      onReload={() => {
+        setIsLoading(true);
+        checkAgreementRefs(); 
+      }}
+     />
+    );
   }
 
   if (showAgreementPanel) {

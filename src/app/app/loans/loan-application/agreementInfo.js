@@ -1,236 +1,192 @@
 'use client';
-import React, { Component } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { BeatLoader } from 'react-spinners';
-import AgreementRefs from './agreementRefs';
-import './agreementInfo.css';
 
-const BASEURL = 'https://xandercreditors-backend.onrender.com/uploads';
+const BASEURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
-class AgreementInfo extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      agreementInfo: {},
-      idImageExists: null,
-      loading: true,
-      error: null
-    };
-    this.agreementRefsSection = React.createRef();
-  }
 
-  componentDidMount() {
-    this.getAgreementInfo();
-  }
+const AgreementInfo = ({ loanApplicationId, toggleAgreementInfo }) => {
+  const [agreementInfo, setAgreementInfo] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  getAgreementInfo = async () => {
+  useEffect(() => {
+    getAgreementInfo();
+  }, []);
+
+  const getAgreementInfo = async () => {
     try {
-      const response = await axios.post('/api/getAgreementInfo', { 
-        loanApplicationId: this.props?.loanApplicationId 
+      const response = await axios.post('/api/getAgreementInfo', {
+        loanApplicationId: loanApplicationId
       });
-      this.setState({ agreementInfo: response.data }, this.checkIdImageExists);
+
+      setAgreementInfo(response.data);
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching agreement info', error);
-      this.setState({ 
-        loading: false,
-        error: 'Failed to load agreement information. Please try again.'
-      });
+      setLoading(false);
+      setError('Failed to load agreement information. Please try again.');
     }
   };
 
-  checkIdImageExists = () => {
-  const { nationalIdImageName } = this.state.agreementInfo;
-
-  if (!nationalIdImageName) {
-    this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
-    return;
-  }
-
-  const imageUrl = `${BASEURL}/${nationalIdImageName}`;
-  const img = new Image();
-  img.src = imageUrl;
-
-  img.onload = () => this.setState({ idImageExists: true, loading: false });
-  img.onerror = () => this.setState({ idImageExists: false, loading: false }, this.scrollToRefsSection);
-};
-
-
-  scrollToRefsSection = () => {
-    if (this.agreementRefsSection.current) {
-      this.agreementRefsSection.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
-      });
-    }
-  };
-
-  formatCurrency = (amount) => {
-    return `MWK${Number(amount).toLocaleString('en-US', { 
-      minimumFractionDigits: 2, 
-      maximumFractionDigits: 2 
+  const formatCurrency = (amount) => {
+    return `MWK${Number(amount).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
     })}`;
   };
 
-  formatDate = (date) => {
+  const formatDate = (date) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     return new Date(date).toLocaleDateString('en-US', options);
   };
 
-  calculateReturnDate = (date, weeks) => {
+  const calculateReturnDate = (date, weeks) => {
     const appliedDate = new Date(date);
     appliedDate.setDate(appliedDate.getDate() + weeks * 7);
-    return this.formatDate(appliedDate);
+    return formatDate(appliedDate);
   };
 
-  render() {
-    const { agreementInfo, idImageExists, loading, error } = this.state;
-    const { toggleAgreementInfo } = this.props;
-
-    if (loading) {
-      return (
-        <div className="agreement-loading">
-          <BeatLoader color="#6366f1" size={15} />
-          <p>Loading agreement details...</p>
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="agreement-error">
-          <i className="bi bi-exclamation-triangle-fill"></i>
-          <p>{error}</p>
-          <button 
-            className="retry-btn"
-            onClick={this.getAgreementInfo}
-          >
-            <i className="bi bi-arrow-clockwise"></i> Retry
-          </button>
-        </div>
-      );
-    }
-
-    const returnDate = this.calculateReturnDate(agreementInfo.dateApplied, agreementInfo.numWeeks);
-    const totalRepayable = this.formatCurrency(
-      Number(agreementInfo.loanAmount) +
-      (Number(agreementInfo.loanAmount) * Number(agreementInfo.interestRate)) / 100
-    );
-
+  if (loading) {
     return (
-      <div className="agreement-container mt-4">
-        <div className="agreement-header">
-          <div className="header-content">
-            <div className="company-logo">
-              <i className="bi bi-file-earmark-text"></i>
-            </div>
-            <div className="header-text">
-              <h2>XANDER CREDITORS</h2>
-              <h3>LOAN AGREEMENT</h3>
-            </div>
+      <div className="flex flex-col items-center justify-center gap-4 p-12 !text-gray-800 dark:!text-gray-200">
+        <BeatLoader color="#f59e0b" size={15} />
+        <p>Loading agreement details...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 p-12 !text-red-500 text-center">
+        <i className="bi bi-exclamation-triangle-fill text-3xl"></i>
+        <p>{error}</p>
+        <button 
+          className="px-4 py-2 rounded-md !bg-amber-50 !text-amber-600 font-medium hover:!bg-amber-600 hover:!text-white transition-all flex items-center gap-2"
+          onClick={getAgreementInfo}
+        >
+          <i className="bi bi-arrow-clockwise"></i> Retry
+        </button>
+      </div>
+    );
+  }
+
+  const returnDate = calculateReturnDate(
+    agreementInfo.dateApplied,
+    agreementInfo.numWeeks
+  );
+
+  const totalRepayable = formatCurrency(
+    Number(agreementInfo.loanAmount) +
+    (Number(agreementInfo.loanAmount) * Number(agreementInfo.interestRate)) / 100
+  );
+
+  return (
+    <div className="max-w-[900px] mx-auto mt-4 !bg-white dark:!bg-gray-900 !text-gray-800 dark:!text-gray-200 rounded-xl overflow-hidden shadow-lg transition-all duration-300">
+      {/* Header */}
+      <div className="p-6 !bg-amber-500 !text-white">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full !bg-white/20 flex items-center justify-center text-2xl">
+            <i className="bi bi-file-earmark-text"></i>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold m-0">XANDER CREDITORS</h2>
+            <h3 className="text-lg font-medium m-0 opacity-90">LOAN AGREEMENT</h3>
           </div>
         </div>
+      </div>
 
-        <div className="agreement-body">
-          <div className="agreement-content">
-            <div className="agreement-section">
-              <p>
-                I/WE, <strong>{agreementInfo.applicantFullName}</strong>, have seen the need to borrow money from Xander Creditors
-                amounting to <strong>{this.formatCurrency(agreementInfo.loanAmount)}</strong> on{' '}
-                <strong>{this.formatDate(agreementInfo.dateApplied)}</strong>, which is to be paid back on{' '}
-                <strong>{returnDate}</strong> in a total of <strong>{totalRepayable}</strong> with {agreementInfo.interestRate}% Interest.
-              </p>
-            </div>
+      {/* Body */}
+      <div className="p-8 md:p-6 sm:p-4">
+        {/* Agreement Text */}
+        <div className="mb-6">
+          <p className="leading-relaxed">
+            I/WE, <strong>{agreementInfo.applicantFullName}</strong>, have seen the need to borrow money from Xander Creditors
+            amounting to <strong>{formatCurrency(agreementInfo.loanAmount)}</strong> on{' '}
+            <strong>{formatDate(agreementInfo.dateApplied)}</strong>, which is to be paid back on{' '}
+            <strong>{returnDate}</strong> in a total of <strong>{totalRepayable}</strong> with <strong>{agreementInfo.interestRate}%</strong> Interest.
+          </p>
+        </div>
 
-            <div className="agreement-section">
-              <div className="note-box">
-                <i className="bi bi-exclamation-circle-fill"></i>
-                <p>
-                  <strong>Note:</strong> The interest is prone to adjustments upon agreement between Xander Creditors and the
-                  prospective borrower, respective of the period to be taken for the amount stated earlier to be paid back. I/We
-                  am/are also aware of Xander Creditors principle of collecting an asset as a collateral for the amount to be
-                  borrowed.
-                </p>
-              </div>
-            </div>
+        {/* Note Box */}
+        <div className="mb-6 p-4 rounded-lg !bg-blue-50 dark:!bg-blue-900/10 flex gap-3 items-start">
+          <i className="bi bi-exclamation-circle-fill !text-amber-500 text-xl mt-0.5"></i>
+          <p className="m-0">
+            <strong>Note:</strong> The interest is prone to adjustments upon agreement between Xander Creditors and the
+            prospective borrower, respective of the period to be taken for the amount stated earlier to be paid back.
+            I/We am/are also aware of Xander Creditors principle of collecting an asset as a collateral.
+          </p>
+        </div>
 
-            <div className="agreement-section">
-              <div className="note-box warning">
-                <i className="bi bi-exclamation-triangle-fill"></i>
-                <p>
-                  <strong>Important:</strong> It is a requirement by Xander Creditors that the price of the asset is to either match or
-                  surpass the amount borrowed when sold. In the case that the Borrower lacks an asset to be presented as a
-                  collateral, proper procedures are to be discussed and followed by both parties concerned.
-                </p>
-              </div>
-            </div>
+        {/* Warning Box */}
+        <div className="mb-6 p-4 rounded-lg !bg-orange-50 dark:!bg-orange-900/20 flex gap-3 items-start">
+          <i className="bi bi-exclamation-triangle-fill !text-amber-600 text-xl mt-0.5"></i>
+          <p className="m-0">
+            <strong>Important:</strong> The collateral value must match or exceed the borrowed amount.
+            If no asset is available, proper procedures must be followed by both parties.
+          </p>
+        </div>
 
-            <div className="document-section">
-              <div className="document-card">
-                <h4 className="document-title">
-                  <i className="bi bi-person-badge"></i> National ID Verification
-                </h4>
-                {idImageExists ? (
-                  <div className="document-content">
-                    <img
-                      src={`${BASEURL}/${agreementInfo.nationalIdImageName}`}
-                      alt="National ID"
-                      className="document-image"
-                    />
-                  </div>
-                ) : (
-                  <div className="document-missing">
-                    <i className="bi bi-image-alt"></i>
-                    <p>Your National ID is required for processing</p>
-                  </div>
-                )}
-              </div>
+        {/* Documents Section */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+          {/* National ID Card */}
+          <div className="!bg-gray-50 dark:!bg-gray-800 rounded-lg p-5 border !border-gray-200 dark:!border-gray-700">
+            <h4 className="text-base mt-0 mb-4 flex items-center gap-2 !text-gray-800 dark:!text-gray-200">
+              <i className="bi bi-person-badge text-lg !text-amber-500"></i> National ID Verification
+            </h4>
 
-              <div className="document-card">
-                <h4 className="document-title">
-                  <i className="bi bi-pen"></i> Digital Signature
-                </h4>
-                {agreementInfo.signatureData ? (
-                  <div className="document-content">
-                    <img
-                      src={agreementInfo.signatureData}
-                      alt="Signature"
-                      className="signature-image"
-                    />
-                  </div>
-                ) : (
-                  <div className="document-missing">
-                    <i className="bi bi-x-circle"></i>
-                    <p>Your signature is required</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {idImageExists && agreementInfo.signatureData ? (
-              <div className="action-buttons">
-                <button 
-                  className="confirm-btn"
-                  onClick={toggleAgreementInfo}
-                >
-                  <i className="bi bi-check-circle"></i> I Understand & Accept
-                </button>
+            {agreementInfo.nationalIdImageName ? (
+              <div className="flex flex-col gap-3">
+                <img
+                  src={`${BASEURL}/${agreementInfo.nationalIdImageName}`}
+                  alt="National ID"
+                  className="w-full max-h-48 object-contain rounded border !border-gray-200 dark:!border-gray-700 !bg-white"
+                />
               </div>
             ) : (
-              <div className="upload-section" ref={this.agreementRefsSection}>
-                <div className="note-box">
-                  <i className="bi bi-exclamation-circle-fill"></i>
-                  <p>
-                    <strong>Action Required:</strong> Please upload a clear photo of your National ID and provide your digital signature below to proceed with your loan application.
-                  </p>
-                </div>
-                <AgreementRefs onReload={this.getAgreementInfo} />
+              <div className="flex flex-col items-center justify-center gap-2 p-8 !text-gray-500 dark:!text-gray-400 border border-dashed !border-gray-200 dark:!border-gray-700 rounded">
+                <i className="bi bi-image-alt text-3xl opacity-50"></i>
+                <p className="m-0 text-center">National ID not available</p>
+              </div>
+            )}
+          </div>
+
+          {/* Signature Card */}
+          <div className="!bg-gray-50 dark:!bg-gray-800 rounded-lg p-5 border !border-gray-200 dark:!border-gray-700">
+            <h4 className="text-base mt-0 mb-4 flex items-center gap-2 !text-gray-800 dark:!text-gray-200">
+              <i className="bi bi-pen text-lg !text-amber-500"></i> Digital Signature
+            </h4>
+
+            {agreementInfo.signatureData ? (
+              <div className="flex flex-col gap-3">
+                <img
+                  src={agreementInfo.signatureData}
+                  alt="Signature"
+                  className="w-full h-24 object-contain rounded border !border-gray-200 dark:!border-gray-700 !bg-white p-2"
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 p-8 !text-gray-500 dark:!text-gray-400 border border-dashed !border-gray-200 dark:!border-gray-700 rounded">
+                <i className="bi bi-x-circle text-3xl opacity-50"></i>
+                <p className="m-0 text-center">Signature not available</p>
               </div>
             )}
           </div>
         </div>
+
+        {/* Action Button */}
+        <div className="mt-8">
+          <button 
+            className="w-full py-4 px-4 rounded-lg !bg-amber-500 !text-white font-medium hover:!bg-amber-600 transition-all flex items-center justify-center gap-2"
+            onClick={toggleAgreementInfo}
+          >
+            <i className="bi bi-check-circle"></i> I Understand & Accept
+          </button>
+        </div>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 export default AgreementInfo;

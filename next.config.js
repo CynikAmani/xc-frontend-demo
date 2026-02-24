@@ -3,19 +3,16 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ['xandercreditors-backend.onrender.com', 'localhost'],
+    domains: [process.env.NEXT_PUBLIC_API_BASE_URL, 'localhost'],
   },
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://xandercreditors-backend.onrender.com/api/:path*', 
+        destination: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/:path*`
       },
     ];
   },
 };
 
 module.exports = nextConfig;
-
-//https://xandercreditors-backend.onrender.com
-//http://localhost:9999
