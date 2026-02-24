@@ -3,7 +3,7 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: [process.env.NEXT_PUBLIC_API_BASE_URL, 'localhost'],
+    domains: [process.env.NEXT_PUBLIC_API_BASE_URL],
   },
   async rewrites() {
     return [

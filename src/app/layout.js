@@ -1,5 +1,6 @@
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import GlobalAxios from "./globalAxios";
 
 export const metadata = {
   title: "Xander Creditors",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/icons/logo.png" type="image/png" />
       </head>
       <body>
+        <GlobalAxios />
         {children}
 
         {/* Vercel Speed Insights */}
