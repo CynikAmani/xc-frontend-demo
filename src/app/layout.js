@@ -1,7 +1,7 @@
 // app/layout.js or RootLayout.js
 import './globals.css';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import '@/globalAxios'; // sets axios.defaults.withCredentials globally
+import './globalAxios'; // sets axios.defaults.withCredentials globally
 
 export const metadata = {
   title: 'Xander Creditors',
