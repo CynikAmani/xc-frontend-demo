@@ -1,4 +1,3 @@
-// globalAxios.js
 import axios from 'axios';
 
 if (typeof window !== 'undefined') {
