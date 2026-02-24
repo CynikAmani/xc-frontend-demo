@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 if (typeof window !== 'undefined') {
-  axios.defaults.withCredentials = true; // runs immediately
+  axios.defaults.withCredentials = true;
 }
 
 export default axios;
