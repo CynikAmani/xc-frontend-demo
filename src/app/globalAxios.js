@@ -1,11 +1,8 @@
-'use client';
+// globalAxios.js
 import axios from 'axios';
-import { useEffect } from 'react';
 
-export default function GlobalAxios() {
-  useEffect(() => {
-    axios.defaults.withCredentials = true;
-  }, []);
-
-  return null;
+if (typeof window !== 'undefined') {
+  axios.defaults.withCredentials = true; // runs immediately
 }
+
+export default axios;

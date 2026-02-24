@@ -1,11 +1,12 @@
-import "./globals.css";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import GlobalAxios from "./globalAxios";
+// app/layout.js or RootLayout.js
+import './globals.css';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import '@/globalAxios'; // sets axios.defaults.withCredentials globally
 
 export const metadata = {
-  title: "Xander Creditors",
+  title: 'Xander Creditors',
   description:
-    "Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.",
+    'Streamlining financial solutions with secure loan management, personalized client services, and innovative digital finance strategies. Trusted by individuals and businesses across Malawi.',
 };
 
 export default function RootLayout({ children }) {
@@ -24,7 +25,6 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/icons/logo.png" type="image/png" />
       </head>
       <body>
-        <GlobalAxios />
         {children}
 
         {/* Vercel Speed Insights */}
