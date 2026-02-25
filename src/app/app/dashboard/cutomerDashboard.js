@@ -170,7 +170,7 @@ const CustomerDashboard = () => {
     if (error.response) {
       const statusCode = error.response.status;
       if (statusCode === 401 || statusCode === 403) {
-        // handleRedirect('/auth/login');
+        handleRedirect('/auth/login');
       } else {
         Swal.fire({
           title: 'Error!',
