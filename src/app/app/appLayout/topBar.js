@@ -20,9 +20,7 @@ const logOut = async () => {
 
   const baseURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
 
-  const logoUrl = logoImgName
-    ? `${baseURL}/${logoImgName}`
-    : '/icons/logo.png';
+  const logoUrl = logoImgName ? `${baseURL}/${logoImgName}` : '/icons/logo.png';
 
   return (
     <div className="header d-flex align-items-center position-relative m-0">
