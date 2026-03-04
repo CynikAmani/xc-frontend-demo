@@ -18,8 +18,10 @@ const logOut = async () => {
     }
   };
 
+  const baseURL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads`;
+
   const logoUrl = logoImgName
-    ? `https://xandercreditors-backend.onrender.com/uploads/${logoImgName}`
+    ? `${baseURL}/${logoImgName}`
     : '/icons/logo.png';
 
   return (
